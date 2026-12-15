@@ -136,6 +136,10 @@
   .jerusa-float{position:fixed;right:16px;bottom:16px;z-index:60;width:72px;height:72px;border-radius:50%;padding:0;border:3px solid #b5d69a;overflow:hidden;background:#222a12;box-shadow:0 6px 22px rgba(0,0,0,.6);cursor:pointer}
   .jerusa-float img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
   .jerusa-float span{position:absolute;left:0;right:0;bottom:0;background:rgba(20,26,10,.85);color:#eef3d8;font-size:11px;font-weight:700;padding:2px 0}
+  .jerusa-btn-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #b5d69a;vertical-align:-9px;margin-right:8px}
+  .jerusa-room{margin-top:14px}
+  .jerusa-room .result{background:rgba(0,0,0,.35);border:1px solid #5d7a42;border-radius:11px;padding:12px 14px;margin-top:14px;line-height:1.6;color:#eef3d8;white-space:pre-wrap;word-break:break-word}
+  .jerusa-room .result b{color:#b5d69a}
   .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
   .opts button{
     text-align:left;background:rgba(0,0,0,.35);border:1px solid #5d7a42;color:#eef3d8;
@@ -229,6 +233,17 @@
   .modal h2{margin:0 0 10px;color:var(--parchment);font-size:21px}
   .modal p,.modal li{line-height:1.65;color:var(--ink);font-size:15px}
   .modal ul{padding-left:20px;margin:8px 0}
+  /* ---------- Transmissão / espectador / voz ao vivo ---------- */
+  .livebadge{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;
+    border:1px solid #c0392b;color:#ffd9cc;background:rgba(192,57,43,.22);vertical-align:middle}
+  .livebadge.off{border-color:var(--line-soft);color:var(--muted);background:rgba(0,0,0,.3)}
+  .spec-linkrow{display:flex;gap:9px;margin-top:10px;flex-wrap:wrap}
+  .spec-linkrow input{flex:1;min-width:200px}
+  .voicelist{list-style:none;margin:10px 0 0;padding:0}
+  .voicelist li{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px dashed var(--line-soft)}
+  .voicelist li:last-child{border-bottom:none}
+  .speakdot{width:12px;height:12px;border-radius:50%;background:#5a4632;border:1px solid var(--line-soft);flex:0 0 12px}
+  .speakdot.on{background:#7dc95e;box-shadow:0 0 10px rgba(125,201,94,.9)}
 </style>
 </head>
 <body>
@@ -497,9 +512,59 @@
         <h3>📜 Regras personalizadas da mesa</h3>
         <div class="prewrap" id="roomRulesContent"></div>
       </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" type="button" id="btnJerusaRoom"><img class="jerusa-btn-avatar" data-jerusa-avatar alt="" />🪓 Chamar a Jerusa para ajudar o mestre</button>
+      </div>
+      <div id="jerusaRoomPanel" class="card jerusa jerusa-room hidden">
+        <div class="jerusa-head">
+          <img class="jerusa-avatar" data-jerusa-avatar alt="Jerusa, a Orc" />
+          <div>
+            <p class="speech"><span class="who">Jerusa, a Orc:</span> <span id="jerusaRoomSpeech"></span></p>
+            <p class="meta" id="jerusaRoomMeta" style="margin:0"></p>
+          </div>
+        </div>
+        <div class="opts" id="jerusaRoomOptions">
+          <button type="button" data-jerusa-help="encontro"><b>🎲 Gerar encontro</b><span>criaturas e complicação</span></button>
+          <button type="button" data-jerusa-help="npc"><b>🧙 Criar NPC rápido</b><span>nome, traço e segredo</span></button>
+          <button type="button" data-jerusa-help="virada"><b>🔀 Virada de história</b><span>gancho para sacudir a mesa</span></button>
+          <button type="button" data-jerusa-help="tesouro"><b>💰 Gerar tesouro</b><span>moedas e item curioso</span></button>
+          <button type="button" data-jerusa-help="local"><b>🗺️ Descrever o local</b><span>cena pronta para narrar</span></button>
+          <button type="button" data-jerusa-help="resumo"><b>📜 Resumo da sessão</b><span>do que já rolou na sala</span></button>
+        </div>
+        <div id="jerusaRoomResult" class="result hidden"></div>
+        <div class="row hidden" id="jerusaRoomActions" style="margin-top:12px">
+          <button class="btn small" type="button" id="btnJerusaSend">Enviar para o chat da sala</button>
+          <button class="btn ghost small" type="button" id="btnJerusaAgain">Outro</button>
+        </div>
+      </div>
     </section>
 
-    <div class="roomgrid">
+    <section class="panel" style="margin-top:18px">
+      <h3 style="margin-top:0">📺 Transmissão da sala</h3>
+      <p class="meta" id="spectatorStatus" style="margin:0">A transmissão está desligada.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn hidden" type="button" id="btnToggleSpectator">📺 Transmitir sala</button>
+      </div>
+      <div id="spectatorLinkRow" class="spec-linkrow hidden">
+        <input id="spectatorLink" type="text" readonly aria-label="Link de espectador" />
+        <button class="btn small" type="button" id="btnCopySpectator">Copiar link</button>
+        <button class="btn whats small" type="button" id="btnWhatsSpectator">WhatsApp</button>
+      </div>
+      <p class="meta" id="spectatorHint" style="margin:10px 0 0">Quem abrir o link assiste ao chat, aos dados e aos áudios da mesa, sem precisar de conta e sem poder falar na sala.</p>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+      <h3 style="margin-top:0">🎙️ Voz ao vivo da mesa</h3>
+      <p class="meta" style="margin:0">Conversa por microfone entre quem está na sala, como numa chamada. Feita para mesas pequenas (até umas 6 pessoas); em algumas redes móveis a conexão pode não fechar.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="button" id="btnVoiceToggle">🎙️ Entrar na voz ao vivo</button>
+        <button class="btn ghost hidden" type="button" id="btnVoiceMute">🔇 Mutar meu microfone</button>
+      </div>
+      <ul class="voicelist" id="voiceList"></ul>
+      <div id="voiceAudios" class="hidden" aria-hidden="true"></div>
+    </section>
+
+    <div class="roomgrid" style="margin-top:18px">
       <section class="panel">
         <h3>🎲 Bandeja de dados</h3>
         <div class="dice" id="diceTray">
@@ -557,6 +622,37 @@
           </div>
         </div>
       </section>
+    </div>
+  </main>
+
+  <!-- Espectador (transmissão, sem login) -->
+  <main id="viewSpectator" class="hidden">
+    <section class="panel center" id="specEnded">
+      <h2>📺 Transmissão encerrada</h2>
+      <p class="sub">Transmissão encerrada ou sala não encontrada. Se o mestre ligar a transmissão de novo, esta página mostra a mesa ao vivo automaticamente.</p>
+      <button class="btn" type="button" id="btnSpecPlayEnded">Quero jogar também</button>
+    </section>
+    <div id="specContent" class="hidden">
+      <section class="panel">
+        <h2 id="specTitle" style="margin:0">Sala</h2>
+        <p class="meta" style="margin:10px 0 0"><span class="livebadge">🔴 AO VIVO</span> <span id="specBadges"></span></p>
+        <p class="sub" style="margin:10px 0 0">Você está assistindo à mesa. Para falar, rolar dados e gravar áudios, entre no jogo:</p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" type="button" id="btnSpecPlay">🎲 Quero jogar também</button>
+        </div>
+      </section>
+      <div class="roomgrid" style="margin-top:18px">
+        <section class="panel">
+          <h3>🍻 Quem está na mesa</h3>
+          <ul class="members" id="specMembers"></ul>
+          <h3 style="margin-top:22px">🎲 Rolagens da mesa</h3>
+          <div class="feed" id="specRolls"><p class="empty">Nenhuma rolagem ainda.</p></div>
+        </section>
+        <section class="panel">
+          <h3>💬 Chat e áudios da mesa</h3>
+          <div class="feed" id="specChat"><p class="empty">Silêncio na taverna…</p></div>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -664,6 +760,22 @@ let realtimeChannel = null;
 let editingCharId = null;
 let editingRuleId = null;
 let handlingUserId = null;
+let jerusaInRoom = false;      // Jerusa adentrou a sala (estado local)
+let jerusaLastHelp = null;     // ultima ajuda gerada (para o botao Outro)
+let jerusaLastText = "";       // texto pronto para enviar ao chat
+let spectatorCode = "";        // codigo ?assistir=... (modo espectador)
+let spectatorTimer = null;
+let spectatorSignature = "";
+/* Voz ao vivo (WebRTC mesh) */
+let voiceActive = false;
+let voiceChannel = null;
+let voiceStream = null;
+let voicePeerId = "";
+let voiceJoinedAt = 0;
+let voiceMuted = false;
+let voicePeers = {};           // peerId -> {pc,userId,username,audioEl,analyser,stream}
+let voiceAudioCtx = null;
+let voiceLevelTimer = null;
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -671,7 +783,7 @@ function esc(s) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function showView(name) {
-  ["viewLoading", "viewConfig", "viewAuth", "viewProfile", "viewApp", "viewRoom"]
+  ["viewLoading", "viewConfig", "viewAuth", "viewProfile", "viewApp", "viewRoom", "viewSpectator"]
     .forEach((v) => $(v).classList.toggle("hidden", v !== name));
   const jf = $("jerusaFloat");
   if (jf) jf.classList.toggle("hidden", name !== "viewApp" && name !== "viewRoom");
@@ -1215,6 +1327,7 @@ function renderCharSelect() {
 
 /* ---------- Dentro da sala ---------- */
 async function openRoom(room, role) {
+  if (voiceActive) leaveVoice();
   currentRoom = room;
   currentRole = role || "jogador";
   messages = []; voiceMessages = []; chatSignature = ""; rolls = []; members = [];
@@ -1227,6 +1340,13 @@ async function openRoom(room, role) {
     (currentRole === "mestre" ? '<span class="badge red">Você é o mestre</span>' : '<span class="badge green">Você é jogador</span>');
   $("roomSystemText").textContent = SYSTEM_TEXT[room.rule_system] || "";
   $("roomRulesBox").classList.add("hidden");
+  jerusaInRoom = false; jerusaLastHelp = null; jerusaLastText = "";
+  $("jerusaRoomPanel").classList.add("hidden");
+  $("jerusaRoomResult").classList.add("hidden");
+  $("jerusaRoomActions").classList.add("hidden");
+  renderJerusaRoomButton();
+  renderSpectatorBox();
+  renderVoiceBox();
   $("bigRollN").textContent = "🎲";
   $("bigRollD").textContent = "Toque num dado para rolar — a mesa inteira vê o resultado.";
   renderCharSelect();
@@ -1236,12 +1356,180 @@ async function openRoom(room, role) {
   startRoomSync();
 }
 function closeRoom() {
+  leaveVoice();
   stopRoomSync();
+  jerusaInRoom = false; jerusaLastHelp = null; jerusaLastText = "";
   currentRoom = null;
   showView("viewApp");
   switchTab("salas");
   loadRooms().catch(() => {});
 }
+
+/* ---------- Jerusa dentro da sala (ajuda ao mestre) ---------- */
+function renderJerusaRoomButton() {
+  const btn = $("btnJerusaRoom");
+  if (!btn) return;
+  btn.innerHTML = '<img class="jerusa-btn-avatar" alt="" />' +
+    (jerusaInRoom ? "🪓 Dispensar a Jerusa" : "🪓 Chamar a Jerusa para ajudar o mestre");
+  const img = btn.querySelector("img");
+  if (img && typeof JERUSA_AVATAR !== "undefined") img.src = JERUSA_AVATAR;
+}
+function jerusaPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function jerusaNum(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+const JERUSA_ENCONTROS = [
+  { nome: "goblins saqueadores", min: 3, max: 6, desafio: "leve" },
+  { nome: "esqueletos de uma guarda antiga", min: 2, max: 5, desafio: "leve" },
+  { nome: "lobos atrozes famintos", min: 2, max: 4, desafio: "moderado" },
+  { nome: "bandidos de estrada", min: 3, max: 5, desafio: "moderado" },
+  { nome: "aranhas gigantes do teto", min: 1, max: 3, desafio: "moderado" },
+  { nome: "cultistas mascarados", min: 3, max: 6, desafio: "moderado" },
+  { nome: "um ogro territorialista", min: 1, max: 1, desafio: "pesado" },
+  { nome: "zumbis de um cemitério inundado", min: 4, max: 8, desafio: "leve" },
+  { nome: "harpias cantoras do penhasco", min: 2, max: 3, desafio: "pesado" },
+  { nome: "ratos gigantes do esgoto", min: 5, max: 9, desafio: "leve" },
+];
+const JERUSA_COMPLICACOES = [
+  "o chão está escorregadio e quem correr pode cair de cara",
+  "uma névoa baixa esconde quem está a mais de dez passos",
+  "há um sino de alarme que, se tocar, traz reforço em poucos minutos",
+  "o líder do grupo carrega uma chave que a mesa procura",
+  "um dos inimigos quer negociar em vez de lutar — por um preço",
+  "o teto range: barulho demais pode desabar entulho na briga",
+  "há reféns amarrados no canto, e eles não param de gritar",
+  "a luz das tochas está acabando e a escuridão vem aí",
+];
+const JERUSA_NPC_NOMES = ["Bram", "Sereia", "Tobias", "Mira", "Garruk", "Lúcia", "Pérola", "Rurik", "Alba", "Fenris", "Cida", "Orlando"];
+const JERUSA_NPC_POVOS = ["humano(a)", "anão(ã)", "elfo(a)", "halfling", "gnomo(a)", "meio-orc", "tiefling", "draconato(a)", "golias", "aasimar"];
+const JERUSA_NPC_PROFISSOES = ["ferreiro(a) aposentado(a)", "taverneiro(a)", "guarda da ponte", "mercador(a) de especiarias", "coveiro(a)", "cartógrafo(a)", "domador(a) de corvos", "padeiro(a) da madrugada", "colecionador(a) de chaves", "curandeiro(a) de bairro"];
+const JERUSA_NPC_TRACOS = ["fala sussurrando mesmo sem necessidade", "coleciona botões de quem passa", "nunca olha nos olhos de quem deve dinheiro", "ri de qualquer piada, mesmo das ruins", "anota tudo num caderninho ensebado", "tem medo de galinhas, sem explicar o porquê", "chama todo mundo de \"campeão\"", "só negocia depois de um gole de chá"];
+const JERUSA_NPC_SEGREDOS = ["esconde um mapa desenhado num guardanapo", "deve favores a gente perigosa da cidade", "já viu o vilão de perto — e viveu para contar", "guarda uma carta que nunca teve coragem de entregar", "sabe de uma passagem secreta sob a taverna", "é parente de alguém importante, mas nega até a morte", "troca informações por histórias bem contadas"];
+const JERUSA_VIRADAS = [
+  "O aliado mais confiável da mesa some — e deixa só um bilhete com a caligrafia de outra pessoa.",
+  "A recompensa da missão dobra, mas quem paga exige que ninguém saiba o nome dele.",
+  "Um sino toca na cidade inteira ao meio-dia, e todos param o que estão fazendo para olhar para o céu.",
+  "O item que o grupo carrega começa a sussurrar o nome de um dos heróis durante a noite.",
+  "Chega a notícia de que o vilão foi visto ajudando uma aldeia — de verdade, sem truque aparente.",
+  "A ponte de volta desabou. O único caminho é pelo território de quem a mesa irritou na sessão passada.",
+  "Um estranho entrega ao grupo uma caixa lacrada e pede: \"só abram quando eu morrer\". Ele parece bem de saúde.",
+  "A festa da cidade é hoje, e alguém colocou o retrato dos heróis nos cartazes de procurados — por engano, dizem.",
+];
+const JERUSA_ITENS = [
+  "uma colher de prata que esquenta perto de veneno",
+  "um dado de osso que sempre cai no mesmo número para quem mente",
+  "uma capa remendada que cheira a chuva mesmo seca",
+  "um frasco com uma luazinha engarrafada (brilha no escuro)",
+  "uma chave de bronze sem fechadura conhecida",
+  "um mapa de couro que muda um detalhe a cada amanhecer",
+  "uma caneca que nunca esvazia de água fresca",
+  "um sino pequeno que só os mortos escutam",
+];
+const JERUSA_LOCAIS = [
+  { tipo: "taverna", texto: "cheiro de ensopado e madeira molhada, um alaúde desafinado no canto e o dono fingindo que não escuta conversa de aventureiro. Todo mundo aqui sabe de alguma coisa — o problema é o preço da informação." },
+  { tipo: "masmorra", texto: "pedra fria suando umidade, tochas antigas apagadas e um silêncio que pesa nos ouvidos. Marcas de garra na parede contam uma história que ninguém quer ouvir até o fim." },
+  { tipo: "floresta", texto: "copas fechadas filtram a luz em fios verdes, e o chão de folhas abafa qualquer passo — inclusive os de quem segue o grupo. Pássaros calam de repente, e isso nunca é bom sinal." },
+  { tipo: "cidade", texto: "ruas de pedra gastas, pregões de mercadores e guardas entediados demais para serem honestos. Cada beco promete um atalho e cobra um preço diferente." },
+  { tipo: "ruína", texto: "colunas caídas abraçadas por trepadeiras e um altar rachado onde alguém deixou flores frescas. Quem visita ruína com flores frescas sabe o caminho de volta." },
+  { tipo: "porto", texto: "gaivotas gritando sobre mastros, cheiro de sal e peixe, e marinheiros apostando em qualquer coisa que se mova. Um navio sem bandeira acabou de atracar, e ninguém desceu dele ainda." },
+];
+
+function jerusaGenEncontro() {
+  const e = jerusaPick(JERUSA_ENCONTROS);
+  const qtd = jerusaNum(e.min, e.max);
+  const quem = qtd === 1 ? e.nome : qtd + " " + e.nome;
+  return "Encontro (" + e.desafio + "): " + quem + ". Complicação: " +
+    jerusaPick(JERUSA_COMPLICACOES) + ". Mestre, decide aí se a mesa luta, foge ou conversa — Jerusa aposta na confusão.";
+}
+function jerusaGenNpc() {
+  return "NPC rápido: " + jerusaPick(JERUSA_NPC_NOMES) + ", " + jerusaPick(JERUSA_NPC_POVOS) +
+    ", " + jerusaPick(JERUSA_NPC_PROFISSOES) + ". Traço: " + jerusaPick(JERUSA_NPC_TRACOS) +
+    ". Segredo: " + jerusaPick(JERUSA_NPC_SEGREDOS) + ".";
+}
+function jerusaGenVirada() {
+  return "Virada de história: " + jerusaPick(JERUSA_VIRADAS);
+}
+function jerusaGenTesouro() {
+  const ouro = jerusaNum(15, 240);
+  const prata = jerusaNum(0, 90);
+  return "Tesouro: " + ouro + " moedas de ouro" +
+    (prata ? ", " + prata + " de prata" : "") + " e " + jerusaPick(JERUSA_ITENS) +
+    ". Quem pegar primeiro, não reclama depois.";
+}
+function jerusaGenLocal() {
+  const l = jerusaPick(JERUSA_LOCAIS);
+  return "O local (" + l.tipo + "): " + l.texto;
+}
+function jerusaGenResumo() {
+  const msgs = messages.filter((m) => !(m.body || "").startsWith(RULES_MARKER));
+  const nomes = members.map((m) => usernameOf(m.user_id));
+  if (!msgs.length && !rolls.length && !voiceMessages.length) {
+    return "Resumo da sessão: a mesa ainda está no aquecimento — nenhuma mensagem, rolagem ou áudio por aqui. Bora começar essa aventura, que dormir não dá XP!";
+  }
+  const ultimas = msgs.slice(-6).map((m) =>
+    usernameOf(m.user_id) + ": \"" + String(m.body || "").slice(0, 90) + "\"");
+  const ultimasRolagens = rolls.slice(-4).map((r) =>
+    usernameOf(r.user_id) + " rolou " + r.notation + " = " + r.result);
+  let texto = "Resumo da sessão" +
+    (currentRoom ? " na sala " + currentRoom.name : "") + ": " +
+    (nomes.length ? "na mesa, " + nomes.join(", ") + ". " : "") +
+    msgs.length + " mensagens, " + rolls.length + " rolagens e " +
+    voiceMessages.length + " áudios até aqui.";
+  if (ultimas.length) texto += " Últimas falas: " + ultimas.join(" · ") + ".";
+  if (ultimasRolagens.length) texto += " Dados recentes: " + ultimasRolagens.join(" · ") + ".";
+  return texto.slice(0, 900);
+}
+const JERUSA_HELP = {
+  encontro: jerusaGenEncontro, npc: jerusaGenNpc, virada: jerusaGenVirada,
+  tesouro: jerusaGenTesouro, local: jerusaGenLocal, resumo: jerusaGenResumo,
+};
+function jerusaRoomGenerate(kind) {
+  const gen = JERUSA_HELP[kind];
+  if (!gen) return;
+  jerusaLastHelp = kind;
+  jerusaLastText = gen();
+  const box = $("jerusaRoomResult");
+  box.innerHTML = "<b>Jerusa:</b> " + esc(jerusaLastText);
+  box.classList.remove("hidden");
+  $("jerusaRoomActions").classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function jerusaRoomToggle() {
+  jerusaInRoom = !jerusaInRoom;
+  renderJerusaRoomButton();
+  const panel = $("jerusaRoomPanel");
+  if (jerusaInRoom) {
+    const mestre = currentRole === "mestre";
+    $("jerusaRoomSpeech").textContent = mestre
+      ? "Cheguei, mestre. Senta que a Jerusa ajuda: encontro, NPC, virada, tesouro, local ou resumo — pede que eu resolvo sem enrolação."
+      : "Entrei na sala, aventureiro. O mestre que me perdoe: ajudo quem pedir — encontro, NPC, virada, tesouro, local ou resumo, é só tocar.";
+    $("jerusaRoomMeta").textContent = mestre
+      ? "A Jerusa adentrou a sala para ajudar o mestre (você)."
+      : "A Jerusa adentrou a sala para ajudar o mestre — e quem mais pedir.";
+    panel.classList.remove("hidden");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } else {
+    panel.classList.add("hidden");
+    toast("A Jerusa saiu da sala. Ela volta se chamarem — com cerveja, de preferência.");
+  }
+}
+async function jerusaRoomSendToChat() {
+  if (!jerusaLastText || !currentRoom) return;
+  const btn = $("btnJerusaSend");
+  busy(btn, true, "Enviando…");
+  try {
+    const body = "🪓 Jerusa: " + jerusaLastText;
+    const { data, error } = await sb.from("messages").insert({
+      room_id: currentRoom.id, user_id: currentProfile.id, body,
+    }).select().single();
+    if (error) throw error;
+    $("chatList").dataset.touched = "";
+    addMessage(data);
+    toast("A Jerusa falou no chat da sala!");
+  } catch (err) {
+    toast(friendlyError(err, "Não consegui enviar a fala da Jerusa."), true);
+  } finally { busy(btn, false); }
+}
+
 function startRoomSync() {
   stopRoomSync();
   // Tempo real quando o banco tiver a publicação ativada…
@@ -1702,6 +1990,7 @@ async function ensureProfile(user) {
 async function handleSession(user) {
   if (!user) {
     currentUser = null; currentProfile = null; handlingUserId = null;
+    leaveVoice();
     stopRoomSync(); currentRoom = null;
     showView("viewAuth");
     return;
@@ -1823,6 +2112,7 @@ function wire() {
     } finally { busy($("btnProfile"), false); }
   });
   $("btnLogout").addEventListener("click", async () => {
+    leaveVoice();
     stopRoomSync(); currentRoom = null;
     handlingUserId = null; currentProfile = null; currentUser = null;
     try { await sb.auth.signOut(); } catch (e) {}
@@ -2011,6 +2301,13 @@ function wire() {
       "Código " + currentRoom.invite_code + " copiado! Manda para a galera.");
   });
   $("chatList").addEventListener("scroll", () => { $("chatList").dataset.touched = "1"; });
+  $("btnJerusaRoom").addEventListener("click", jerusaRoomToggle);
+  $("jerusaRoomOptions").querySelectorAll("[data-jerusa-help]").forEach((b) =>
+    b.addEventListener("click", () => jerusaRoomGenerate(b.dataset.jerusaHelp)));
+  $("btnJerusaAgain").addEventListener("click", () => {
+    if (jerusaLastHelp) jerusaRoomGenerate(jerusaLastHelp);
+  });
+  $("btnJerusaSend").addEventListener("click", jerusaRoomSendToChat);
   $("chatForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const body = $("chatInput").value.trim();
@@ -2045,6 +2342,25 @@ function wire() {
     if (!recBlob) return;
     await shareAudioToWhatsApp(recBlob, "dormir-nao-da-xp-audio." + audioExt(recMime));
   });
+  $("btnToggleSpectator").addEventListener("click", toggleSpectator);
+  $("btnCopySpectator").addEventListener("click", () => {
+    if (currentRoom) copyText(spectatorLink(),
+      "Link de transmissão copiado! Manda para a galera assistir à mesa.");
+  });
+  $("btnWhatsSpectator").addEventListener("click", () => {
+    if (!currentRoom) return;
+    const text = "🔴 AO VIVO no Dormir Não Dá XP! Vem assistir à mesa “" +
+      currentRoom.name + "”: " + spectatorLink();
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  });
+  $("btnVoiceToggle").addEventListener("click", () => {
+    if (voiceActive) { leaveVoice(); toast("Você saiu da voz ao vivo."); }
+    else joinVoice();
+  });
+  $("btnVoiceMute").addEventListener("click", toggleVoiceMute);
+  const goPlay = () => { location.href = location.origin + location.pathname; };
+  $("btnSpecPlay").addEventListener("click", goPlay);
+  $("btnSpecPlayEnded").addEventListener("click", goPlay);
   document.querySelectorAll("[data-open-terms]").forEach((b) =>
     b.addEventListener("click", () => $("termsModal").classList.remove("hidden")));
   $("btnCloseTerms").addEventListener("click", () => $("termsModal").classList.add("hidden"));
@@ -2076,6 +2392,392 @@ function wire() {
   });
 }
 
+/* ---------- Transmissão: modo espectador ---------- */
+function spectatorLink() {
+  if (!currentRoom) return "";
+  return location.origin + location.pathname + "?assistir=" +
+    encodeURIComponent(currentRoom.invite_code);
+}
+function isRoomOwner() {
+  return !!(currentRoom && currentProfile && currentRoom.owner_id === currentProfile.id);
+}
+function renderSpectatorBox() {
+  const status = $("spectatorStatus");
+  if (!status || !currentRoom) return;
+  const on = !!currentRoom.spectator_enabled;
+  status.innerHTML = on
+    ? '<span class="livebadge">🔴 AO VIVO</span> A sala está sendo transmitida para espectadores.'
+    : '<span class="livebadge off">Transmissão desligada</span> Ninguém de fora está assistindo à mesa.';
+  const btn = $("btnToggleSpectator");
+  btn.classList.toggle("hidden", !isRoomOwner());
+  btn.textContent = on ? "⏹️ Encerrar transmissão" : "📺 Transmitir sala";
+  const row = $("spectatorLinkRow");
+  row.classList.toggle("hidden", !(on && isRoomOwner()));
+  if (on) $("spectatorLink").value = spectatorLink();
+  $("spectatorHint").textContent = isRoomOwner()
+    ? "Quem abrir o link assiste ao chat, aos dados e aos áudios da mesa, sem precisar de conta e sem poder falar na sala. Só você, dono da sala, liga e desliga a transmissão."
+    : "Quem abrir o link de transmissão assiste ao chat, aos dados e aos áudios da mesa, sem poder falar na sala. Só o dono da sala liga e desliga a transmissão.";
+}
+async function toggleSpectator() {
+  if (!currentRoom || !isRoomOwner()) return;
+  const btn = $("btnToggleSpectator");
+  const next = !currentRoom.spectator_enabled;
+  busy(btn, true, next ? "Ligando…" : "Encerrando…");
+  try {
+    const { data, error } = await sb.from("rooms")
+      .update({ spectator_enabled: next }).eq("id", currentRoom.id)
+      .select().single();
+    if (error) throw error;
+    currentRoom = data;
+    const entry = myRooms.find((r) => r.room.id === data.id);
+    if (entry) entry.room = data;
+    renderSpectatorBox();
+    toast(next
+      ? "🔴 Transmissão ligada! Copie o link e mande para a galera assistir."
+      : "Transmissão encerrada. A mesa voltou a ser só de quem joga.");
+  } catch (err) {
+    toast(friendlyError(err, "Não consegui mudar a transmissão. Se o banco ainda não tiver a migração de transmissão, rode o arquivo migracao-transmissao.sql no Supabase."), true);
+  } finally { busy(btn, false); renderSpectatorBox(); }
+}
+
+/* Espectador: tela sem login, só leitura via RPC spectator_feed. */
+function startSpectator(code) {
+  spectatorCode = code;
+  showView("viewSpectator");
+  refreshSpectator();
+  if (spectatorTimer) clearInterval(spectatorTimer);
+  spectatorTimer = setInterval(() => {
+    if (document.visibilityState === "visible") refreshSpectator();
+  }, 4000);
+}
+async function refreshSpectator() {
+  if (!spectatorCode) return;
+  let data = null;
+  try {
+    const res = await sb.rpc("spectator_feed", { p_invite_code: spectatorCode });
+    if (!res.error) data = res.data;
+  } catch (e) { data = null; }
+  if (!data || !data.room) {
+    $("specContent").classList.add("hidden");
+    $("specEnded").classList.remove("hidden");
+    spectatorSignature = "";
+    return;
+  }
+  $("specEnded").classList.add("hidden");
+  $("specContent").classList.remove("hidden");
+  $("specTitle").textContent = data.room.name || "Sala";
+  $("specBadges").innerHTML =
+    '<span class="badge">' + esc(data.room.mode === "presencial" ? "Presencial" : "Online") + "</span> " +
+    '<span class="badge">' + esc(SYSTEM_LABEL[data.room.rule_system] || data.room.rule_system || "") + "</span>";
+  const members = data.members || [];
+  $("specMembers").innerHTML = members.map((m) =>
+    "<li>" + '<span class="avatar">' + esc(String(m.username || "?").slice(0, 1)) + "</span>" +
+    "<span><b>" + esc(m.username || "aventureiro") + "</b></span>" +
+    '<span class="spacer"></span>' +
+    (m.role === "mestre" ? '<span class="badge red">Mestre</span>' : '<span class="badge green">Jogador</span>') +
+    "</li>").join("") || '<li class="empty">Ninguém na mesa ainda.</li>';
+  const msgs = (data.messages || []).filter((m) => !(m.body || "").startsWith(RULES_MARKER));
+  const voices = data.voice_messages || [];
+  const rollsFeed = data.dice_rolls || [];
+  const signature = msgs.map((m) => "m" + m.created_at + m.username + ":" + String(m.body||"").length + ":" + String(m.body||"").slice(-24)).join("|") + "#" +
+    voices.map((v) => "v" + v.storage_path).join("|") + "#" +
+    rollsFeed.map((r) => "r" + r.created_at + r.username + r.result).join("|");
+  if (signature === spectatorSignature) return; // não interrompe áudio tocando
+  spectatorSignature = signature;
+  const items = msgs.map((m) => ({ kind: "msg", at: m.created_at, data: m }))
+    .concat(voices.map((v) => ({ kind: "voice", at: v.created_at, data: v })))
+    .sort((a, b) => new Date(a.at) - new Date(b.at));
+  const chat = $("specChat");
+  chat.innerHTML = items.length ? items.map((item) => {
+    if (item.kind === "voice") {
+      const v = item.data;
+      return '<div class="msg voice">' +
+        '<div class="head">🎙️ <b>' + esc(v.username || "aventureiro") + "</b> · " + esc(fmtTime(v.created_at)) +
+          (v.duration_seconds ? " · " + esc(fmtDuration(v.duration_seconds)) : "") + "</div>" +
+        '<audio controls preload="none" data-spec-voice="' + esc(v.storage_path) + '"></audio></div>';
+    }
+    const m = item.data;
+    return '<div class="msg"><div class="head"><b>' + esc(m.username || "aventureiro") +
+      "</b> · " + esc(fmtTime(m.created_at)) + '</div><div class="body">' + esc(m.body) + "</div></div>";
+  }).join("") : '<p class="empty">Silêncio na taverna… a mesa já já começa.</p>';
+  chat.querySelectorAll("[data-spec-voice]").forEach((audio) => {
+    signedAudioUrl(audio.dataset.specVoice)
+      .then((url) => { audio.src = url; })
+      .catch(() => { audio.outerHTML = '<p class="meta">🎙️ Áudio da mesa (não consegui carregar agora).</p>'; });
+  });
+  chat.scrollTop = chat.scrollHeight;
+  $("specRolls").innerHTML = rollsFeed.length ? rollsFeed.slice().reverse().map((r) =>
+    '<div class="roll"><div class="total">' + esc(r.result) + "</div>" +
+    '<div class="what"><span class="who">' + esc(r.username || "aventureiro") + "</span> rolou <b>" +
+      esc(r.notation) + '</b><br><span class="detail">' + esc(fmtTime(r.created_at)) + "</span></div></div>"
+  ).join("") : '<p class="empty">Nenhuma rolagem ainda.</p>';
+}
+
+/* ---------- Voz ao vivo (WebRTC mesh, sinalização por broadcast) ---------- */
+function renderVoiceBox() {
+  const btn = $("btnVoiceToggle");
+  if (!btn) return;
+  btn.textContent = voiceActive ? "🚪 Sair da voz" : "🎙️ Entrar na voz ao vivo";
+  $("btnVoiceMute").classList.toggle("hidden", !voiceActive);
+  $("btnVoiceMute").textContent = voiceMuted ? "🔊 Desmutar meu microfone" : "🔇 Mutar meu microfone";
+  const list = $("voiceList");
+  if (!voiceActive) {
+    list.innerHTML = '<li class="empty">Ninguém na voz agora. Entre e chame a mesa!</li>';
+    return;
+  }
+  const rows = [{
+    peerId: voicePeerId,
+    label: (currentProfile ? currentProfile.username : "Você") + " (você)" + (voiceMuted ? " · mutado" : ""),
+  }].concat(Object.keys(voicePeers).map((pid) => ({
+    peerId: pid, label: voicePeers[pid].username || "aventureiro",
+  })));
+  list.innerHTML = rows.map((r) =>
+    '<li data-voice-row="' + esc(r.peerId) + '"><span class="speakdot"></span>' +
+    "<span><b>" + esc(r.label) + "</b></span></li>").join("");
+}
+function voiceSend(event, payload) {
+  if (!voiceChannel) return;
+  payload = payload || {};
+  payload.from = voicePeerId;
+  payload.userId = currentProfile ? currentProfile.id : "";
+  payload.username = currentProfile ? currentProfile.username : "aventureiro";
+  try { voiceChannel.send({ type: "broadcast", event, payload }); } catch (e) {}
+}
+function voiceAnalyser(stream) {
+  try {
+    if (!voiceAudioCtx) voiceAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (voiceAudioCtx.state === "suspended") voiceAudioCtx.resume();
+    const src = voiceAudioCtx.createMediaStreamSource(stream);
+    const an = voiceAudioCtx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    return an;
+  } catch (e) { return null; }
+}
+function voiceLevel(analyser) {
+  if (!analyser) return 0;
+  const buf = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+  return Math.sqrt(sum / buf.length);
+}
+function startVoiceLevels() {
+  stopVoiceLevels();
+  voiceLevelTimer = setInterval(() => {
+    if (!voiceActive) return;
+    const mark = (peerId, level) => {
+      const row = document.querySelector('[data-voice-row="' + peerId + '"] .speakdot');
+      if (row) row.classList.toggle("on", level > 0.045);
+    };
+    mark(voicePeerId, voiceMuted ? 0 : voiceLevel(voiceStream && voiceStream._analyser));
+    Object.keys(voicePeers).forEach((pid) =>
+      mark(pid, voiceLevel(voicePeers[pid].analyser)));
+  }, 200);
+}
+function stopVoiceLevels() {
+  if (voiceLevelTimer) { clearInterval(voiceLevelTimer); voiceLevelTimer = null; }
+}
+function createVoicePeer(peerId, username, userId) {
+  let peer = voicePeers[peerId];
+  if (peer && peer.pc) return peer;
+  const pc = new RTCPeerConnection({
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+  });
+  peer = voicePeers[peerId] = {
+    pc, userId: userId || "", username: username || "aventureiro",
+    audioEl: null, analyser: null, stream: null, iceQueue: [],
+  };
+  if (voiceStream) {
+    voiceStream.getTracks().forEach((t) => pc.addTrack(t, voiceStream));
+  }
+  pc.onicecandidate = (ev) => {
+    if (ev.candidate) voiceSend("ice", { to: peerId, candidate: ev.candidate.toJSON() });
+  };
+  pc.ontrack = (ev) => {
+    const stream = ev.streams && ev.streams[0];
+    if (!stream) return;
+    peer.stream = stream;
+    if (!peer.audioEl) {
+      const audio = document.createElement("audio");
+      audio.autoplay = true;
+      audio.playsInline = true;
+      $("voiceAudios").appendChild(audio);
+      peer.audioEl = audio;
+    }
+    peer.audioEl.srcObject = stream;
+    peer.audioEl.play().catch(() => {});
+    if (!peer.analyser) peer.analyser = voiceAnalyser(stream);
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "failed") {
+      toast("A voz com " + peer.username + " não conectou — algumas redes móveis bloqueiam esse tipo de chamada. O chat e os áudios gravados seguem funcionando.", true);
+      removeVoicePeer(peerId);
+    } else if (pc.connectionState === "disconnected" || pc.connectionState === "closed") {
+      setTimeout(() => {
+        if (voicePeers[peerId] && voicePeers[peerId].pc === pc &&
+            (pc.connectionState === "disconnected" || pc.connectionState === "closed")) {
+          removeVoicePeer(peerId);
+        }
+      }, 4000);
+    }
+  };
+  renderVoiceBox();
+  return peer;
+}
+function removeVoicePeer(peerId) {
+  const peer = voicePeers[peerId];
+  if (!peer) return;
+  delete voicePeers[peerId];
+  if (peer.pc) { try { peer.pc.close(); } catch (e) {} }
+  if (peer.audioEl) { peer.audioEl.srcObject = null; peer.audioEl.remove(); }
+  renderVoiceBox();
+}
+async function voiceMakeOffer(peerId) {
+  const peer = voicePeers[peerId];
+  if (!peer || !peer.pc) return;
+  try {
+    const offer = await peer.pc.createOffer();
+    await peer.pc.setLocalDescription(offer);
+    voiceSend("offer", { to: peerId, sdp: peer.pc.localDescription });
+  } catch (e) {}
+}
+async function joinVoice() {
+  if (voiceActive || !currentRoom) return;
+  if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast("Este navegador não suporta voz ao vivo. Tente pelo Chrome ou Safari atualizado.", true);
+    return;
+  }
+  const btn = $("btnVoiceToggle");
+  busy(btn, true, "Abrindo microfone…");
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true },
+    });
+  } catch (err) {
+    busy(btn, false);
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+      toast("O microfone foi bloqueado. Libere o microfone nas permissões do navegador para entrar na voz.", true);
+    } else if (err && err.name === "NotFoundError") {
+      toast("Não encontrei microfone neste aparelho.", true);
+    } else {
+      toast("Não consegui abrir o microfone agora. Tente de novo.", true);
+    }
+    return;
+  }
+  voicePeerId = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "peer-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  voiceJoinedAt = Date.now();
+  voiceMuted = false;
+  voicePeers = {};
+  voiceStream._analyser = voiceAnalyser(voiceStream);
+  voiceActive = true;
+  const roomId = currentRoom.id;
+  voiceChannel = sb.channel("voice-" + roomId, { config: { broadcast: { self: false } } });
+  voiceChannel
+    .on("broadcast", { event: "join" }, ({ payload }) => {
+      if (!voiceActive || !payload || payload.from === voicePeerId) return;
+      // Quem já estava chama o recém-chegado (ele só responde).
+      // Entradas simultâneas: desempate determinístico pelo peer_id.
+      createVoicePeer(payload.from, payload.username, payload.userId);
+      voiceSend("here", { to: payload.from });
+      const diff = voiceJoinedAt - (payload.joinedAt || 0);
+      if (diff < -1000 || (Math.abs(diff) <= 1000 && voicePeerId < payload.from)) {
+        voiceMakeOffer(payload.from);
+      }
+    })
+    .on("broadcast", { event: "here" }, ({ payload }) => {
+      if (!voiceActive || !payload || payload.to !== voicePeerId) return;
+      if (!voicePeers[payload.from]) {
+        voicePeers[payload.from] = {
+          pc: null, userId: payload.userId || "",
+          username: payload.username || "aventureiro",
+          audioEl: null, analyser: null, stream: null, iceQueue: [],
+        };
+        renderVoiceBox();
+      }
+    })
+    .on("broadcast", { event: "offer" }, async ({ payload }) => {
+      if (!voiceActive || !payload || payload.to !== voicePeerId) return;
+      const peer = createVoicePeer(payload.from, payload.username, payload.userId);
+      try {
+        await peer.pc.setRemoteDescription(payload.sdp);
+        for (const c of (peer.iceQueue || [])) {
+          try { await peer.pc.addIceCandidate(c); } catch (e) {}
+        }
+        peer.iceQueue = [];
+        const answer = await peer.pc.createAnswer();
+        await peer.pc.setLocalDescription(answer);
+        voiceSend("answer", { to: payload.from, sdp: peer.pc.localDescription });
+      } catch (e) {}
+    })
+    .on("broadcast", { event: "answer" }, async ({ payload }) => {
+      if (!voiceActive || !payload || payload.to !== voicePeerId) return;
+      const peer = voicePeers[payload.from];
+      if (!peer || !peer.pc) return;
+      try {
+        await peer.pc.setRemoteDescription(payload.sdp);
+        for (const c of (peer.iceQueue || [])) {
+          try { await peer.pc.addIceCandidate(c); } catch (e) {}
+        }
+        peer.iceQueue = [];
+      } catch (e) {}
+    })
+    .on("broadcast", { event: "ice" }, async ({ payload }) => {
+      if (!voiceActive || !payload || payload.to !== voicePeerId) return;
+      let peer = voicePeers[payload.from];
+      if (!peer) {
+        peer = voicePeers[payload.from] = {
+          pc: null, userId: payload.userId || "",
+          username: payload.username || "aventureiro",
+          audioEl: null, analyser: null, stream: null, iceQueue: [],
+        };
+      }
+      if (!payload.candidate) return;
+      if (!peer.pc || !peer.pc.remoteDescription) {
+        (peer.iceQueue = peer.iceQueue || []).push(payload.candidate);
+        return;
+      }
+      try { await peer.pc.addIceCandidate(payload.candidate); } catch (e) {}
+    })
+    .on("broadcast", { event: "leave" }, ({ payload }) => {
+      if (!payload || payload.from === voicePeerId) return;
+      removeVoicePeer(payload.from);
+    })
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED" && voiceActive) {
+        voiceSend("join", { joinedAt: voiceJoinedAt });
+      }
+    });
+  busy(btn, false);
+  renderVoiceBox();
+  startVoiceLevels();
+  toast("🎙️ Você entrou na voz ao vivo da mesa!");
+}
+function leaveVoice() {
+  if (!voiceActive && !voiceChannel && !voiceStream) return;
+  voiceSend("leave", {});
+  voiceActive = false;
+  stopVoiceLevels();
+  Object.keys(voicePeers).forEach((pid) => removeVoicePeer(pid));
+  voicePeers = {};
+  if (voiceStream) { voiceStream.getTracks().forEach((t) => t.stop()); voiceStream = null; }
+  if (voiceChannel) { try { sb.removeChannel(voiceChannel); } catch (e) {} voiceChannel = null; }
+  if (voiceAudioCtx) { try { voiceAudioCtx.close(); } catch (e) {} voiceAudioCtx = null; }
+  voiceMuted = false;
+  renderVoiceBox();
+}
+function toggleVoiceMute() {
+  if (!voiceActive || !voiceStream) return;
+  voiceMuted = !voiceMuted;
+  voiceStream.getAudioTracks().forEach((t) => { t.enabled = !voiceMuted; });
+  renderVoiceBox();
+  toast(voiceMuted ? "🔇 Microfone mutado." : "🔊 Microfone aberto. Fala aí, aventureiro!");
+}
+window.addEventListener("beforeunload", () => { if (voiceActive) voiceSend("leave", {}); });
+
+
 /* ---------- Início ---------- */
 (function init() {
   const configured =
@@ -2095,6 +2797,11 @@ function wire() {
   }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   wire();
+  const assistir = new URLSearchParams(location.search).get("assistir");
+  if (assistir) {
+    startSpectator(assistir.trim().toUpperCase());
+    return;
+  }
   sb.auth.onAuthStateChange((_event, session) => {
     handleSession(session ? session.user : null);
   });
