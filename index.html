@@ -201,6 +201,29 @@
   .steps code{background:#170e05;border:1px solid var(--line-soft);border-radius:6px;padding:1px 7px;
     font-family:"Courier New",monospace;font-size:13.5px;color:var(--gold)}
   footer{text-align:center;color:var(--faint);font-style:italic;font-size:13.5px;margin-top:34px;line-height:1.6}
+  footer button.linklike,.linklike{background:none;border:none;color:var(--gold);text-decoration:underline;
+    font:inherit;font-style:italic;cursor:pointer;padding:2px 4px;min-height:0}
+  .checkrow{display:flex;gap:10px;align-items:flex-start;margin-top:16px;line-height:1.5;
+    color:var(--muted);font-size:14.5px}
+  .checkrow input[type="checkbox"]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--gold2)}
+  .checkrow label{margin:0;font-size:14.5px;color:var(--muted)}
+  /* ---------- Áudio da sala ---------- */
+  .msg.voice{background:rgba(125,160,90,.08);border:1px solid #5d7a42;border-radius:10px;padding:10px 12px}
+  .msg.voice audio{width:100%;margin-top:6px;height:40px}
+  .voicerow{display:flex;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .btn.recording{background:linear-gradient(180deg,#a83a24,#7c2d1c);border-color:#c95f43;color:#ffe3d9}
+  .rectime{font-family:"Courier New",monospace;font-weight:700;color:var(--danger);font-size:16px;min-width:52px}
+  .recpreview{margin-top:12px;background:rgba(0,0,0,.28);border:1px solid #5d7a42;border-radius:11px;padding:12px}
+  .recpreview audio{width:100%;height:40px}
+  .btn.whats{background:linear-gradient(180deg,#2e7d4f,#1f5c39);border-color:#3fae6d;color:#e6ffe9}
+  /* ---------- Modal de direitos ---------- */
+  .modalback{position:fixed;inset:0;background:rgba(8,5,2,.78);z-index:60;display:flex;
+    align-items:center;justify-content:center;padding:16px}
+  .modal{max-width:640px;width:100%;max-height:88vh;overflow-y:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px}
+  .modal h2{margin:0 0 10px;color:var(--parchment);font-size:21px}
+  .modal p,.modal li{line-height:1.65;color:var(--ink);font-size:15px}
+  .modal ul{padding-left:20px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -262,10 +285,20 @@
       <label for="signupPassword">Senha (mínimo 6 caracteres)</label>
       <input id="signupPassword" type="password" autocomplete="new-password" required minlength="6"
              placeholder="Crie uma senha" />
+      <div class="checkrow">
+        <input id="signupTerms" type="checkbox" required />
+        <label for="signupTerms">Li e aceito os
+          <button class="linklike" type="button" data-open-terms>Direitos de imagem e das histórias</button>:
+          autorizo o Dormir Não Dá XP a guardar, mostrar nas salas e usar o histórico de jogo,
+          as histórias, personagens, imagens e áudios que eu criar ou enviar, vinculados ao aplicativo.</label>
+      </div>
       <button class="btn wide" type="submit" id="btnSignup">Criar conta e entrar</button>
     </form>
 
     <div class="formerr" id="authError" role="alert"></div>
+    <p class="center" style="margin:16px 0 0">
+      <button class="linklike" type="button" data-open-terms>📜 Direitos de imagem e das histórias</button>
+    </p>
   </section>
 
   <!-- Escolher nome de usuário (perfil ainda não existe) -->
@@ -330,14 +363,31 @@
             <input id="charLevel" type="number" min="1" max="99" value="1" />
           </div>
           <div>
-            <label for="charRace">Raça</label>
-            <input id="charRace" type="text" maxlength="40" placeholder="Ex.: Anão" />
+            <label for="charRace">Raça / espécie</label>
+            <select id="charRace"></select>
+            <div id="charRaceCustomWrap" class="hidden">
+              <label for="charRaceCustom">Qual raça personalizada?</label>
+              <input id="charRaceCustom" type="text" maxlength="40" placeholder="Ex.: Povo-Gato da sua mesa" />
+            </div>
           </div>
           <div>
             <label for="charClass">Classe</label>
-            <input id="charClass" type="text" maxlength="40" placeholder="Ex.: Guerreiro" />
+            <select id="charClass"></select>
+            <div id="charClassCustomWrap" class="hidden">
+              <label for="charClassCustom">Qual classe personalizada?</label>
+              <input id="charClassCustom" type="text" maxlength="40" placeholder="Ex.: Pistoleiro arcano" />
+            </div>
+          </div>
+          <div>
+            <label for="charSubclass">Subclasse / arquétipo (opcional)</label>
+            <select id="charSubclass"></select>
+            <div id="charSubclassCustomWrap" class="hidden">
+              <label for="charSubclassCustom">Qual subclasse personalizada?</label>
+              <input id="charSubclassCustom" type="text" maxlength="60" placeholder="Ex.: Caminho da Taverna" />
+            </div>
           </div>
         </div>
+        <p class="meta" style="margin:8px 0 0">Listas com os nomes das espécies, classes e subclasses do Livro do Jogador. A mesa pode inventar as suas em “Outra (personalizada)”.</p>
         <div class="attrs">
           <div><label for="attrFOR">FOR</label><input id="attrFOR" type="number" min="1" max="30" value="10" /></div>
           <div><label for="attrDES">DES</label><input id="attrDES" type="number" min="1" max="30" value="10" /></div>
@@ -487,14 +537,60 @@
                  placeholder="Fale com a mesa…" aria-label="Mensagem para a mesa" />
           <button class="btn" type="submit" id="btnSendChat">Enviar</button>
         </form>
+        <div class="voicerow">
+          <button class="btn ghost" type="button" id="btnRecord">🎙️ Gravar áudio</button>
+          <span class="rectime hidden" id="recTime">0:00</span>
+          <span class="meta" id="recHint">Áudio de voz para a mesa ouvir — e dá para mandar no WhatsApp.</span>
+        </div>
+        <div class="recpreview hidden" id="recPreview">
+          <p class="meta" style="margin:0 0 8px">🎧 Ouça antes de enviar:</p>
+          <audio id="recAudio" controls></audio>
+          <div class="row" style="margin-top:10px">
+            <button class="btn small" type="button" id="btnSendVoice">Enviar para a sala</button>
+            <button class="btn whats small" type="button" id="btnWhatsPreview">WhatsApp</button>
+            <button class="btn danger small" type="button" id="btnDiscardVoice">Descartar</button>
+          </div>
+        </div>
       </section>
     </div>
   </main>
 
   <footer>
     Dormir Não Dá XP — a aventura acontece para quem fica acordado.<br />
-    Feito para jogar com a galera, de qualquer celular ou computador.
+    Feito para jogar com a galera, de qualquer celular ou computador.<br />
+    <button class="linklike" type="button" data-open-terms>Direitos de imagem e das histórias</button><br />
+    <span style="font-size:12px">Dungeons &amp; Dragons é marca da Wizards of the Coast; este é um aplicativo de fãs, sem afiliação oficial.</span>
   </footer>
+</div>
+
+<div class="modalback hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal">
+    <h2 id="termsTitle">📜 Direitos de imagem e das histórias</h2>
+    <p>Ao criar conta e usar o <b>Dormir Não Dá XP</b>, você concorda com o seguinte:</p>
+    <ul>
+      <li>Você <b>autoriza o aplicativo</b> a armazenar, exibir dentro das salas e usar o
+        <b>histórico de jogo</b> (mensagens, áudios e rolagens), as <b>histórias</b>, os
+        <b>personagens</b> e as <b>imagens</b> que você criar ou enviar, sempre vinculados ao
+        aplicativo, para o funcionamento, a divulgação e a melhoria do jogo.</li>
+      <li>Quando algum conteúdo seu for exibido publicamente na divulgação do jogo,
+        ele será mostrado <b>com crédito ao criador</b> (seu nome de usuário).</li>
+      <li>Você declara que <b>tem os direitos</b> sobre o que envia e se compromete a não enviar
+        imagem, áudio, texto ou qualquer conteúdo de terceiros sem a autorização deles.</li>
+      <li>Os <b>direitos autorais do conteúdo original que você criou continuam sendo seus</b> —
+        esta autorização não transfere a propriedade das suas criações para o aplicativo;
+        ela apenas permite o uso descrito acima, vinculado ao Dormir Não Dá XP.</li>
+      <li>O <b>nome, a marca e as artes oficiais</b> do Dormir Não Dá XP pertencem ao
+        aplicativo e ao seu criador, Kleiton, e não podem ser usados fora do jogo sem autorização.</li>
+    </ul>
+    <p>Em resumo: suas histórias continuam suas, e o jogo pode guardá-las, mostrá-las na mesa
+      e usá-las para divulgar e melhorar o Dormir Não Dá XP, com o seu crédito.</p>
+    <p class="meta">Dungeons &amp; Dragons é marca da Wizards of the Coast; este é um aplicativo
+      de fãs, sem afiliação oficial. As listas de espécies, classes e subclasses trazem apenas
+      os nomes das opções para o jogador escolher na ficha.</p>
+    <div class="row end" style="margin-top:16px">
+      <button class="btn" type="button" id="btnCloseTerms">Entendi</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -520,6 +616,26 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
    ================================================================ */
 const $ = (id) => document.getElementById(id);
 const ATTRS = ["FOR", "DES", "CON", "INT", "SAB", "CAR"];
+/* Nomes das opções do Livro do Jogador (só os nomes, para selecionar na ficha). */
+const CUSTOM_OPTION = "__personalizada__";
+const RACES = ["Aasimar", "Anão", "Draconato", "Elfo", "Gnomo", "Golias", "Halfling",
+  "Humano", "Orc", "Tiefling", "Meio-Elfo", "Meio-Orc"];
+const CLASSES = ["Bárbaro", "Bardo", "Bruxo", "Clérigo", "Druida", "Feiticeiro",
+  "Guerreiro", "Ladino", "Mago", "Monge", "Paladino", "Patrulheiro"];
+const SUBCLASSES = {
+  "Bárbaro": ["Árvore do Mundo", "Berserker", "Coração Selvagem", "Fanático"],
+  "Bardo": ["Colégio da Bravura", "Colégio da Dança", "Colégio do Conhecimento", "Colégio do Glamour"],
+  "Bruxo": ["Arquifada", "Celestial", "Demônio", "Grande Antigo"],
+  "Clérigo": ["Domínio da Guerra", "Domínio da Luz", "Domínio da Trapaça", "Domínio da Vida"],
+  "Druida": ["Círculo da Lua", "Círculo da Terra", "Círculo das Estrelas", "Círculo do Mar"],
+  "Feiticeiro": ["Alma Mecânica", "Feitiçaria Aberrante", "Feitiçaria Dracônica", "Feitiçaria Selvagem"],
+  "Guerreiro": ["Campeão", "Cavaleiro Arcano", "Cavaleiro Psíquico", "Mestre de Batalha"],
+  "Ladino": ["Assassino", "Ladrão", "Trapaceiro Arcano", "Faca da Alma"],
+  "Mago": ["Abjurador", "Adivinho", "Evocador", "Ilusionista"],
+  "Monge": ["Guerreiro da Mão Aberta", "Guerreiro das Sombras", "Guerreiro dos Elementos", "Guerreiro da Misericórdia"],
+  "Paladino": ["Juramento da Devoção", "Juramento da Glória", "Juramento dos Anciões", "Juramento da Vingança"],
+  "Patrulheiro": ["Andarilho Feérico", "Caçador", "Mestre das Feras", "Perseguidor Sombrio"],
+};
 const RULES_MARKER = "📜 REGRAS DA MESA";
 
 let sb = null;
@@ -532,6 +648,9 @@ let currentRoom = null;
 let currentRole = "jogador";
 let members = [];
 let messages = [];
+let voiceMessages = [];
+let signedUrlCache = {};   // storage_path -> {url, expires}
+let chatSignature = "";
 let rolls = [];
 let profileNames = {};   // user_id -> username
 let pollTimer = null;
@@ -673,6 +792,51 @@ async function loadAll() {
   await Promise.all([loadCharacters(), loadRooms(), loadRuleSets()]);
 }
 
+/* ---------- Listas de raça, classe e subclasse ---------- */
+function fillChoiceSelect(sel, options, emptyLabel) {
+  sel.innerHTML =
+    (emptyLabel != null ? '<option value="">' + esc(emptyLabel) + "</option>" : "") +
+    options.map((o) => '<option value="' + esc(o) + '">' + esc(o) + "</option>").join("") +
+    '<option value="' + CUSTOM_OPTION + '">Outra (personalizada)</option>';
+}
+function toggleCustom(selectId, wrapId) {
+  $(wrapId).classList.toggle("hidden", $(selectId).value !== CUSTOM_OPTION);
+}
+function refreshSubclassOptions(keepValue) {
+  const cls = $("charClass").value;
+  const subs = SUBCLASSES[cls] || [];
+  fillChoiceSelect($("charSubclass"), subs, "Sem subclasse ainda");
+  if (keepValue) setChoice("charSubclass", "charSubclassCustom", "charSubclassCustomWrap", keepValue, subs);
+  else toggleCustom("charSubclass", "charSubclassCustomWrap");
+}
+function setupCharacterChoices() {
+  fillChoiceSelect($("charRace"), RACES, "Escolha a raça / espécie");
+  fillChoiceSelect($("charClass"), CLASSES, "Escolha a classe");
+  refreshSubclassOptions("");
+  $("charRace").addEventListener("change", () => toggleCustom("charRace", "charRaceCustomWrap"));
+  $("charClass").addEventListener("change", () => {
+    toggleCustom("charClass", "charClassCustomWrap");
+    refreshSubclassOptions("");
+  });
+  $("charSubclass").addEventListener("change", () => toggleCustom("charSubclass", "charSubclassCustomWrap"));
+}
+function getChoice(selectId, customId) {
+  const v = $(selectId).value;
+  if (v === CUSTOM_OPTION) return $(customId).value.trim();
+  return v || "";
+}
+function setChoice(selectId, customId, wrapId, value, options) {
+  const v = (value || "").trim();
+  if (!v) { $(selectId).value = ""; $(customId).value = ""; }
+  else if (options.includes(v)) { $(selectId).value = v; $(customId).value = ""; }
+  else { $(selectId).value = CUSTOM_OPTION; $(customId).value = v; }
+  toggleCustom(selectId, wrapId);
+}
+function subclassOf(c) {
+  return (c && c.attributes && typeof c.attributes.subclasse === "string")
+    ? c.attributes.subclasse.trim() : "";
+}
+
 /* ---------- Render: personagens ---------- */
 function attrChips(attrs) {
   const a = attrs || {};
@@ -689,7 +853,7 @@ function renderCharacters() {
   box.innerHTML = myCharacters.map((c) =>
     '<article class="card">' +
       "<h3>" + esc(c.name) + ' <span class="badge">Nível ' + esc(c.level) + "</span></h3>" +
-      '<p class="meta">' + esc([c.race, c.class].filter(Boolean).join(" · ") || "Raça e classe a definir") + "</p>" +
+      '<p class="meta">' + esc([c.race, c.class, subclassOf(c)].filter(Boolean).join(" · ") || "Raça e classe a definir") + "</p>" +
       attrChips(c.attributes) +
       (c.story ? '<p class="meta prewrap" style="margin-top:10px">' + esc(c.story) + "</p>" : "") +
       '<div class="row" style="margin-top:12px">' +
@@ -704,8 +868,9 @@ function renderCharacters() {
 }
 function fillCharForm(c) {
   $("charName").value = c.name || "";
-  $("charRace").value = c.race || "";
-  $("charClass").value = c.class || "";
+  setChoice("charRace", "charRaceCustom", "charRaceCustomWrap", c.race || "", RACES);
+  setChoice("charClass", "charClassCustom", "charClassCustomWrap", c.class || "", CLASSES);
+  refreshSubclassOptions(subclassOf(c));
   $("charLevel").value = c.level || 1;
   ATTRS.forEach((k) => { $("attr" + k).value = (c.attributes || {})[k] == null ? 10 : c.attributes[k]; });
   $("charStory").value = c.story || "";
@@ -713,6 +878,9 @@ function fillCharForm(c) {
 function resetCharForm() {
   editingCharId = null;
   $("charForm").reset();
+  toggleCustom("charRace", "charRaceCustomWrap");
+  toggleCustom("charClass", "charClassCustomWrap");
+  refreshSubclassOptions("");
   $("charLevel").value = 1;
   ATTRS.forEach((k) => { $("attr" + k).value = 10; });
   $("charFormTitle").textContent = "Novo personagem";
@@ -775,6 +943,30 @@ const JERUSA = {
       names: ["Azazel", "Lilith", "Caim", "Ravenna", "Dante", "Morgana"],
       surnames: ["da Chama Baixa", "Sem-Perdão", "do Pacto Antigo", "Olhos-de-Brasa"],
       flavor: "carrega um pacto de família que nunca assinou e está disposto a renegociar na marra" },
+    { id: "Aasimar", desc: "Luz nos olhos e destino pesado nos ombros", bonus: { CAR: 2, SAB: 1 },
+      names: ["Serafim", "Aurora", "Celeste", "Gabriel", "Luzia", "Rafael"],
+      surnames: ["da Primeira Luz", "Guarda-Almas", "do Sino Partido", "Olhos-de-Alvorada"],
+      flavor: "cresceu ouvindo uma voz boa no ouvido e fingindo que era só imaginação" },
+    { id: "Draconato", desc: "Escamas, orgulho e hálito de respeito", bonus: { FOR: 2, CAR: 1 },
+      names: ["Vex", "Kava", "Rhogar", "Sora", "Balasar", "Nala"],
+      surnames: ["Escama-Rubra", "do Clã da Brasa", "Sopro-Firme", "Filho da Montanha"],
+      flavor: "saiu do clã para provar que honra se conquista, não se herda" },
+    { id: "Gnomo", desc: "Pequeno, curioso e cheio de invenções", bonus: { INT: 2, DES: 1 },
+      names: ["Tink", "Wizzle", "Pipoca", "Zook", "Luli", "Fizz"],
+      surnames: ["Parafuso-Solto", "da Oficina Maluca", "Mexe-Mexe", "Olho-Vivo"],
+      flavor: "desmontou metade da vila tentando consertar a outra metade" },
+    { id: "Golias", desc: "Gigante gentil de passos pesados", bonus: { FOR: 2, CON: 1 },
+      names: ["Thrum", "Aukan", "Nalla", "Grom", "Yara", "Keth"],
+      surnames: ["Pé-de-Montanha", "do Pico Gelado", "Abraço-de-Urso", "Voz-de-Trovão"],
+      flavor: "desceu da montanha porque lá em cima ninguém contava história nova" },
+    { id: "Meio-Elfo", desc: "Entre dois mundos, em casa em nenhum", bonus: { CAR: 2, DES: 1 },
+      names: ["Cael", "Sylas", "Amara", "Fenris", "Liana", "Rowan"],
+      surnames: ["Dois-Caminhos", "da Fronteira", "Sangue-e-Folha", "Sem-Pátria"],
+      flavor: "aprendeu a se virar em qualquer mesa, menos na da própria família" },
+    { id: "Meio-Orc", desc: "Força de orc, coração dividido", bonus: { FOR: 2, CON: 1 },
+      names: ["Dench", "Shara", "Krusk", "Morga", "Thokk", "Vola"],
+      surnames: ["Meio-Caminho", "da Ponte Quebrada", "Punho-Calmo", "Dois-Nomes"],
+      flavor: "cansou de escolher um lado só e decidiu ser inteiro do próprio jeito" },
   ],
   classes: [
     { id: "Guerreiro", desc: "Espada, escudo e linha de frente", base: { FOR: 16, DES: 12, CON: 15, INT: 10, SAB: 12, CAR: 11 },
@@ -793,6 +985,14 @@ const JERUSA = {
       hook: "conhece cada trilha da floresta e prefere a companhia dos lobos à das pessoas" },
     { id: "Druida", desc: "Natureza, ervas e bichos amigos", base: { FOR: 11, DES: 12, CON: 13, INT: 12, SAB: 16, CAR: 11 },
       hook: "fala com as árvores — e, o mais estranho, elas respondem" },
+    { id: "Bruxo", desc: "Pacto, mistério e poder emprestado", base: { FOR: 9, DES: 13, CON: 12, INT: 12, SAB: 11, CAR: 16 },
+      hook: "assinou um contrato que não leu até o fim — as letras miúdas assombram" },
+    { id: "Feiticeiro", desc: "Magia no sangue, faísca na mão", base: { FOR: 9, DES: 13, CON: 13, INT: 11, SAB: 11, CAR: 16 },
+      hook: "descobriu o dom espirrando fogo na festa da aldeia" },
+    { id: "Monge", desc: "Punho, respiração e disciplina", base: { FOR: 12, DES: 16, CON: 13, INT: 11, SAB: 15, CAR: 10 },
+      hook: "treinou em silêncio por anos e agora quer barulho, estrada e cerveja" },
+    { id: "Paladino", desc: "Juramento, armadura e luz na espada", base: { FOR: 16, DES: 10, CON: 14, INT: 10, SAB: 12, CAR: 15 },
+      hook: "fez um juramento numa noite sem sono e leva cada palavra a sério" },
   ],
   styles: [
     { id: "Força bruta", desc: "Resolver na porrada e no empurrão", up: "FOR", down: "INT",
@@ -809,6 +1009,8 @@ const JERUSA = {
       trait: "confia no arrepio da nuca mais do que em qualquer mapa" },
   ],
 };
+JERUSA.races.sort((a, b) => RACES.indexOf(a.id) - RACES.indexOf(b.id));
+JERUSA.classes.sort((a, b) => CLASSES.indexOf(a.id) - CLASSES.indexOf(b.id));
 let jerusaState = null;
 function jerusaStart() {
   jerusaState = { step: 0, race: null, cls: null, style: null };
@@ -1002,7 +1204,8 @@ function renderCharSelect() {
 async function openRoom(room, role) {
   currentRoom = room;
   currentRole = role || "jogador";
-  messages = []; rolls = []; members = [];
+  messages = []; voiceMessages = []; chatSignature = ""; rolls = []; members = [];
+  resetRecorder();
   $("roomTitle").textContent = room.name;
   $("roomInviteCode").textContent = room.invite_code;
   $("roomBadges").innerHTML =
@@ -1037,6 +1240,9 @@ function startRoomSync() {
       .on("postgres_changes",
         { event: "INSERT", schema: "public", table: "dice_rolls", filter: "room_id=eq." + currentRoom.id },
         (payload) => { if (payload.new) addRoll(payload.new); })
+      .on("postgres_changes",
+        { event: "INSERT", schema: "public", table: "voice_messages", filter: "room_id=eq." + currentRoom.id },
+        (payload) => { if (payload.new) addVoiceMessage(payload.new); })
       .subscribe();
   } catch (e) { realtimeChannel = null; }
   // …e conferência a cada 4 segundos como garantia (funciona sempre).
@@ -1051,7 +1257,7 @@ function stopRoomSync() {
 async function refreshRoom(first) {
   if (!currentRoom) return;
   try {
-    await Promise.all([loadMembers(), loadMessages(first), loadRolls(), loadRoomRules()]);
+    await Promise.all([loadMembers(), loadMessages(first), loadVoiceMessages(), loadRolls(), loadRoomRules()]);
   } catch (err) {
     if (first) toast(friendlyError(err, "Não consegui carregar a sala."), true);
   }
@@ -1101,22 +1307,256 @@ function addMessage(m) {
   cacheProfileNames([m.user_id]).then(() => renderMessages(true));
   renderMessages(true);
 }
+async function loadVoiceMessages() {
+  const { data, error } = await sb.from("voice_messages").select("*")
+    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  voiceMessages = (data || []).slice().reverse();
+  await cacheProfileNames(voiceMessages.map((v) => v.user_id));
+  renderMessages(false);
+}
+function addVoiceMessage(v) {
+  if (!currentRoom || v.room_id !== currentRoom.id) return;
+  if (voiceMessages.some((x) => x.id === v.id)) return;
+  voiceMessages.push(v);
+  cacheProfileNames([v.user_id]).then(() => renderMessages(true));
+  renderMessages(true);
+}
+function fmtDuration(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
+async function signedAudioUrl(path) {
+  const hit = signedUrlCache[path];
+  if (hit && hit.expires > Date.now()) return hit.url;
+  const { data, error } = await sb.storage.from("room-audios").createSignedUrl(path, 3600);
+  if (error || !data) throw error || new Error("sem URL");
+  signedUrlCache[path] = { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 };
+  return data.signedUrl;
+}
 function renderMessages(scrollBottom) {
   const box = $("chatList");
+  const items = messages.map((m) => ({ kind: "msg", at: m.created_at, data: m }))
+    .concat(voiceMessages.map((v) => ({ kind: "voice", at: v.created_at, data: v })))
+    .sort((a, b) => new Date(a.at) - new Date(b.at));
+  // Só redesenha quando algo muda — assim o polling não interrompe
+  // quem está ouvindo um áudio.
+  const signature = items.map((i) => i.kind + ":" + i.data.id).join("|") +
+    "#" + Object.keys(profileNames).length;
+  if (signature === chatSignature && !scrollBottom) return;
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-  if (!messages.length) {
-    box.innerHTML = '<p class="empty">Silêncio na taverna… puxe assunto!</p>';
+  chatSignature = signature;
+  if (!items.length) {
+    box.innerHTML = '<p class="empty">Silêncio na taverna… puxe assunto ou grave um áudio!</p>';
     return;
   }
-  box.innerHTML = messages.map((m) => {
+  box.innerHTML = items.map((item) => {
+    if (item.kind === "voice") {
+      const v = item.data;
+      return '<div class="msg voice">' +
+        '<div class="head">🎙️ <b>' + esc(usernameOf(v.user_id)) + "</b> · " + esc(fmtTime(v.created_at)) +
+          (v.duration_seconds ? " · " + esc(fmtDuration(v.duration_seconds)) : "") + "</div>" +
+        '<audio controls preload="none" data-voice-src="' + esc(v.storage_path) + '"></audio>' +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="btn whats small" type="button" data-voice-whats="' + esc(v.id) + '">WhatsApp</button>' +
+        "</div></div>";
+    }
+    const m = item.data;
     const isRules = m.body.indexOf(RULES_MARKER) === 0;
     return '<div class="msg' + (isRules ? " rules" : "") + '">' +
       '<div class="head"><b>' + esc(usernameOf(m.user_id)) + "</b> · " + esc(fmtTime(m.created_at)) + "</div>" +
       '<div class="body">' + esc(m.body) + "</div></div>";
   }).join("");
-  if (scrollBottom && nearBottom) box.scrollTop = box.scrollHeight;
-  else if (scrollBottom && !box.dataset.touched) box.scrollTop = box.scrollHeight;
+  box.querySelectorAll("[data-voice-src]").forEach((audio) => {
+    signedAudioUrl(audio.dataset.voiceSrc)
+      .then((url) => { audio.src = url; })
+      .catch(() => { audio.outerHTML = '<p class="meta">Não consegui carregar este áudio agora.</p>'; });
+  });
+  box.querySelectorAll("[data-voice-whats]").forEach((b) =>
+    b.addEventListener("click", () => shareVoiceToWhatsApp(b.dataset.voiceWhats, b)));
+  if (scrollBottom && (nearBottom || !box.dataset.touched)) box.scrollTop = box.scrollHeight;
 }
+
+/* ---------- Áudio: gravar, enviar e compartilhar ---------- */
+let mediaRecorder = null;
+let recChunks = [];
+let recStream = null;
+let recBlob = null;
+let recMime = "";
+let recStartedAt = 0;
+let recTimer = null;
+let recSeconds = 0;
+const REC_MAX_SECONDS = 300;
+
+function pickAudioMime() {
+  if (!window.MediaRecorder) return "";
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+  for (const c of candidates) {
+    try { if (MediaRecorder.isTypeSupported(c)) return c; } catch (e) {}
+  }
+  return "";
+}
+function audioExt(mime) {
+  if (/mp4|m4a|aac/.test(mime)) return "m4a";
+  if (/ogg/.test(mime)) return "ogg";
+  if (/mpeg|mp3/.test(mime)) return "mp3";
+  return "webm";
+}
+function resetRecorder() {
+  if (recTimer) { clearInterval(recTimer); recTimer = null; }
+  if (mediaRecorder && mediaRecorder.state !== "inactive") {
+    try { mediaRecorder.stop(); } catch (e) {}
+  }
+  if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+  mediaRecorder = null; recChunks = []; recBlob = null; recSeconds = 0;
+  const btn = $("btnRecord");
+  if (btn) { btn.textContent = "🎙️ Gravar áudio"; btn.classList.remove("recording"); btn.disabled = false; }
+  const t = $("recTime"); if (t) t.classList.add("hidden");
+  const prev = $("recPreview"); if (prev) prev.classList.add("hidden");
+  const audio = $("recAudio");
+  if (audio) { if (audio.src) URL.revokeObjectURL(audio.src); audio.removeAttribute("src"); }
+}
+async function toggleRecording() {
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast("Este navegador não consegue gravar áudio por aqui. Tente pelo Chrome ou Safari atualizado.", true);
+    return;
+  }
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+      toast("O microfone foi bloqueado. Libere o microfone nas permissões do navegador para gravar áudio.", true);
+    } else if (err && err.name === "NotFoundError") {
+      toast("Não encontrei microfone neste aparelho.", true);
+    } else {
+      toast("Não consegui abrir o microfone agora. Tente de novo.", true);
+    }
+    return;
+  }
+  recMime = pickAudioMime();
+  recChunks = []; recBlob = null; recSeconds = 0;
+  try {
+    mediaRecorder = recMime ? new MediaRecorder(recStream, { mimeType: recMime }) : new MediaRecorder(recStream);
+  } catch (e) {
+    mediaRecorder = new MediaRecorder(recStream);
+  }
+  recMime = mediaRecorder.mimeType || recMime || "audio/webm";
+  mediaRecorder.addEventListener("dataavailable", (ev) => {
+    if (ev.data && ev.data.size) recChunks.push(ev.data);
+  });
+  mediaRecorder.addEventListener("stop", () => {
+    if (recTimer) { clearInterval(recTimer); recTimer = null; }
+    if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+    recSeconds = Math.max(1, Math.round((Date.now() - recStartedAt) / 1000));
+    recBlob = new Blob(recChunks, { type: recMime });
+    const btn = $("btnRecord");
+    btn.textContent = "🎙️ Gravar áudio";
+    btn.classList.remove("recording");
+    $("recTime").classList.add("hidden");
+    if (!recBlob.size) {
+      toast("A gravação ficou vazia. Tente de novo, falando pertinho do microfone.", true);
+      recBlob = null;
+      return;
+    }
+    $("recAudio").src = URL.createObjectURL(recBlob);
+    $("recPreview").classList.remove("hidden");
+    $("recPreview").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  mediaRecorder.start();
+  recStartedAt = Date.now();
+  const btn = $("btnRecord");
+  btn.textContent = "⏹️ Parar gravação";
+  btn.classList.add("recording");
+  $("recPreview").classList.add("hidden");
+  const timeEl = $("recTime");
+  timeEl.textContent = "0:00";
+  timeEl.classList.remove("hidden");
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - recStartedAt) / 1000);
+    timeEl.textContent = fmtDuration(s);
+    if (s >= REC_MAX_SECONDS && mediaRecorder && mediaRecorder.state === "recording") {
+      toast("Chegou no limite de 5 minutos — parei a gravação para você.");
+      mediaRecorder.stop();
+    }
+  }, 250);
+}
+async function sendVoiceMessage() {
+  if (!recBlob || !currentRoom) return;
+  const ext = audioExt(recMime);
+  const path = currentRoom.id + "/" + currentProfile.id + "/" + Date.now() + "." + ext;
+  busy($("btnSendVoice"), true, "Enviando…");
+  try {
+    const up = await sb.storage.from("room-audios").upload(path, recBlob, {
+      contentType: recMime || recBlob.type || "audio/webm",
+      upsert: false,
+    });
+    if (up.error) throw up.error;
+    const { data, error } = await sb.from("voice_messages").insert({
+      room_id: currentRoom.id,
+      user_id: currentProfile.id,
+      storage_path: path,
+      duration_seconds: recSeconds,
+    }).select().single();
+    if (error) {
+      try { await sb.storage.from("room-audios").remove([path]); } catch (e) {}
+      throw error;
+    }
+    resetRecorder();
+    $("chatList").dataset.touched = "";
+    addVoiceMessage(data);
+    toast("Áudio enviado para a mesa! 🎙️");
+  } catch (err) {
+    toast(friendlyError(err, "Não consegui enviar o áudio. Confira a conexão e tente de novo."), true);
+  } finally { busy($("btnSendVoice"), false); }
+}
+function inviteText() {
+  const code = currentRoom ? currentRoom.invite_code : "";
+  const roomName = currentRoom ? currentRoom.name : "minha sala";
+  return "🎲 Áudio da mesa “" + roomName + "” no Dormir Não Dá XP! " +
+    "Vem jogar com a gente: " + location.href.split("#")[0] +
+    (code ? " — código da sala: " + code : "");
+}
+async function shareAudioToWhatsApp(blob, filename) {
+  const text = inviteText();
+  try {
+    const file = new File([blob], filename, { type: blob.type || "audio/webm" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      await navigator.share({ files: [file], title: "Dormir Não Dá XP", text });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return; // usuário cancelou a folha de compartilhamento
+  }
+  // Sem compartilhamento de arquivo neste aparelho: baixa o áudio e
+  // abre o WhatsApp com o convite; o usuário anexa o arquivo baixado.
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Baixei o áudio para o seu aparelho. Abrindo o WhatsApp: escolha a conversa e anexe o arquivo baixado.");
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+async function shareVoiceToWhatsApp(voiceId, btn) {
+  const v = voiceMessages.find((x) => x.id === voiceId);
+  if (!v) return;
+  busy(btn, true, "Preparando…");
+  try {
+    const url = await signedAudioUrl(v.storage_path);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("download falhou");
+    const blob = await resp.blob();
+    const ext = (v.storage_path.split(".").pop() || "webm").toLowerCase();
+    await shareAudioToWhatsApp(blob, "dormir-nao-da-xp-audio." + ext);
+  } catch (err) {
+    toast("Não consegui preparar esse áudio para o WhatsApp agora. Tente de novo.", true);
+  } finally { busy(btn, false); }
+}
+
 async function loadRolls() {
   const { data, error } = await sb.from("dice_rolls").select("*")
     .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(50);
@@ -1311,6 +1751,10 @@ function wire() {
     ev.preventDefault();
     formError("authError", "");
     const username = $("signupUsername").value.trim();
+    if (!$("signupTerms").checked) {
+      formError("authError", "Para criar a conta, aceite os Direitos de imagem e das histórias ali em cima.");
+      return;
+    }
     if (username.length < 3) {
       formError("authError", "O nome de usuário precisa ter pelo menos 3 caracteres.");
       return;
@@ -1378,6 +1822,7 @@ function wire() {
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
   // Personagens
+  setupCharacterChoices();
   $("btnJerusa").addEventListener("click", jerusaStart);
   $("jerusaCancel").addEventListener("click", () => $("jerusaPanel").classList.add("hidden"));
   $("jerusaBack").addEventListener("click", () => {
@@ -1391,11 +1836,13 @@ function wire() {
       const v = parseInt($("attr" + k).value, 10);
       attributes[k] = isNaN(v) ? 10 : Math.max(1, Math.min(30, v));
     });
+    const subclasse = getChoice("charSubclass", "charSubclassCustom");
+    if (subclasse) attributes.subclasse = subclasse;
     const payload = {
       owner_id: currentProfile.id,
       name: $("charName").value.trim(),
-      race: $("charRace").value.trim() || null,
-      class: $("charClass").value.trim() || null,
+      race: getChoice("charRace", "charRaceCustom") || null,
+      class: getChoice("charClass", "charClassCustom") || null,
       level: Math.max(1, Math.min(99, parseInt($("charLevel").value, 10) || 1)),
       attributes,
       story: $("charStory").value.trim() || null,
@@ -1574,6 +2021,22 @@ function wire() {
     ev.preventDefault();
     const v = $("customRoll").value.trim();
     if (v) rollDice(v);
+  });
+  $("btnRecord").addEventListener("click", toggleRecording);
+  $("btnSendVoice").addEventListener("click", sendVoiceMessage);
+  $("btnDiscardVoice").addEventListener("click", () => {
+    resetRecorder();
+    toast("Gravação descartada. A mesa não ouviu nada, prometo.");
+  });
+  $("btnWhatsPreview").addEventListener("click", async () => {
+    if (!recBlob) return;
+    await shareAudioToWhatsApp(recBlob, "dormir-nao-da-xp-audio." + audioExt(recMime));
+  });
+  document.querySelectorAll("[data-open-terms]").forEach((b) =>
+    b.addEventListener("click", () => $("termsModal").classList.remove("hidden")));
+  $("btnCloseTerms").addEventListener("click", () => $("termsModal").classList.add("hidden"));
+  $("termsModal").addEventListener("click", (ev) => {
+    if (ev.target === $("termsModal")) $("termsModal").classList.add("hidden");
   });
   $("btnUseChar").addEventListener("click", async () => {
     if (!currentRoom) return;
