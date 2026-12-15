@@ -96,6 +96,10 @@
   .btn.danger{background:linear-gradient(180deg,#7c2d1c,#5d2013);border-color:#9c4630;color:#ffd9cc}
   .btn.small{min-height:38px;padding:6px 13px;font-size:14px;border-radius:8px}
   .btn.wide{width:100%;margin-top:16px}
+  .jerusa-create-btn{font-size:16.5px;padding:14px 18px;border-color:var(--gold);
+    background:linear-gradient(180deg,#a06a1c,#7a4e0e)}
+  .jerusa-create-story{min-height:130px}
+  .jerusa-create-result{margin-top:14px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .row.end{justify-content:flex-end}
   .spacer{flex:1}
@@ -448,6 +452,9 @@
         a Jerusa responde falando também.</p>
     </div>
 
+    <button class="btn wide jerusa-create-btn" type="button" id="btnJerusaCreateAuth">🪓 Quer que eu crie o personagem, seu incompetente?</button>
+    <p class="hint center" style="margin:8px 0 0">Conta a história dele pra Jerusa e ela monta a ficha inteirinha pra você.</p>
+
     <div class="tabs" role="tablist" aria-label="Entrar ou criar conta" style="margin-top:0">
       <button type="button" id="tabLogin" class="on">Entrar na taverna</button>
       <button type="button" id="tabSignup">Criar conta</button>
@@ -522,6 +529,16 @@
         <button class="btn small" type="button" id="btnJerusa">🪓 Pedir ajuda à Jerusa, a Orc</button>
       </div>
       <p class="sub" style="margin-top:8px">Crie suas fichas aqui e leve o personagem para dentro das salas.</p>
+      <button class="btn wide jerusa-create-btn" type="button" id="btnJerusaCreateApp" style="margin-top:0">🪓 Quer que eu crie o personagem, seu incompetente?</button>
+      <p class="hint" style="margin:8px 0 0">Conta a história dele pra Jerusa e ela monta a ficha inteirinha pra você.</p>
+
+      <div id="jerusaDraftBanner" class="card jerusa hidden">
+        <p class="speech"><span class="who">Jerusa, a Orc:</span> <span id="jerusaDraftText"></span></p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small" type="button" id="jerusaDraftSave">Salvar personagem da Jerusa</button>
+          <button class="btn ghost small" type="button" id="jerusaDraftDiscard">Descartar</button>
+        </div>
+      </div>
 
       <div id="jerusaPanel" class="card jerusa hidden">
         <div class="jerusa-head"><img class="jerusa-avatar" data-jerusa-avatar alt="Jerusa, a Orc"><p class="speech"><span class="who">Jerusa, a Orc:</span> <span id="jerusaText"></span></p></div>
@@ -870,6 +887,44 @@
     <button class="linklike" type="button" data-open-terms>Direitos de imagem e das histórias</button><br />
     <span style="font-size:12px">Dungeons &amp; Dragons é marca da Wizards of the Coast; este é um aplicativo de fãs, sem afiliação oficial.</span>
   </footer>
+</div>
+
+<div class="modalback hidden" id="jerusaCreateModal" role="dialog" aria-modal="true" aria-labelledby="jerusaCreateTitle">
+  <div class="modal">
+    <div class="jerusa-head">
+      <img class="jerusa-avatar" data-jerusa-avatar alt="Jerusa, a Orc">
+      <div>
+        <h2 id="jerusaCreateTitle" style="margin:0">🪓 A Jerusa cria teu personagem</h2>
+        <p class="speech" style="margin:6px 0 0"><span class="who">Jerusa, a Orc:</span>
+          <span id="jerusaCreateSpeech">Conta a história dele, magrelo. Quem é, de onde veio, o que sabe fazer e o que ele quer da vida. Eu monto a ficha, já que você não consegue.</span></p>
+      </div>
+    </div>
+
+    <label for="jerusaCreateName">Nome do personagem (opcional — se deixar vazio, a Jerusa inventa)</label>
+    <input id="jerusaCreateName" type="text" maxlength="60" autocomplete="off"
+      placeholder="Ex.: Bram, o Teimoso" />
+
+    <label for="jerusaCreateStory">A história dele</label>
+    <textarea id="jerusaCreateStory" class="jerusa-create-story" maxlength="4000"
+      placeholder="Ex.: Ele é um anão ferreiro de barba vermelha que perdeu a mina da família para um dragão. Sabe lutar de machado, tem uma cicatriz no rosto e quer recuperar a honra do clã…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost small" type="button" id="jerusaCreateMic"
+        title="Contar a história por áudio" aria-label="Contar a história por áudio">🎙️ Contar por áudio</button>
+      <span class="hint" id="jerusaCreateHint" style="margin:0">Digita ou toca no microfone e conta falando.</span>
+    </div>
+
+    <div class="formerr" id="jerusaCreateError" role="alert"></div>
+    <div id="jerusaCreateResult" class="jerusa-create-result hidden" aria-live="polite"></div>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" type="button" id="jerusaCreateCancel">Deixa pra lá, Jerusa</button>
+      <span class="spacer"></span>
+      <button class="btn ghost hidden" type="button" id="jerusaCreateAgain">Refazer</button>
+      <button class="btn ghost hidden" type="button" id="jerusaCreateImage">🎨 Enviar imagem / pedir desenho</button>
+      <button class="btn hidden" type="button" id="jerusaCreateSave">Salvar personagem</button>
+      <button class="btn" type="button" id="jerusaCreateGo">🪓 Criar meu personagem, Jerusa!</button>
+    </div>
+  </div>
 </div>
 
 <div class="modalback hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
@@ -2960,6 +3015,7 @@ async function handleSession(user) {
     showView("viewApp");
     switchTab("personagens");
     await loadAll();
+    checkJerusaDraft();
   } catch (err) {
     handlingUserId = null;
     toast(friendlyError(err, "Não consegui carregar seu perfil."), true);
@@ -3052,6 +3108,7 @@ function wire() {
       $("userGreeting").textContent = data.username;
       showView("viewApp");
       await loadAll();
+      checkJerusaDraft();
       toast("Pronto, " + username + "! A mesa já sabe seu nome.");
     } catch (err) {
       formError("profileError", friendlyError(err, "Não consegui salvar o nome de usuário."));
@@ -4184,6 +4241,418 @@ function wireJerusaChat() {
   });
 }
 wireJerusaChat();
+
+
+/* ================================================================
+   Jerusa criadora: monta o personagem a partir da historia contada
+   (regras embutidas por palavras-chave, sem IA externa).
+   ================================================================ */
+const JERUSA_DRAFT_KEY = "dormir-nao-da-xp:personagem-da-jerusa";
+let jerusaCreatedChar = null;    // ficha gerada aguardando salvar
+let jerusaCreatedSavedId = null; // id depois de salvo no banco
+
+const JERUSA_RACE_KEYS = [
+  ["Meio-Elfo", /\bmeio[- ]?elf[oa]\b/],
+  ["Meio-Orc", /\bmeio[- ]?orc\b/],
+  ["Aasimar", /\b(aasimar|anjo|celestial|asas de luz|sangue celestial|aureola)\b/],
+  ["Draconato", /\b(draconato|dragao|escamas|bafo de (fogo|gelo|raio|acido)|sangue de dragao)\b/],
+  ["Tiefling", /\b(tiefling|chifres?|infernal|demonio|cauda|pacto sombrio)\b/],
+  ["Golias", /\b(golias|gigante|tres metros|povo das montanhas|enorme e forte)\b/],
+  ["Anão", /\b(anao|ana|barba (longa|enorme|trancada)|mina|ferreiro|cla|montanha|forja)\b/],
+  ["Elfo", /\b(elfo|elfa|orelhas pontudas|floresta antiga|imortal|seculos de vida)\b/],
+  ["Gnomo", /\b(gnomo|gnoma|invencao|engenhoca|alquimia|relogio|engrenagem)\b/],
+  ["Halfling", /\b(halfling|pequenino|hobbit|pes peludos|sortudo|colina verde)\b/],
+  ["Orc", /\b(orc|orqu\w*|presas|tribo|pele (verde|azulada|cinzenta))\b/],
+  ["Humano", /\b(humano|humana|aldeia|cidade|fazendeiro|comerciante|porto|rapaz|moca|garot[oa]|homem|mulher)\b/],
+];
+const JERUSA_CLASS_KEYS = [
+  ["Mago", /\b(mago|maga|feiticos?|grimorio|livro de magias|arcano|estudou magia|bola de fogo|torre do mago)\b/,
+    [["Evocador", /bola de fogo|explos|raio/], ["Ilusionista", /ilus/],
+     ["Adivinho", /preve|futuro|profecia/], ["Abjurador", /proteg|escudo magico|barreira/]]],
+  ["Feiticeiro", /\b(feiticeir[oa]|magia no sangue|dom (magico|arcano)|nasceu com magia|sangue magico)\b/,
+    [["Feitiçaria Dracônica", /drag/], ["Feitiçaria Selvagem", /selvag|caos|descontrol/],
+     ["Feitiçaria Aberrante", /mente|telepat|estranho/], ["Alma Mecânica", /maquina|engrenag|mecan/]]],
+  ["Bruxo", /\b(brux[oa]|pacto|patrono|vendeu a alma|entidade|contrato sombrio)\b/,
+    [["Demônio", /demoni|inferno/], ["Grande Antigo", /antigo|cosmos|loucura|tentaculo/],
+     ["Arquifada", /fada|feerico/], ["Celestial", /celestial|\bluz\b|anjo/]]],
+  ["Clérigo", /\b(clerig[oa]|sacerdot\w+|cura|curandeir[oa]|templo|deus|deusa|oracao|fe)\b/,
+    [["Domínio da Vida", /cura|curandeir|vida/], ["Domínio da Guerra", /guerra|batalha/],
+     ["Domínio da Luz", /\bluz\b|\bsol\b|fogo sagrado/], ["Domínio da Trapaça", /trapa|engano|mentira/]]],
+  ["Druida", /\b(druida|natureza|floresta|animais|se transforma|vira (lobo|urso|animal)|arvores)\b/,
+    [["Círculo da Lua", /\blua\b|vira|transforma/], ["Círculo da Terra", /terra|floresta|campo/],
+     ["Círculo das Estrelas", /estrela|\bceu\b/], ["Círculo do Mar", /\bmar\b|oceano|praia/]]],
+  ["Bardo", /\b(bard[oa]|musica|music[oa]|cantor|cantora|alaude|violao|flauta|poeta|conta historias)\b/,
+    [["Colégio do Conhecimento", /conhec|livro|sabe tudo/], ["Colégio da Bravura", /bravura|espada|duelo/],
+     ["Colégio da Dança", /danca|dancar/], ["Colégio do Glamour", /glamour|encant|beleza/]]],
+  ["Bárbaro", /\b(barbar[oa]|furia|raiva|machado|selvagem|gritando|porrada|berserk)\b/,
+    [["Berserker", /furia|raiva|berserk/], ["Coração Selvagem", /selvagem|animal|totem/],
+     ["Fanático", /deus|\bfe\b|fanatic/], ["Árvore do Mundo", /arvore|raiz|mundo/]]],
+  ["Guerreiro", /\b(guerreir[oa]|espada|escudo|soldado|cavaleiro|exercito|milicia|arma|machado|martelo|lutar|luta|batalha|guerra|combate)\b/,
+    [["Campeão", /campeao|torneio|arena/], ["Mestre de Batalha", /tatica|estrategia|mestre/],
+     ["Cavaleiro Arcano", /arcano|magia/], ["Cavaleiro Psíquico", /mente|psiquico/]]],
+  ["Ladino", /\b(ladin[oa]|ladra[oa]|furtiv[oa]|roub\w*|sombra|bolso|fechadura|assassin\w*|escondid[oa])\b/,
+    [["Ladrão", /roub|bolso|fechadura/], ["Assassino", /assassin|mata|veneno/],
+     ["Trapaceiro Arcano", /arcano|magia|truque/], ["Faca da Alma", /\balma\b|mente|psiquico/]]],
+  ["Monge", /\b(monge|monja|punho|artes marciais|mosteiro|medita\w*|disciplina|chute|soco)\b/,
+    [["Guerreiro da Mão Aberta", /mao aberta|punho/], ["Guerreiro das Sombras", /sombra|furtivo|ninja/],
+     ["Guerreiro dos Elementos", /elemento|fogo|agua|vento|terra/],
+     ["Guerreiro da Misericórdia", /misericordia|cura|compaixao/]]],
+  ["Paladino", /\b(paladin[oa]|juramento|justica|proteger os fracos|luz sagrada|honra)\b/,
+    [["Juramento da Devoção", /devocao|honra|proteger/], ["Juramento da Vingança", /vinganca|vingar/],
+     ["Juramento dos Anciões", /anciao|natureza|floresta/], ["Juramento da Glória", /gloria|fama|lenda/]]],
+  ["Patrulheiro", /\b(patrulheir[oa]|arco|flecha|rastreador|cacador|cacadora|mata|trilha)\b/,
+    [["Caçador", /cacad|presa|monstro/], ["Mestre das Feras", /fera|lobo|companheiro animal|animal/],
+     ["Perseguidor Sombrio", /sombra|escuridao|subterraneo/], ["Andarilho Feérico", /feerico|fada/]]],
+];
+const JERUSA_CLASS_ATTRS = {
+  "Bárbaro": ["FOR", "CON", "DES", "SAB", "CAR", "INT"],
+  "Bardo": ["CAR", "DES", "CON", "INT", "SAB", "FOR"],
+  "Bruxo": ["CAR", "CON", "DES", "INT", "SAB", "FOR"],
+  "Clérigo": ["SAB", "CON", "FOR", "CAR", "DES", "INT"],
+  "Druida": ["SAB", "CON", "DES", "INT", "CAR", "FOR"],
+  "Feiticeiro": ["CAR", "CON", "DES", "SAB", "INT", "FOR"],
+  "Guerreiro": ["FOR", "CON", "DES", "SAB", "CAR", "INT"],
+  "Ladino": ["DES", "INT", "CON", "CAR", "SAB", "FOR"],
+  "Mago": ["INT", "CON", "DES", "SAB", "CAR", "FOR"],
+  "Monge": ["DES", "SAB", "CON", "FOR", "INT", "CAR"],
+  "Paladino": ["FOR", "CAR", "CON", "SAB", "DES", "INT"],
+  "Patrulheiro": ["DES", "SAB", "CON", "FOR", "INT", "CAR"],
+};
+const JERUSA_CLASS_HP = { "Bárbaro": 12, "Guerreiro": 10, "Paladino": 10, "Patrulheiro": 10,
+  "Bardo": 8, "Bruxo": 8, "Clérigo": 8, "Druida": 8, "Ladino": 8, "Monge": 8,
+  "Feiticeiro": 6, "Mago": 6 };
+const JERUSA_FALLBACK_NAMES = ["Kael", "Mira", "Doran", "Selene", "Tomas", "Ivy", "Rurik", "Alba"];
+const JERUSA_FALLBACK_SURNAMES = ["Sem-Sono", "da Estrada Velha", "Pé-de-Vento", "do Amanhecer", "Quebra-Galho"];
+
+function jerusaScoreKeys(t, table) {
+  let best = null, bestScore = 0;
+  for (const entry of table) {
+    const matches = t.match(new RegExp(entry[1].source, "g"));
+    const score = matches ? matches.length : 0;
+    if (score > bestScore) { bestScore = score; best = entry; }
+  }
+  return bestScore > 0 ? best : null;
+}
+function jerusaInventName(race) {
+  const known = (typeof JERUSA !== "undefined" && JERUSA.races)
+    ? JERUSA.races.find((r) => r.id === race) : null;
+  if (known && known.names && known.names.length) {
+    return pick(known.names) + " " + pick(known.surnames);
+  }
+  return pick(JERUSA_FALLBACK_NAMES) + " " + pick(JERUSA_FALLBACK_SURNAMES);
+}
+function jerusaVisualFromStory(story, race, cls) {
+  const lookRe = /(cabelo|olhos|pele|cicatriz|barba|armadura|roupa|manto|capuz|tatuagem|chifres|presas|orelhas|alto|alta|baixo|baixa|forte|magro|magra|musculoso|musculosa|olhar)/i;
+  const bits = story.split(/(?<=[.!?])\s+/)
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 12 && x.length <= 180 && lookRe.test(x))
+    .slice(0, 3);
+  if (bits.length) return bits.join(" ");
+  return race + " " + cls.toLowerCase() +
+    " de presença marcante, olhar decidido e jeito de quem não dorme em serviço. " +
+    "(Edita aqui os detalhes: cabelo, olhos, roupa, cicatrizes…)";
+}
+function jerusaBuildCharacter(nameInput, storyRaw) {
+  const story = storyRaw.trim();
+  const t = jerusaChatNormalize(story);
+  const raceHit = jerusaScoreKeys(t, JERUSA_RACE_KEYS);
+  const classHit = jerusaScoreKeys(t, JERUSA_CLASS_KEYS);
+  const zoacoes = [];
+  const race = raceHit ? raceHit[0] : pick(RACES);
+  if (!raceHit) zoacoes.push("Não falaste o povo dele, então eu escolhi: " + race + ". Reclama com o espelho.");
+  const cls = classHit ? classHit[0] : pick(CLASSES);
+  if (!classHit) zoacoes.push("E o ofício? Tive que adivinhar também: " + cls + ". Da próxima conta direito, incompetente.");
+  let subclasse = "";
+  if (classHit && classHit[2]) {
+    const subHit = classHit[2].find((pair) => pair[1].test(t));
+    if (subHit) subclasse = subHit[0];
+  }
+  if (!subclasse) {
+    const padrao = { "Bárbaro": "Berserker", "Bardo": "Colégio do Conhecimento",
+      "Bruxo": "Demônio", "Clérigo": "Domínio da Vida", "Druida": "Círculo da Terra",
+      "Feiticeiro": "Feitiçaria Selvagem", "Guerreiro": "Campeão", "Ladino": "Ladrão",
+      "Mago": "Evocador", "Monge": "Guerreiro da Mão Aberta",
+      "Paladino": "Juramento da Devoção", "Patrulheiro": "Caçador" }[cls];
+    subclasse = (padrao && Math.random() < 0.65) ? padrao : pick(SUBCLASSES[cls] || [""]);
+  }
+  const name = nameInput.trim() || jerusaInventName(race);
+  if (!nameInput.trim()) zoacoes.push("Sem nome? Eu batizei: " + name + ". Nome de herói, não de galinha.");
+  // Array padrao 15,14,13,12,10,8 nos atributos principais da classe, com leve variacao.
+  const order = JERUSA_CLASS_ATTRS[cls] || ATTRS;
+  const values = [15, 14, 13, 12, 10, 8];
+  const attributes = {};
+  order.forEach((k, i) => { attributes[k] = values[i]; });
+  const secondary = order.slice(2); // a variacao nao bagunca os atributos principais
+  const swapA = pick(secondary), swapB = pick(secondary);
+  if (swapA !== swapB && Math.random() < 0.5) {
+    const tmp = attributes[swapA]; attributes[swapA] = attributes[swapB]; attributes[swapB] = tmp;
+  }
+  const bump = pick(ATTRS);
+  attributes[bump] = Math.max(6, Math.min(18, attributes[bump] + (Math.random() < 0.5 ? 1 : -1)));
+  const conMod = Math.floor(((attributes.CON || 10) - 10) / 2);
+  attributes.pv_max = Math.max(1, (JERUSA_CLASS_HP[cls] || 8) + conMod);
+  attributes.criado_pela_jerusa = true;
+  if (subclasse) attributes.subclasse = subclasse;
+  attributes.descricao_visual = jerusaVisualFromStory(story, race, cls);
+  const abertura = pick([
+    "Conta-se na Taverna do Porco Saltitante Leiteiro a história de " + name + ", " +
+      race.toLowerCase() + " " + cls.toLowerCase() + ".",
+    name + " chegou à taverna numa noite sem sono, e a Jerusa ouviu a história inteira:",
+    "Era uma vez " + name + " — e quem dorme não dá XP, então presta atenção:",
+  ]);
+  return {
+    name, race, class: cls, level: 1, attributes,
+    story: abertura + "\n\n" + story,
+    subclasse, zoacoes,
+  };
+}
+function jerusaCreateSpeech(text) { $("jerusaCreateSpeech").textContent = text; }
+function openJerusaCreate() {
+  jerusaCreatedChar = null;
+  jerusaCreatedSavedId = null;
+  formError("jerusaCreateError", "");
+  $("jerusaCreateResult").classList.add("hidden");
+  $("jerusaCreateResult").innerHTML = "";
+  $("jerusaCreateGo").classList.remove("hidden");
+  $("jerusaCreateSave").classList.add("hidden");
+  $("jerusaCreateAgain").classList.add("hidden");
+  $("jerusaCreateImage").classList.add("hidden");
+  jerusaCreateSpeech("Conta a história dele, magrelo. Quem é, de onde veio, o que sabe fazer " +
+    "e o que ele quer da vida. Eu monto a ficha, já que você não consegue.");
+  $("jerusaCreateModal").classList.remove("hidden");
+  $("jerusaCreateStory").focus();
+}
+function closeJerusaCreate() { $("jerusaCreateModal").classList.add("hidden"); }
+function jerusaRenderCreated(c) {
+  const box = $("jerusaCreateResult");
+  box.innerHTML =
+    '<article class="card" style="margin:0">' +
+      "<h3>" + esc(c.name) + ' <span class="badge">Nível ' + esc(c.level) + "</span></h3>" +
+      '<p class="meta" style="margin:0">' +
+        esc([c.race, c.class, c.subclasse].filter(Boolean).join(" · ")) +
+        " · PV " + esc(c.attributes.pv_max) + "</p>" +
+      attrChips(c.attributes) +
+      '<p class="meta prewrap" style="margin-top:10px">🎨 ' + esc(c.attributes.descricao_visual) + "</p>" +
+      '<p class="meta prewrap" style="margin-top:10px">' + esc(c.story) + "</p>" +
+    "</article>";
+  box.classList.remove("hidden");
+}
+function jerusaSaveDraft(c) {
+  try {
+    localStorage.setItem(JERUSA_DRAFT_KEY, JSON.stringify({
+      name: c.name, race: c.race, class: c.class, level: c.level,
+      attributes: c.attributes, story: c.story,
+    }));
+    return true;
+  } catch (e) { return false; }
+}
+function jerusaLoadDraft() {
+  try {
+    const raw = localStorage.getItem(JERUSA_DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return d && d.name ? d : null;
+  } catch (e) { return null; }
+}
+function jerusaClearDraft() {
+  try { localStorage.removeItem(JERUSA_DRAFT_KEY); } catch (e) {}
+  const banner = $("jerusaDraftBanner");
+  if (banner) banner.classList.add("hidden");
+}
+function checkJerusaDraft() {
+  const banner = $("jerusaDraftBanner");
+  if (!banner || !currentProfile) return;
+  const draft = jerusaLoadDraft();
+  if (!draft) { banner.classList.add("hidden"); return; }
+  $("jerusaDraftText").textContent = "Ei, incompetente! O personagem que eu criei pra ti, " +
+    draft.name + " (" + [draft.race, draft.class].filter(Boolean).join(" ") +
+    "), ainda está esperando. Salva logo antes que eu mude de ideia.";
+  banner.classList.remove("hidden");
+}
+async function jerusaInsertCharacter(c) {
+  const payload = {
+    owner_id: currentProfile.id,
+    name: c.name,
+    race: c.race || null,
+    class: c.class || null,
+    level: c.level || 1,
+    attributes: c.attributes || {},
+    story: c.story || null,
+    image_url: null,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await sb.from("characters").insert(payload).select().single();
+  if (error) throw error;
+  return data;
+}
+async function jerusaSaveCreated() {
+  const c = jerusaCreatedChar;
+  if (!c) return;
+  if (!currentProfile) {
+    const kept = jerusaSaveDraft(c);
+    closeJerusaCreate();
+    showView("viewAuth");
+    $("tabSignup").click();
+    toast(kept
+      ? "Guardei " + c.name + " neste aparelho. Cria tua conta ou entra, que eu te lembro de salvar."
+      : "Não consegui guardar neste aparelho. Cria tua conta e me pede de novo, magrelo.", !kept);
+    $("signupUsername").focus();
+    return;
+  }
+  busy($("jerusaCreateSave"), true, "Salvando…");
+  try {
+    const saved = await jerusaInsertCharacter(c);
+    jerusaCreatedSavedId = saved.id;
+    jerusaClearDraft();
+    await loadCharacters();
+    $("jerusaCreateSave").classList.add("hidden");
+    $("jerusaCreateImage").classList.remove("hidden");
+    jerusaCreateSpeech("Salvo, incompetente. " + c.name + " já está na tua coleção de heróis. " +
+      "Agora arruma uma imagem pra esse rosto ou pede o desenho, que ficha sem cara não ganha XP.");
+    toast(c.name + " entrou para a sua coleção de heróis!");
+  } catch (err) {
+    toast(friendlyError(err, "Não consegui salvar o personagem da Jerusa."), true);
+  } finally { busy($("jerusaCreateSave"), false); }
+}
+function jerusaCreateGo() {
+  const story = $("jerusaCreateStory").value.trim();
+  formError("jerusaCreateError", "");
+  if (story.length < 20) {
+    formError("jerusaCreateError",
+      "Isso é história ou espirro, magrelo? Conta direito: quem é, de onde veio, " +
+      "o que sabe fazer e o que quer da vida. Pelo menos umas duas frases.");
+    $("jerusaCreateStory").focus();
+    return;
+  }
+  const c = jerusaBuildCharacter($("jerusaCreateName").value, story);
+  jerusaCreatedChar = c;
+  jerusaCreatedSavedId = null;
+  jerusaRenderCreated(c);
+  $("jerusaCreateGo").classList.add("hidden");
+  $("jerusaCreateAgain").classList.remove("hidden");
+  const saveBtn = $("jerusaCreateSave");
+  saveBtn.classList.remove("hidden");
+  saveBtn.textContent = currentProfile ? "Salvar personagem" : "Guardar e criar conta / entrar";
+  $("jerusaCreateImage").classList.add("hidden");
+  let fala = "Pronto, incompetente. Fiz o que você não conseguiu: " + c.name + ", " +
+    c.race.toLowerCase() + " " + c.class.toLowerCase() +
+    (c.subclasse ? " (" + c.subclasse + ")" : "") + ", nível 1, PV " + c.attributes.pv_max + ".";
+  if (c.zoacoes.length) fala += " " + c.zoacoes.join(" ");
+  fala += currentProfile
+    ? " Confere a ficha e salva, ou manda refazer se tiver coragem."
+    : " Como você ainda não entrou na taverna, guarda ele e cria tua conta pra salvar de verdade.";
+  jerusaCreateSpeech(fala);
+  if (!currentProfile) jerusaSaveDraft(c);
+  $("jerusaCreateResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function wireJerusaCreate() {
+  const open = () => openJerusaCreate();
+  const authBtn = $("btnJerusaCreateAuth");
+  if (authBtn) authBtn.addEventListener("click", open);
+  const appBtn = $("btnJerusaCreateApp");
+  if (appBtn) appBtn.addEventListener("click", open);
+  $("jerusaCreateCancel").addEventListener("click", closeJerusaCreate);
+  $("jerusaCreateModal").addEventListener("click", (ev) => {
+    if (ev.target === $("jerusaCreateModal")) closeJerusaCreate();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !$("jerusaCreateModal").classList.contains("hidden")) {
+      closeJerusaCreate();
+    }
+  });
+  $("jerusaCreateGo").addEventListener("click", jerusaCreateGo);
+  $("jerusaCreateSave").addEventListener("click", jerusaSaveCreated);
+  $("jerusaCreateAgain").addEventListener("click", () => {
+    jerusaCreatedChar = null;
+    $("jerusaCreateResult").classList.add("hidden");
+    $("jerusaCreateSave").classList.add("hidden");
+    $("jerusaCreateAgain").classList.add("hidden");
+    $("jerusaCreateImage").classList.add("hidden");
+    $("jerusaCreateGo").classList.remove("hidden");
+    jerusaCreateSpeech("Refazer? Tá bom, magrelo. Ajusta a história e me chama de novo — " +
+      "mas vê se conta direito dessa vez.");
+    $("jerusaCreateStory").focus();
+  });
+  $("jerusaCreateImage").addEventListener("click", () => {
+    closeJerusaCreate();
+    switchTab("personagens");
+    if (jerusaCreatedSavedId && myCharacters.some((x) => x.id === jerusaCreatedSavedId)) {
+      startEditCharacter(jerusaCreatedSavedId);
+    }
+    setTimeout(() => {
+      $("charImageFile").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Envia a imagem do personagem aqui ou toca em 🎨 Pedir desenho à Jerusa.");
+    }, 350);
+  });
+  const micBtn = $("jerusaCreateMic");
+  micBtn.addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const hint = $("jerusaCreateHint");
+    if (!SR) {
+      const msg = "Teu navegador não deixa contar por áudio aqui. Digita a história que a Jerusa lê do mesmo jeito, magrelo.";
+      hint.textContent = msg;
+      toast(msg, true);
+      $("jerusaCreateStory").focus();
+      return;
+    }
+    let rec;
+    try { rec = new SR(); } catch (e) {
+      toast("Não consegui abrir o microfone. Digita a história pra Jerusa.", true);
+      return;
+    }
+    rec.lang = "pt-BR";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    micBtn.disabled = true;
+    micBtn.textContent = "🔴 Jerusa escutando…";
+    hint.textContent = "Conta a história dele, magrelo. Sem enrolar.";
+    const done = () => {
+      micBtn.disabled = false;
+      micBtn.textContent = "🎙️ Contar por áudio";
+      hint.textContent = "Digita ou toca no microfone e conta falando.";
+    };
+    rec.onresult = (ev) => {
+      const said = ev.results && ev.results[0] && ev.results[0][0]
+        ? ev.results[0][0].transcript : "";
+      done();
+      if (said) {
+        const ta = $("jerusaCreateStory");
+        ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + said;
+        ta.focus();
+      }
+    };
+    rec.onerror = (ev) => {
+      done();
+      const code = ev && ev.error;
+      toast(code === "not-allowed" || code === "service-not-allowed"
+        ? "O microfone foi bloqueado. Libera nas permissões do navegador ou digita a história."
+        : "Não ouvi direito, magrelo. Tenta de novo ou digita a história.", true);
+    };
+    rec.onend = done;
+    try { rec.start(); } catch (e) { done(); }
+  });
+  const draftSave = $("jerusaDraftSave");
+  if (draftSave) draftSave.addEventListener("click", async () => {
+    const draft = jerusaLoadDraft();
+    if (!draft || !currentProfile) return;
+    busy(draftSave, true, "Salvando…");
+    try {
+      await jerusaInsertCharacter(draft);
+      jerusaClearDraft();
+      await loadCharacters();
+      switchTab("personagens");
+      toast(draft.name + " entrou para a sua coleção de heróis! A Jerusa agradece a obediência.");
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui salvar o personagem da Jerusa."), true);
+    } finally { busy(draftSave, false); }
+  });
+  const draftDiscard = $("jerusaDraftDiscard");
+  if (draftDiscard) draftDiscard.addEventListener("click", () => {
+    jerusaClearDraft();
+    toast("Rascunho descartado. A Jerusa fingiu que não se importou.");
+  });
+}
+wireJerusaCreate();
 
 /* ---------- Início ---------- */
 (function init() {
