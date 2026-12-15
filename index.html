@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Dormir Não Dá XP — Online</title>
+<style>
+  :root{
+    --bg:#140d06; --bg2:#1d1207; --panel:#2a1a0c; --panel2:#35220f;
+    --parchment:#f0dfba; --ink:#f5e9cf; --muted:#c9ab7c; --faint:#9a7c52;
+    --gold:#d9a441; --gold2:#b57f26; --red:#b04a32; --green:#7da05a;
+    --line:#6b4a1f; --line-soft:#4a3315; --danger:#e07a5f;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+    background:
+      radial-gradient(900px 480px at 50% -120px, rgba(217,164,65,.20), transparent 65%),
+      radial-gradient(700px 500px at 110% 30%, rgba(176,74,50,.12), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    background-color:var(--bg);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  button,input,select{min-height:44px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---------- Banner ---------- */
+  .banner{text-align:center;padding:34px 12px 8px}
+  .banner .crest{font-size:30px;letter-spacing:14px;color:var(--gold);text-indent:14px}
+  .banner h1{
+    margin:6px 0 4px;font-size:clamp(32px,7vw,54px);line-height:1.05;font-weight:700;
+    color:var(--parchment);text-shadow:0 2px 0 #000,0 0 34px rgba(217,164,65,.35);
+    letter-spacing:.5px;
+  }
+  .banner p{margin:0;color:var(--muted);font-style:italic;font-size:clamp(14px,3.4vw,17px)}
+  .rule{height:14px;margin:18px auto 6px;max-width:640px;position:relative}
+  .rule::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+  .rule::after{content:"◆";position:absolute;left:50%;top:0;transform:translateX(-50%);
+    color:var(--gold);font-size:11px;background:transparent}
+
+  /* ---------- Panels & cards ---------- */
+  .panel{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow),inset 0 1px 0 rgba(240,223,186,.08);
+    padding:20px;margin:18px 0;
+  }
+  .panel h2{margin:0 0 6px;font-size:22px;color:var(--parchment)}
+  .panel h3{margin:0 0 8px;font-size:17px;color:var(--parchment)}
+  .sub{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 14px}
+  .card{
+    background:rgba(0,0,0,.28);border:1px solid var(--line-soft);border-radius:12px;
+    padding:14px 16px;margin:0 0 12px;
+  }
+  .card h3{margin:0 0 4px}
+  .meta{color:var(--muted);font-size:14px;line-height:1.45}
+  .empty{color:var(--faint);font-style:italic;padding:10px 2px;line-height:1.55}
+
+  /* ---------- Forms ---------- */
+  label{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 5px;letter-spacing:.3px}
+  input,select,textarea{
+    width:100%;background:#170e05;color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:16px;
+  }
+  textarea{min-height:96px;resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);outline-offset:1px;border-color:var(--gold)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+  .attrs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .attrs label{text-align:center;margin-top:10px}
+  .attrs input{text-align:center;padding:10px 4px}
+  @media(max-width:560px){
+    .grid2,.grid3{grid-template-columns:1fr}
+    .attrs{grid-template-columns:repeat(3,1fr)}
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:10px;border:1px solid var(--gold2);padding:10px 18px;
+    background:linear-gradient(180deg,#8a5a17,#6d4510);color:#ffeec4;
+    font-weight:700;letter-spacing:.3px;box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,238,196,.35);
+  }
+  .btn:hover{filter:brightness(1.12)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.55;cursor:wait}
+  .btn.ghost{background:rgba(0,0,0,.3);color:var(--parchment);border-color:var(--line);box-shadow:none;font-weight:600}
+  .btn.danger{background:linear-gradient(180deg,#7c2d1c,#5d2013);border-color:#9c4630;color:#ffd9cc}
+  .btn.small{min-height:38px;padding:6px 13px;font-size:14px;border-radius:8px}
+  .btn.wide{width:100%;margin-top:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row.end{justify-content:flex-end}
+  .spacer{flex:1}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:8px;margin:20px 0 4px;flex-wrap:wrap}
+  .tabs button{
+    flex:1;min-width:100px;border-radius:11px 11px 0 0;border:1px solid var(--line-soft);border-bottom:none;
+    background:rgba(0,0,0,.35);color:var(--muted);padding:12px 8px;font-weight:700;font-size:15.5px;
+  }
+  .tabs button.on{background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--parchment);
+    border-color:var(--line);box-shadow:inset 0 2px 0 var(--gold)}
+  .tabpane{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}
+
+  /* ---------- Badges & chips ---------- */
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;
+    border:1px solid var(--gold2);color:var(--gold);background:rgba(217,164,65,.10);vertical-align:middle}
+  .badge.red{border-color:#9c4630;color:var(--danger);background:rgba(176,74,50,.12)}
+  .badge.green{border-color:#5d7a42;color:#b5d69a;background:rgba(125,160,90,.12)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+  .chip{background:rgba(217,164,65,.10);border:1px solid var(--line-soft);border-radius:8px;
+    padding:3px 9px;font-size:13px;color:var(--parchment)}
+  .chip b{color:var(--gold)}
+  .code{font-family:"Courier New",monospace;font-weight:700;letter-spacing:3px;color:var(--gold);font-size:17px}
+
+  /* ---------- User bar ---------- */
+  .userbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;
+    background:rgba(0,0,0,.32);border:1px solid var(--line-soft);border-radius:12px;padding:10px 14px}
+  .userbar .who{font-size:15.5px;color:var(--parchment)}
+  .userbar .who b{color:var(--gold)}
+
+  /* ---------- Jerusa ---------- */
+  .jerusa{border-color:#5d7a42;background:linear-gradient(180deg,#2c3319,#222a12)}
+  .jerusa .speech{font-style:italic;line-height:1.6;color:#eef3d8;font-size:16px;margin:0 0 6px}
+  .jerusa .who{color:#b5d69a;font-weight:700;font-style:normal}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .opts button{
+    text-align:left;background:rgba(0,0,0,.35);border:1px solid #5d7a42;color:#eef3d8;
+    border-radius:11px;padding:12px 14px;line-height:1.4;min-height:52px;
+  }
+  .opts button:hover{border-color:#b5d69a;background:rgba(125,160,90,.16)}
+  .opts button b{display:block;font-size:15.5px}
+  .opts button span{font-size:13px;color:#c4d6a4}
+
+  /* ---------- Room ---------- */
+  .roomgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media(max-width:820px){.roomgrid{grid-template-columns:1fr}}
+  .roomgrid .panel{margin:0}
+  .members{list-style:none;margin:0;padding:0}
+  .members li{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px dashed var(--line-soft)}
+  .members li:last-child{border-bottom:none}
+  .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#8a5a17,#4a2f0c);border:1px solid var(--gold2);
+    color:#ffeec4;font-weight:700;font-size:15px;text-transform:uppercase}
+  .feed{max-height:380px;overflow-y:auto;padding-right:4px;scrollbar-color:var(--gold2) transparent}
+  .msg{margin:0 0 12px;line-height:1.5}
+  .msg .head{font-size:13px;color:var(--faint)}
+  .msg .head b{color:var(--gold);font-size:14px}
+  .msg .body{white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+  .msg.rules{background:rgba(217,164,65,.08);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .roll{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px dashed var(--line-soft)}
+  .roll:last-child{border-bottom:none}
+  .roll .total{flex:0 0 auto;min-width:52px;text-align:center;font-size:24px;font-weight:700;color:var(--gold);
+    border:1px solid var(--gold2);border-radius:10px;padding:4px 6px;background:rgba(217,164,65,.08)}
+  .roll .what{line-height:1.4;font-size:14.5px}
+  .roll .what .who{color:var(--gold);font-weight:700}
+  .roll .what .detail{color:var(--muted);font-size:13.5px}
+  .dice{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:6px 0 4px}
+  @media(max-width:560px){.dice{grid-template-columns:repeat(4,1fr)}}
+  .dice button{
+    padding:12px 2px;border-radius:11px;border:1px solid var(--gold2);min-height:54px;
+    background:linear-gradient(180deg,#3d2810,#2a1a0c);color:var(--parchment);font-weight:700;font-size:16px;
+    box-shadow:inset 0 1px 0 rgba(240,223,186,.15),0 3px 8px rgba(0,0,0,.4);
+  }
+  .dice button:hover{border-color:var(--gold);color:#ffe9b8}
+  .dice button:active{transform:translateY(1px) rotate(-1deg)}
+  .bigroll{text-align:center;padding:8px 0 2px;min-height:64px}
+  .bigroll .n{font-size:52px;font-weight:700;color:var(--gold);line-height:1;text-shadow:0 0 26px rgba(217,164,65,.45)}
+  .bigroll .d{color:var(--muted);font-size:14.5px;margin-top:4px}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.06)}75%{transform:rotate(4deg) scale(1.06)}}
+  .bigroll.rolling .n{display:inline-block;animation:shake .45s ease-in-out 2}
+  @media(prefers-reduced-motion:reduce){.bigroll.rolling .n{animation:none}}
+  .chatrow{display:flex;gap:9px;margin-top:12px}
+  .chatrow input{flex:1;min-width:0}
+  .prewrap{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+
+  /* ---------- Toast / errors ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);z-index:50;max-width:min(92vw,520px);
+    background:#241708;border:1px solid var(--gold2);color:var(--parchment);
+    border-radius:12px;padding:13px 18px;box-shadow:var(--shadow);line-height:1.45;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{border-color:#9c4630;color:#ffd9cc}
+  .formerr{display:none;margin-top:14px;background:rgba(176,74,50,.14);border:1px solid #9c4630;
+    color:#ffd9cc;border-radius:10px;padding:11px 14px;line-height:1.5;font-size:14.5px}
+  .formerr.show{display:block}
+  .hidden{display:none !important}
+  .center{text-align:center}
+  .steps{line-height:1.75;color:var(--ink);padding-left:22px;margin:10px 0}
+  .steps code{background:#170e05;border:1px solid var(--line-soft);border-radius:6px;padding:1px 7px;
+    font-family:"Courier New",monospace;font-size:13.5px;color:var(--gold)}
+  footer{text-align:center;color:var(--faint);font-style:italic;font-size:13.5px;margin-top:34px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="banner">
+    <div class="crest" aria-hidden="true">⚔ 🍺 ⚔</div>
+    <h1>Dormir Não Dá XP</h1>
+    <p>A taverna online onde a mesa se reúne — quem dorme, perde a aventura.</p>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <!-- Carregando -->
+  <section id="viewLoading" class="panel center">
+    <p class="sub" style="margin:8px 0">Acendendo as velas da taverna…</p>
+  </section>
+
+  <!-- Configuração pendente -->
+  <section id="viewConfig" class="panel hidden">
+    <h2 id="configTitle">🕯️ Configuração pendente</h2>
+    <p class="sub" id="configText">
+      A taverna está montada, mas o dono ainda não ligou o banco de dados que guarda
+      as contas, os personagens e as salas. Sem essa ligação, ninguém consegue entrar —
+      é rapidinho de resolver:
+    </p>
+    <ol class="steps">
+      <li>Crie um projeto gratuito em <b>supabase.com</b> e rode o esquema SQL do jogo no <b>SQL Editor</b>.</li>
+      <li>Em <b>Project Settings → API</b>, copie a <b>Project URL</b> e a chave <b>anon public</b>.</li>
+      <li>Cole as duas nas constantes <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code>, no topo do script deste arquivo.</li>
+      <li>Em <b>Authentication → Sign In / Providers → Email</b>, desative <b>Confirm email</b> para a galera entrar na hora.</li>
+    </ol>
+    <p class="sub" style="margin-bottom:0">
+      A chave <b>anon</b> é pública por natureza — foi feita para ficar na página, protegida
+      pelas regras de segurança do banco. A senha do banco e a chave <b>service_role</b> nunca vão aqui.
+    </p>
+  </section>
+
+  <!-- Entrar / criar conta -->
+  <section id="viewAuth" class="panel hidden">
+    <div class="tabs" role="tablist" aria-label="Entrar ou criar conta" style="margin-top:0">
+      <button type="button" id="tabLogin" class="on">Entrar na taverna</button>
+      <button type="button" id="tabSignup">Criar conta</button>
+    </div>
+
+    <form id="formLogin">
+      <label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" autocomplete="email" required placeholder="voce@email.com" />
+      <label for="loginPassword">Senha</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+      <button class="btn wide" type="submit" id="btnLogin">Entrar</button>
+    </form>
+
+    <form id="formSignup" class="hidden">
+      <label for="signupUsername">Nome de usuário (como a mesa vai te conhecer)</label>
+      <input id="signupUsername" type="text" autocomplete="username" required maxlength="30"
+             placeholder="Ex.: kleiton_mestre" />
+      <label for="signupEmail">E-mail</label>
+      <input id="signupEmail" type="email" autocomplete="email" required placeholder="voce@email.com" />
+      <label for="signupPassword">Senha (mínimo 6 caracteres)</label>
+      <input id="signupPassword" type="password" autocomplete="new-password" required minlength="6"
+             placeholder="Crie uma senha" />
+      <button class="btn wide" type="submit" id="btnSignup">Criar conta e entrar</button>
+    </form>
+
+    <div class="formerr" id="authError" role="alert"></div>
+  </section>
+
+  <!-- Escolher nome de usuário (perfil ainda não existe) -->
+  <section id="viewProfile" class="panel hidden">
+    <h2>Como a mesa vai te chamar?</h2>
+    <p class="sub">Sua conta entrou, mas falta escolher o nome de usuário que aparece
+      nas salas, no chat e nas rolagens.</p>
+    <form id="formProfile">
+      <label for="profileUsername">Nome de usuário</label>
+      <input id="profileUsername" type="text" autocomplete="username" required maxlength="30"
+             placeholder="Ex.: kleiton_mestre" />
+      <button class="btn wide" type="submit" id="btnProfile">Salvar e entrar na taverna</button>
+    </form>
+    <div class="formerr" id="profileError" role="alert"></div>
+  </section>
+
+  <!-- Área do jogador -->
+  <main id="viewApp" class="hidden">
+    <div class="userbar">
+      <span class="who">🍺 Boa noite, <b id="userGreeting">aventureiro</b></span>
+      <span class="spacer"></span>
+      <button class="btn ghost small" type="button" id="btnLogout">Sair</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Áreas do jogo">
+      <button type="button" data-tab="personagens" class="on">🧙 Personagens</button>
+      <button type="button" data-tab="salas">🏰 Salas</button>
+      <button type="button" data-tab="regras">📜 Regras</button>
+    </div>
+
+    <!-- Personagens -->
+    <section id="tab-personagens" class="panel tabpane">
+      <div class="row">
+        <h2 style="margin:0">Meus personagens</h2>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" id="btnJerusa">🪓 Pedir ajuda à Jerusa, a Orc</button>
+      </div>
+      <p class="sub" style="margin-top:8px">Crie suas fichas aqui e leve o personagem para dentro das salas.</p>
+
+      <div id="jerusaPanel" class="card jerusa hidden">
+        <p class="speech"><span class="who">Jerusa, a Orc:</span> <span id="jerusaText"></span></p>
+        <p class="meta" id="jerusaStep"></p>
+        <div class="opts" id="jerusaOptions"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn ghost small hidden" type="button" id="jerusaBack">← Voltar</button>
+          <span class="spacer"></span>
+          <button class="btn ghost small" type="button" id="jerusaCancel">Deixa pra lá, Jerusa</button>
+        </div>
+      </div>
+
+      <div id="charList"></div>
+
+      <form id="charForm" class="card">
+        <h3 id="charFormTitle">Novo personagem</h3>
+        <div class="grid2">
+          <div>
+            <label for="charName">Nome</label>
+            <input id="charName" type="text" required maxlength="60" placeholder="Ex.: Bram, o Teimoso" />
+          </div>
+          <div>
+            <label for="charLevel">Nível</label>
+            <input id="charLevel" type="number" min="1" max="99" value="1" />
+          </div>
+          <div>
+            <label for="charRace">Raça</label>
+            <input id="charRace" type="text" maxlength="40" placeholder="Ex.: Anão" />
+          </div>
+          <div>
+            <label for="charClass">Classe</label>
+            <input id="charClass" type="text" maxlength="40" placeholder="Ex.: Guerreiro" />
+          </div>
+        </div>
+        <div class="attrs">
+          <div><label for="attrFOR">FOR</label><input id="attrFOR" type="number" min="1" max="30" value="10" /></div>
+          <div><label for="attrDES">DES</label><input id="attrDES" type="number" min="1" max="30" value="10" /></div>
+          <div><label for="attrCON">CON</label><input id="attrCON" type="number" min="1" max="30" value="10" /></div>
+          <div><label for="attrINT">INT</label><input id="attrINT" type="number" min="1" max="30" value="10" /></div>
+          <div><label for="attrSAB">SAB</label><input id="attrSAB" type="number" min="1" max="30" value="10" /></div>
+          <div><label for="attrCAR">CAR</label><input id="attrCAR" type="number" min="1" max="30" value="10" /></div>
+        </div>
+        <label for="charStory">História</label>
+        <textarea id="charStory" maxlength="4000" placeholder="De onde veio, o que procura, qual é a sua mania…"></textarea>
+        <div class="row end" style="margin-top:14px">
+          <button class="btn ghost hidden" type="button" id="btnCharCancel">Cancelar edição</button>
+          <button class="btn" type="submit" id="btnCharSave">Salvar personagem</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Salas -->
+    <section id="tab-salas" class="panel tabpane hidden">
+      <h2>Salas da mesa</h2>
+      <p class="sub">Crie uma sala e passe o código de convite para a galera, ou entre numa sala com o código que te passaram.</p>
+
+      <div id="roomList"></div>
+
+      <form id="joinForm" class="card">
+        <h3>Entrar com código de convite</h3>
+        <label for="joinCode">Código da sala</label>
+        <div class="chatrow" style="margin-top:0">
+          <input id="joinCode" type="text" required maxlength="12" autocomplete="off"
+                 placeholder="Ex.: K7M2PX" style="text-transform:uppercase;letter-spacing:3px" />
+          <button class="btn" type="submit" id="btnJoin">Entrar</button>
+        </div>
+      </form>
+
+      <form id="roomForm" class="card">
+        <h3>Criar nova sala</h3>
+        <label for="roomName">Nome da sala</label>
+        <input id="roomName" type="text" required maxlength="80" placeholder="Ex.: A Mina dos Anões Perdidos" />
+        <div class="grid2">
+          <div>
+            <label for="roomMode">Modo</label>
+            <select id="roomMode">
+              <option value="online">Online (cada um no seu canto)</option>
+              <option value="presencial">Presencial (todo mundo na mesma mesa)</option>
+            </select>
+          </div>
+          <div>
+            <label for="roomSystem">Sistema de regras</label>
+            <select id="roomSystem">
+              <option value="d20">d20 — rolar alto é bom</option>
+              <option value="2d6">2d6 — curva suave, 7 é o meio</option>
+              <option value="d100">d100 — porcentagem, rolar baixo é bom</option>
+              <option value="personalizado">Personalizado (minhas regras)</option>
+            </select>
+          </div>
+        </div>
+        <div id="roomRuleSetWrap" class="hidden">
+          <label for="roomRuleSet">Qual conjunto de regras suas vai valer nesta sala?</label>
+          <select id="roomRuleSet"></select>
+          <p class="meta" style="margin:6px 0 0">O texto é fixado na sala para todo mundo ler.
+            Se ainda não criou regras, passe na aba 📜 Regras primeiro.</p>
+        </div>
+        <button class="btn wide" type="submit" id="btnCreateRoom">Criar sala e virar mestre</button>
+      </form>
+    </section>
+
+    <!-- Regras personalizadas -->
+    <section id="tab-regras" class="panel tabpane hidden">
+      <h2>Minhas regras personalizadas</h2>
+      <p class="sub">Escreva o sistema da sua mesa do seu jeito. Ao criar uma sala com sistema
+        personalizado, você escolhe um conjunto destes e ele fica fixado na sala para todos lerem.</p>
+      <div id="ruleList"></div>
+      <form id="ruleForm" class="card">
+        <h3 id="ruleFormTitle">Novo conjunto de regras</h3>
+        <label for="ruleName">Nome</label>
+        <input id="ruleName" type="text" required maxlength="80" placeholder="Ex.: Sistema da Casa do Kleiton" />
+        <label for="ruleContent">Regras</label>
+        <textarea id="ruleContent" required maxlength="8000" style="min-height:160px"
+          placeholder="Ex.: Role 1d20 + atributo. 15 ou mais acerta. Crítico no 20 natural…"></textarea>
+        <div class="row end" style="margin-top:14px">
+          <button class="btn ghost hidden" type="button" id="btnRuleCancel">Cancelar edição</button>
+          <button class="btn" type="submit" id="btnRuleSave">Salvar regras</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Dentro da sala -->
+  <main id="viewRoom" class="hidden">
+    <div class="userbar">
+      <button class="btn ghost small" type="button" id="btnBackRooms">← Voltar às salas</button>
+      <span class="spacer"></span>
+      <span class="who">Código: <span class="code" id="roomInviteCode">------</span></span>
+      <button class="btn small" type="button" id="btnCopyCode">Copiar código</button>
+    </div>
+
+    <section class="panel">
+      <h2 id="roomTitle">Sala</h2>
+      <p class="meta" id="roomBadges" style="margin:0"></p>
+      <p class="sub" id="roomSystemText" style="margin:10px 0 0"></p>
+      <div id="roomRulesBox" class="card hidden" style="margin:14px 0 0">
+        <h3>📜 Regras personalizadas da mesa</h3>
+        <div class="prewrap" id="roomRulesContent"></div>
+      </div>
+    </section>
+
+    <div class="roomgrid">
+      <section class="panel">
+        <h3>🎲 Bandeja de dados</h3>
+        <div class="dice" id="diceTray">
+          <button type="button" data-die="4">d4</button>
+          <button type="button" data-die="6">d6</button>
+          <button type="button" data-die="8">d8</button>
+          <button type="button" data-die="10">d10</button>
+          <button type="button" data-die="12">d12</button>
+          <button type="button" data-die="20">d20</button>
+          <button type="button" data-die="100">d100</button>
+        </div>
+        <form id="customRollForm">
+          <label for="customRoll">Rolagem personalizada (ex.: 2d6+3, 1d20-1, 4d6)</label>
+          <div class="chatrow" style="margin-top:0">
+            <input id="customRoll" type="text" autocomplete="off" placeholder="2d6+3" />
+            <button class="btn" type="submit">Rolar</button>
+          </div>
+        </form>
+        <div class="bigroll" id="bigRoll">
+          <div class="n" id="bigRollN">🎲</div>
+          <div class="d" id="bigRollD">Toque num dado para rolar — a mesa inteira vê o resultado.</div>
+        </div>
+        <h3 style="margin-top:16px">Rolagens da mesa</h3>
+        <div class="feed" id="rollsList"><p class="empty">Nenhuma rolagem ainda. Quem estreia os dados?</p></div>
+      </section>
+
+      <section class="panel">
+        <h3>🍻 Quem está na mesa</h3>
+        <ul class="members" id="memberList"></ul>
+        <label for="myCharSelect">Meu personagem nesta sala</label>
+        <div class="chatrow" style="margin-top:0">
+          <select id="myCharSelect" style="flex:1;min-width:0"></select>
+          <button class="btn ghost" type="button" id="btnUseChar">Usar</button>
+        </div>
+
+        <h3 style="margin-top:22px">💬 Chat da mesa</h3>
+        <div class="feed" id="chatList"><p class="empty">Silêncio na taverna… puxe assunto!</p></div>
+        <form id="chatForm" class="chatrow">
+          <input id="chatInput" type="text" maxlength="1000" autocomplete="off"
+                 placeholder="Fale com a mesa…" aria-label="Mensagem para a mesa" />
+          <button class="btn" type="submit" id="btnSendChat">Enviar</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Dormir Não Dá XP — a aventura acontece para quem fica acordado.<br />
+    Feito para jogar com a galera, de qualquer celular ou computador.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ================================================================
+   CONFIGURAÇÃO DO BANCO (Supabase)
+   Cole aqui a Project URL e a chave "anon public" do seu projeto
+   (Supabase → Project Settings → API). A chave anon é pública e
+   pode ficar na página; nunca cole a senha do banco nem a
+   chave service_role.
+   ================================================================ */
+const SUPABASE_URL = "https://eakdmydsumapjwmxghxn.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVha2RteWRzdW1hcGp3bXhnaHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyOTgsImV4cCI6MjExMjkxNjI5OH0.hHWt8DA5n3HU2yf1aaZ-ie-J1jU9Wqp4q9rUhyT92_g";
+
+/* ================================================================
+   Dormir Não Dá XP — Online
+   App de página única ligado ao Supabase (Auth + Postgres + RLS).
+   Tabelas: profiles, characters, rooms, room_members, messages,
+   dice_rolls, rule_sets.
+   ================================================================ */
+const $ = (id) => document.getElementById(id);
+const ATTRS = ["FOR", "DES", "CON", "INT", "SAB", "CAR"];
+const RULES_MARKER = "📜 REGRAS DA MESA";
+
+let sb = null;
+let currentUser = null;
+let currentProfile = null;
+let myCharacters = [];
+let myRooms = [];        // [{room, role}]
+let myRuleSets = [];
+let currentRoom = null;
+let currentRole = "jogador";
+let members = [];
+let messages = [];
+let rolls = [];
+let profileNames = {};   // user_id -> username
+let pollTimer = null;
+let realtimeChannel = null;
+let editingCharId = null;
+let editingRuleId = null;
+let handlingUserId = null;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function showView(name) {
+  ["viewLoading", "viewConfig", "viewAuth", "viewProfile", "viewApp", "viewRoom"]
+    .forEach((v) => $(v).classList.toggle("hidden", v !== name));
+}
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = "toast"; }, 4200);
+}
+function formError(id, msg) {
+  const el = $(id);
+  el.textContent = msg || "";
+  el.classList.toggle("show", !!msg);
+}
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "Aguarde…"; btn.disabled = true; }
+  else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
+}
+/* Traduz erros do Supabase/Postgres para pt-BR amigável. */
+function friendlyError(err, fallback) {
+  const msg = (err && (err.message || err.error_description)) || "";
+  const code = err && err.code;
+  if (code === "23505" && /username/i.test(msg)) return "Esse nome de usuário já está em uso. Escolha outro, aventureiro.";
+  if (code === "23505") return "Isso já existe por aqui. Tente de novo.";
+  if (code === "23503") return "Não encontramos o que você procura. Confira e tente de novo.";
+  if (code === "42501" || /row-level security/i.test(msg))
+    return "O banco não permitiu essa ação. Você está logado e faz parte da sala?";
+  if (/invalid login credentials/i.test(msg)) return "E-mail ou senha incorretos. Confira e tente de novo.";
+  if (/already registered|already exists/i.test(msg)) return "Já existe uma conta com esse e-mail. Tente entrar em vez de criar conta.";
+  if (/email not confirmed/i.test(msg)) return "Confirme seu e-mail pelo link que enviamos e depois entre.";
+  if (/password should be at least/i.test(msg)) return "A senha precisa ter pelo menos 6 caracteres.";
+  if (/unable to validate email|invalid email/i.test(msg)) return "Esse e-mail não parece válido. Confira a digitação.";
+  if (/rate limit|too many requests/i.test(msg)) return "Muitas tentativas seguidas. Respire, tome um gole e tente em instantes.";
+  if (/fetch|network/i.test(msg)) return "Sem conexão com o banco agora. Confira sua internet e tente de novo.";
+  return fallback || ("Algo deu errado na taverna: " + (msg || "erro desconhecido"));
+}
+function fmtTime(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+function usernameOf(userId) {
+  if (currentProfile && userId === currentProfile.id) return currentProfile.username;
+  return profileNames[userId] || "aventureiro";
+}
+async function cacheProfileNames(ids) {
+  const missing = [...new Set(ids)].filter((id) => id && !profileNames[id]);
+  if (!missing.length) return;
+  const { data } = await sb.from("profiles").select("id,username").in("id", missing);
+  (data || []).forEach((p) => { profileNames[p.id] = p.username; });
+}
+
+/* ---------- Código de convite ----------
+   As regras de segurança só deixam ver uma sala quem já é membro,
+   então não dá para "procurar" a sala pelo código antes de entrar.
+   Para o convite funcionar mesmo assim, o id da sala é derivado
+   do código de forma determinística: quem cria e quem entra
+   calculam o mesmo id a partir do mesmo código, e o banco só
+   aceita a entrada se a sala existir de verdade. */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem 0/O/1/I/L
+function newInviteCode() {
+  let code = "";
+  const buf = new Uint32Array(6);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf)
+    : buf.forEach((_, i) => { buf[i] = Math.floor(Math.random() * 4294967296); });
+  for (let i = 0; i < 6; i++) code += CODE_ALPHABET[buf[i] % CODE_ALPHABET.length];
+  return code;
+}
+function roomIdFromCode(code) {
+  const base = BigInt(CODE_ALPHABET.length);
+  let v = 0n;
+  for (const ch of code) {
+    const idx = CODE_ALPHABET.indexOf(ch);
+    if (idx < 0) return null;
+    v = v * base + BigInt(idx);
+  }
+  // Espalha os bits (multiplicação por ímpar é reversível em 2^128,
+  // então códigos diferentes nunca geram o mesmo id).
+  const C = 0x9e3779b97f4a7c15f39cc0605cedc835n;
+  const K = 0x243f6a8885a308d313198a2e03707344n;
+  const mixed = (v * C + K) % (1n << 128n);
+  const hex = mixed.toString(16).padStart(32, "0");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) +
+         "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
+
+/* ---------- Dados (personagens, salas, regras) ---------- */
+async function loadCharacters() {
+  const { data, error } = await sb.from("characters").select("*")
+    .eq("owner_id", currentProfile.id).order("created_at", { ascending: true });
+  if (error) throw error;
+  myCharacters = data || [];
+  renderCharacters();
+  renderCharSelect();
+}
+async function loadRooms() {
+  const { data: mem, error } = await sb.from("room_members")
+    .select("room_id,role,character_id").eq("user_id", currentProfile.id);
+  if (error) throw error;
+  const ids = (mem || []).map((m) => m.room_id);
+  let rooms = [];
+  if (ids.length) {
+    const res = await sb.from("rooms").select("*").in("id", ids).order("created_at", { ascending: true });
+    if (res.error) throw res.error;
+    rooms = res.data || [];
+  }
+  const roleBy = {};
+  (mem || []).forEach((m) => { roleBy[m.room_id] = m.role; });
+  myRooms = rooms.map((room) => ({ room, role: roleBy[room.id] || "jogador" }));
+  renderRooms();
+}
+async function loadRuleSets() {
+  const { data, error } = await sb.from("rule_sets").select("*")
+    .eq("owner_id", currentProfile.id).order("created_at", { ascending: true });
+  if (error) throw error;
+  myRuleSets = data || [];
+  renderRuleSets();
+  renderRuleSetSelect();
+}
+async function loadAll() {
+  await Promise.all([loadCharacters(), loadRooms(), loadRuleSets()]);
+}
+
+/* ---------- Render: personagens ---------- */
+function attrChips(attrs) {
+  const a = attrs || {};
+  return '<div class="chips">' + ATTRS.map((k) =>
+    '<span class="chip"><b>' + k + "</b> " + esc(a[k] == null ? "—" : a[k]) + "</span>").join("") + "</div>";
+}
+function renderCharacters() {
+  const box = $("charList");
+  if (!myCharacters.length) {
+    box.innerHTML = '<p class="empty">Nenhum personagem ainda. Preencha a ficha abaixo — ' +
+      'ou peça ajuda à Jerusa, a Orc, que ela monta um herói com você em três perguntas.</p>';
+    return;
+  }
+  box.innerHTML = myCharacters.map((c) =>
+    '<article class="card">' +
+      "<h3>" + esc(c.name) + ' <span class="badge">Nível ' + esc(c.level) + "</span></h3>" +
+      '<p class="meta">' + esc([c.race, c.class].filter(Boolean).join(" · ") || "Raça e classe a definir") + "</p>" +
+      attrChips(c.attributes) +
+      (c.story ? '<p class="meta prewrap" style="margin-top:10px">' + esc(c.story) + "</p>" : "") +
+      '<div class="row" style="margin-top:12px">' +
+        '<button class="btn ghost small" type="button" data-edit-char="' + c.id + '">Editar</button>' +
+        '<button class="btn danger small" type="button" data-del-char="' + c.id + '">Apagar</button>' +
+      "</div>" +
+    "</article>").join("");
+  box.querySelectorAll("[data-edit-char]").forEach((b) =>
+    b.addEventListener("click", () => startEditCharacter(b.dataset.editChar)));
+  box.querySelectorAll("[data-del-char]").forEach((b) =>
+    b.addEventListener("click", () => twoStep(b, "Apagar mesmo?", () => deleteCharacter(b.dataset.delChar))));
+}
+function fillCharForm(c) {
+  $("charName").value = c.name || "";
+  $("charRace").value = c.race || "";
+  $("charClass").value = c.class || "";
+  $("charLevel").value = c.level || 1;
+  ATTRS.forEach((k) => { $("attr" + k).value = (c.attributes || {})[k] == null ? 10 : c.attributes[k]; });
+  $("charStory").value = c.story || "";
+}
+function resetCharForm() {
+  editingCharId = null;
+  $("charForm").reset();
+  $("charLevel").value = 1;
+  ATTRS.forEach((k) => { $("attr" + k).value = 10; });
+  $("charFormTitle").textContent = "Novo personagem";
+  $("btnCharSave").textContent = "Salvar personagem";
+  $("btnCharCancel").classList.add("hidden");
+}
+function startEditCharacter(id) {
+  const c = myCharacters.find((x) => x.id === id);
+  if (!c) return;
+  editingCharId = id;
+  fillCharForm(c);
+  $("charFormTitle").textContent = "Editando: " + c.name;
+  $("btnCharSave").textContent = "Salvar alterações";
+  $("btnCharCancel").classList.remove("hidden");
+  $("charForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("charName").focus();
+}
+async function deleteCharacter(id) {
+  try {
+    const { error } = await sb.from("characters").delete().eq("id", id);
+    if (error) throw error;
+    if (editingCharId === id) resetCharForm();
+    toast("Personagem apagado. Que descanse em paz (e ganhe XP no além).");
+    await loadCharacters();
+  } catch (err) { toast(friendlyError(err, "Não consegui apagar o personagem."), true); }
+}
+/* Botão de confirmação em dois toques (sem alert/confirm do navegador). */
+function twoStep(btn, label, action) {
+  if (btn.dataset.armed) { action(); return; }
+  btn.dataset.armed = "1";
+  const original = btn.textContent;
+  btn.textContent = label;
+  setTimeout(() => { delete btn.dataset.armed; btn.textContent = original; }, 3500);
+}
+
+/* ---------- Jerusa, a Orc (ajudante embutida, sem IA externa) ---------- */
+const JERUSA = {
+  races: [
+    { id: "Humano", desc: "Versátil, teimoso e cheio de planos", bonus: { CAR: 1, CON: 1 },
+      names: ["Bram", "Lia", "Tomás", "Marta", "Rui", "Alice"],
+      surnames: ["do Porto", "Pé-de-Vento", "da Estrada Velha", "Sem-Sono", "do Mercado"],
+      flavor: "cresceu ouvindo histórias de heróis na taverna e jurando que um dia seria um deles" },
+    { id: "Elfo", desc: "Gracioso, antigo e um tantinho arrogante", bonus: { DES: 2, INT: 1 },
+      names: ["Sylvaris", "Aeliana", "Thalion", "Nimue", "Erevan", "Lirael"],
+      surnames: ["Folha-Prata", "do Crepúsculo", "Cantavento", "Olhos-de-Lua"],
+      flavor: "viveu tempo bastante para ver impérios caírem, mas ainda não aprendeu a dormir cedo" },
+    { id: "Anão", desc: "Barba, honra e cabeça dura", bonus: { CON: 2, FOR: 1 },
+      names: ["Durin", "Hilda", "Borin", "Greta", "Thrain", "Marga"],
+      surnames: ["Martelo-Firme", "da Mina Fundo", "Barba-de-Ferro", "Quebra-Pedra"],
+      flavor: "saiu da montanha com um martelo, uma dívida antiga e uma sede lendária" },
+    { id: "Orc", desc: "Forte, direto e de coração enorme", bonus: { FOR: 2, CON: 1 },
+      names: ["Ghorza", "Mok", "Urzula", "Thokk", "Bagra", "Zug"],
+      surnames: ["Quebra-Crânio", "da Tribo do Rio", "Mão-Pesada", "do Amanhecer"],
+      flavor: "cansou de ser julgado pela cara feia e decidiu provar valor do jeito difícil: salvando gente" },
+    { id: "Halfling", desc: "Pequeno, sortudo e faminto", bonus: { DES: 2, CAR: 1 },
+      names: ["Pipo", "Nina", "Tito", "Lola", "Frodoaldo", "Mimi"],
+      surnames: ["Pé-Leve", "do Bolso Furado", "Come-Tudo", "da Colina Verde"],
+      flavor: "saiu de casa atrás do café da manhã perfeito e acabou encontrando uma aventura" },
+    { id: "Tiefling", desc: "Chifres, mistério e charme perigoso", bonus: { CAR: 2, INT: 1 },
+      names: ["Azazel", "Lilith", "Caim", "Ravenna", "Dante", "Morgana"],
+      surnames: ["da Chama Baixa", "Sem-Perdão", "do Pacto Antigo", "Olhos-de-Brasa"],
+      flavor: "carrega um pacto de família que nunca assinou e está disposto a renegociar na marra" },
+  ],
+  classes: [
+    { id: "Guerreiro", desc: "Espada, escudo e linha de frente", base: { FOR: 16, DES: 12, CON: 15, INT: 10, SAB: 12, CAR: 11 },
+      hook: "treinou a vida inteira para proteger quem não pode se proteger" },
+    { id: "Mago", desc: "Livros, runas e explosões acidentais", base: { FOR: 8, DES: 12, CON: 11, INT: 16, SAB: 13, CAR: 10 },
+      hook: "decorou grimórios inteiros, mas ainda tropeça nos próprios mantos" },
+    { id: "Ladino", desc: "Sombras, fechaduras e bolsos alheios", base: { FOR: 11, DES: 16, CON: 12, INT: 13, SAB: 11, CAR: 13 },
+      hook: "aprendeu cedo que porta trancada é só um convite educado" },
+    { id: "Clérigo", desc: "Fé, cura e sermão na hora certa", base: { FOR: 13, DES: 10, CON: 14, INT: 11, SAB: 16, CAR: 13 },
+      hook: "ouviu um chamado divino numa madrugada insone e nunca mais dormiu em paz" },
+    { id: "Bárbaro", desc: "Fúria, músculos e zero paciência", base: { FOR: 17, DES: 13, CON: 16, INT: 8, SAB: 11, CAR: 10 },
+      hook: "resolveu a maioria dos problemas gritando — e funcionou quase sempre" },
+    { id: "Bardo", desc: "Música, lábia e histórias exageradas", base: { FOR: 10, DES: 14, CON: 12, INT: 13, SAB: 11, CAR: 16 },
+      hook: "já cantou em todas as tavernas do reino e foi expulso de metade delas" },
+    { id: "Patrulheiro", desc: "Arco, trilha e faro de caçador", base: { FOR: 13, DES: 16, CON: 13, INT: 11, SAB: 14, CAR: 10 },
+      hook: "conhece cada trilha da floresta e prefere a companhia dos lobos à das pessoas" },
+    { id: "Druida", desc: "Natureza, ervas e bichos amigos", base: { FOR: 11, DES: 12, CON: 13, INT: 12, SAB: 16, CAR: 11 },
+      hook: "fala com as árvores — e, o mais estranho, elas respondem" },
+  ],
+  styles: [
+    { id: "Força bruta", desc: "Resolver na porrada e no empurrão", up: "FOR", down: "INT",
+      trait: "prefere a solução direta: se não abre, arromba" },
+    { id: "Ágil e furtivo", desc: "Rápido, silencioso, invisível", up: "DES", down: "CON",
+      trait: "some nas sombras antes que alguém perceba que ele estava ali" },
+    { id: "Sábio e arcano", desc: "Cabeça cheia de segredos antigos", up: "INT", down: "FOR",
+      trait: "coleciona conhecimentos proibidos como outros colecionam moedas" },
+    { id: "Carismático", desc: "Convence até pedra a se mover", up: "CAR", down: "SAB",
+      trait: "tem um sorriso que já abriu mais portas que qualquer chave" },
+    { id: "Resistente", desc: "Aguenta pancada e continua de pé", up: "CON", down: "DES",
+      trait: "já caiu de penhasco, levou flechada e mesmo assim pediu a saideira" },
+    { id: "Intuitivo", desc: "Pressente perigo antes de ver", up: "SAB", down: "CAR",
+      trait: "confia no arrepio da nuca mais do que em qualquer mapa" },
+  ],
+};
+let jerusaState = null;
+function jerusaStart() {
+  jerusaState = { step: 0, race: null, cls: null, style: null };
+  $("jerusaPanel").classList.remove("hidden");
+  jerusaRender();
+  $("jerusaPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function jerusaRender() {
+  const s = jerusaState;
+  const steps = [
+    { key: "race", options: JERUSA.races,
+      text: "Senta aí, magrelo. Jerusa monta herói em três perguntas, sem enrolação. Primeiro: de que povo vem esse herói?" },
+    { key: "cls", options: JERUSA.classes,
+      text: "Boa escolha. Agora me diz: qual é o ofício dele? O que ele faz quando o bicho pega?" },
+    { key: "style", options: JERUSA.styles,
+      text: "Última, prometo. Qual é o estilo dele? Como ele resolve os problemas da vida?" },
+  ];
+  const cur = steps[s.step];
+  $("jerusaText").textContent = cur.text;
+  $("jerusaStep").textContent = "Pergunta " + (s.step + 1) + " de 3";
+  $("jerusaBack").classList.toggle("hidden", s.step === 0);
+  $("jerusaOptions").innerHTML = cur.options.map((o, i) =>
+    '<button type="button" data-jerusa="' + i + '"><b>' + esc(o.id) + "</b><span>" + esc(o.desc) + "</span></button>"
+  ).join("");
+  $("jerusaOptions").querySelectorAll("[data-jerusa]").forEach((b) =>
+    b.addEventListener("click", () => {
+      s[cur.key] = cur.options[Number(b.dataset.jerusa)];
+      if (s.step < 2) { s.step++; jerusaRender(); }
+      else jerusaFinish();
+    }));
+}
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function jerusaFinish() {
+  const { race, cls, style } = jerusaState;
+  const attrs = {};
+  ATTRS.forEach((k) => { attrs[k] = cls.base[k] || 10; });
+  Object.entries(race.bonus).forEach(([k, v]) => { attrs[k] += v; });
+  attrs[style.up] += 2;
+  attrs[style.down] -= 1;
+  // Um toque de destino: dois atributos balançam um pouquinho.
+  for (let i = 0; i < 2; i++) {
+    const k = pick(ATTRS);
+    attrs[k] += Math.random() < 0.5 ? 1 : -1;
+  }
+  ATTRS.forEach((k) => { attrs[k] = Math.max(6, Math.min(20, attrs[k])); });
+  const name = pick(race.names) + " " + pick(race.surnames);
+  const story =
+    name + " é " + (race.id === "Elfo" || race.id === "Orc" ? "um " : "") + race.id.toLowerCase() +
+    " " + cls.id.toLowerCase() + " que " + race.flavor + ". No caminho, " + cls.hook + ". " +
+    "De estilo " + style.id.toLowerCase() + ", " + style.trait + ". " +
+    "Agora vaga de taverna em taverna atrás de uma mesa, uma missão e uma boa história — " +
+    "porque dormir, todo mundo sabe, não dá XP.";
+  editingCharId = null;
+  $("charFormTitle").textContent = "Novo personagem (montado pela Jerusa)";
+  $("btnCharSave").textContent = "Salvar personagem";
+  $("btnCharCancel").classList.add("hidden");
+  fillCharForm({ name, race: race.id, class: cls.id, level: 1, attributes: attrs, story });
+  $("jerusaText").textContent = "Pronto! " + name + ", " + race.id.toLowerCase() + " " +
+    cls.id.toLowerCase() + " de respeito. Preenchi a ficha aqui embaixo — mexe no que quiser e salva. " +
+    "E vê se não dorme na primeira sessão, ouviu?";
+  $("jerusaStep").textContent = "Herói montado ✔";
+  $("jerusaOptions").innerHTML =
+    '<button type="button" id="jerusaAgain"><b>Montar outro</b><span>Jerusa não se cansa</span></button>';
+  $("jerusaAgain").addEventListener("click", jerusaStart);
+  $("jerusaBack").classList.add("hidden");
+  $("charForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast("A Jerusa montou " + name + " para você. Revise a ficha e salve!");
+}
+
+/* ---------- Render: salas ---------- */
+const SYSTEM_LABEL = {
+  d20: "Sistema d20", "2d6": "Sistema 2d6", d100: "Sistema d100",
+  personalizado: "Regras personalizadas",
+};
+const SYSTEM_TEXT = {
+  d20: "Sistema d20: role 1d20, some o atributo e tente bater a dificuldade que o mestre pedir. 20 natural é crítico, 1 natural é desastre — a mesa inteira vai saber.",
+  "2d6": "Sistema 2d6: role dois dados de seis e some. 7 é o resultado mais comum; 10+ é sucesso bonito, 4 ou menos é problema. Suave e previsível, igual a cerveja da casa.",
+  d100: "Sistema d100: role o dado de cem e tente tirar igual ou menos que sua perícia em porcentagem. Quanto menor, melhor — 01 é lenda, 100 é vergonha eterna.",
+  personalizado: "Sistema personalizado: vale o que o mestre escreveu nas regras da mesa, fixadas logo abaixo.",
+};
+function renderRooms() {
+  const box = $("roomList");
+  if (!myRooms.length) {
+    box.innerHTML = '<p class="empty">Você ainda não está em nenhuma sala. Crie a sua aqui embaixo ' +
+      'e mande o código para a galera, ou entre com um código de convite.</p>';
+    return;
+  }
+  box.innerHTML = myRooms.map(({ room, role }) =>
+    '<article class="card">' +
+      "<h3>" + esc(room.name) + " " +
+        (role === "mestre" ? '<span class="badge red">Você é o mestre</span>' : '<span class="badge green">Jogador</span>') +
+      "</h3>" +
+      '<p class="meta">' + esc(room.mode === "presencial" ? "Presencial" : "Online") + " · " +
+        esc(SYSTEM_LABEL[room.rule_system] || room.rule_system) +
+        ' · Código: <span class="code">' + esc(room.invite_code) + "</span></p>" +
+      '<div class="row" style="margin-top:12px">' +
+        '<button class="btn small" type="button" data-open-room="' + room.id + '">Entrar na sala</button>' +
+        '<button class="btn ghost small" type="button" data-copy-code="' + esc(room.invite_code) + '">Copiar código</button>' +
+        '<button class="btn danger small" type="button" data-leave-room="' + room.id + '">Sair da sala</button>' +
+      "</div>" +
+    "</article>").join("");
+  box.querySelectorAll("[data-open-room]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const entry = myRooms.find((r) => r.room.id === b.dataset.openRoom);
+      if (entry) openRoom(entry.room, entry.role);
+    }));
+  box.querySelectorAll("[data-copy-code]").forEach((b) =>
+    b.addEventListener("click", () => copyText(b.dataset.copyCode, "Código " + b.dataset.copyCode + " copiado! Manda para a galera.")));
+  box.querySelectorAll("[data-leave-room]").forEach((b) =>
+    b.addEventListener("click", () => twoStep(b, "Sair mesmo?", () => leaveRoom(b.dataset.leaveRoom))));
+}
+async function leaveRoom(roomId) {
+  try {
+    const { error } = await sb.from("room_members").delete()
+      .eq("room_id", roomId).eq("user_id", currentProfile.id);
+    if (error) throw error;
+    toast("Você saiu da sala. A cadeira fica guardada, se mudar de ideia.");
+    await loadRooms();
+  } catch (err) { toast(friendlyError(err, "Não consegui sair da sala."), true); }
+}
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(okMsg);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); }
+    catch (e2) { toast("Copie manualmente: " + text); }
+    ta.remove();
+  }
+}
+
+/* ---------- Render: regras personalizadas ---------- */
+function renderRuleSets() {
+  const box = $("ruleList");
+  if (!myRuleSets.length) {
+    box.innerHTML = '<p class="empty">Nenhum conjunto de regras ainda. Escreva o sistema da sua mesa aqui embaixo.</p>';
+    return;
+  }
+  box.innerHTML = myRuleSets.map((r) =>
+    '<article class="card"><h3>' + esc(r.name) + "</h3>" +
+    '<div class="prewrap meta">' + esc(r.content) + "</div>" +
+    '<div class="row" style="margin-top:12px">' +
+      '<button class="btn ghost small" type="button" data-edit-rule="' + r.id + '">Editar</button>' +
+      '<button class="btn danger small" type="button" data-del-rule="' + r.id + '">Apagar</button>' +
+    "</div></article>").join("");
+  box.querySelectorAll("[data-edit-rule]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const r = myRuleSets.find((x) => x.id === b.dataset.editRule);
+      if (!r) return;
+      editingRuleId = r.id;
+      $("ruleName").value = r.name;
+      $("ruleContent").value = r.content;
+      $("ruleFormTitle").textContent = "Editando: " + r.name;
+      $("btnRuleSave").textContent = "Salvar alterações";
+      $("btnRuleCancel").classList.remove("hidden");
+      $("ruleForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+  box.querySelectorAll("[data-del-rule]").forEach((b) =>
+    b.addEventListener("click", () => twoStep(b, "Apagar mesmo?", async () => {
+      try {
+        const { error } = await sb.from("rule_sets").delete().eq("id", b.dataset.delRule);
+        if (error) throw error;
+        toast("Regras apagadas.");
+        await loadRuleSets();
+      } catch (err) { toast(friendlyError(err, "Não consegui apagar as regras."), true); }
+    })));
+}
+function resetRuleForm() {
+  editingRuleId = null;
+  $("ruleForm").reset();
+  $("ruleFormTitle").textContent = "Novo conjunto de regras";
+  $("btnRuleSave").textContent = "Salvar regras";
+  $("btnRuleCancel").classList.add("hidden");
+}
+function renderRuleSetSelect() {
+  const sel = $("roomRuleSet");
+  sel.innerHTML = myRuleSets.length
+    ? myRuleSets.map((r) => '<option value="' + r.id + '">' + esc(r.name) + "</option>").join("")
+    : '<option value="">(nenhuma regra criada ainda)</option>';
+}
+function renderCharSelect() {
+  const sel = $("myCharSelect");
+  sel.innerHTML = '<option value="">Sem personagem</option>' + myCharacters.map((c) =>
+    '<option value="' + c.id + '">' + esc(c.name) + " (Nv " + esc(c.level) + ")</option>").join("");
+}
+
+/* ---------- Dentro da sala ---------- */
+async function openRoom(room, role) {
+  currentRoom = room;
+  currentRole = role || "jogador";
+  messages = []; rolls = []; members = [];
+  $("roomTitle").textContent = room.name;
+  $("roomInviteCode").textContent = room.invite_code;
+  $("roomBadges").innerHTML =
+    '<span class="badge">' + esc(room.mode === "presencial" ? "Presencial" : "Online") + "</span> " +
+    '<span class="badge">' + esc(SYSTEM_LABEL[room.rule_system] || room.rule_system) + "</span> " +
+    (currentRole === "mestre" ? '<span class="badge red">Você é o mestre</span>' : '<span class="badge green">Você é jogador</span>');
+  $("roomSystemText").textContent = SYSTEM_TEXT[room.rule_system] || "";
+  $("roomRulesBox").classList.add("hidden");
+  $("bigRollN").textContent = "🎲";
+  $("bigRollD").textContent = "Toque num dado para rolar — a mesa inteira vê o resultado.";
+  renderCharSelect();
+  showView("viewRoom");
+  window.scrollTo({ top: 0 });
+  await refreshRoom(true);
+  startRoomSync();
+}
+function closeRoom() {
+  stopRoomSync();
+  currentRoom = null;
+  showView("viewApp");
+  switchTab("salas");
+  loadRooms().catch(() => {});
+}
+function startRoomSync() {
+  stopRoomSync();
+  // Tempo real quando o banco tiver a publicação ativada…
+  try {
+    realtimeChannel = sb.channel("sala-" + currentRoom.id)
+      .on("postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + currentRoom.id },
+        (payload) => { if (payload.new) addMessage(payload.new); })
+      .on("postgres_changes",
+        { event: "INSERT", schema: "public", table: "dice_rolls", filter: "room_id=eq." + currentRoom.id },
+        (payload) => { if (payload.new) addRoll(payload.new); })
+      .subscribe();
+  } catch (e) { realtimeChannel = null; }
+  // …e conferência a cada 4 segundos como garantia (funciona sempre).
+  pollTimer = setInterval(() => {
+    if (currentRoom && document.visibilityState === "visible") refreshRoom(false);
+  }, 4000);
+}
+function stopRoomSync() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (realtimeChannel) { try { sb.removeChannel(realtimeChannel); } catch (e) {} realtimeChannel = null; }
+}
+async function refreshRoom(first) {
+  if (!currentRoom) return;
+  try {
+    await Promise.all([loadMembers(), loadMessages(first), loadRolls(), loadRoomRules()]);
+  } catch (err) {
+    if (first) toast(friendlyError(err, "Não consegui carregar a sala."), true);
+  }
+}
+async function loadMembers() {
+  const { data, error } = await sb.from("room_members")
+    .select("room_id,user_id,character_id,role,joined_at")
+    .eq("room_id", currentRoom.id).order("joined_at", { ascending: true });
+  if (error) throw error;
+  members = data || [];
+  await cacheProfileNames(members.map((m) => m.user_id));
+  const me = members.find((m) => m.user_id === currentProfile.id);
+  if (me) {
+    currentRole = me.role;
+    $("myCharSelect").value = me.character_id || "";
+  }
+  $("memberList").innerHTML = members.map((m) => {
+    const name = usernameOf(m.user_id);
+    const mine = m.user_id === currentProfile.id;
+    const myChar = mine && m.character_id
+      ? myCharacters.find((c) => c.id === m.character_id) : null;
+    return "<li>" +
+      '<span class="avatar">' + esc(name.slice(0, 1)) + "</span>" +
+      "<span><b>" + esc(name) + "</b>" + (mine ? " (você)" : "") +
+        (myChar ? '<br><span class="meta">jogando com ' + esc(myChar.name) + "</span>" : "") +
+      "</span>" +
+      '<span class="spacer"></span>' +
+      (m.role === "mestre" ? '<span class="badge red">Mestre</span>' : '<span class="badge green">Jogador</span>') +
+      "</li>";
+  }).join("") || '<li class="empty">Ninguém aqui ainda.</li>';
+}
+async function loadMessages(scroll) {
+  const { data, error } = await sb.from("messages").select("*")
+    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(100);
+  if (error) throw error;
+  const fresh = (data || []).slice().reverse();
+  const changed = fresh.length !== messages.length ||
+    (fresh.length && messages.length && fresh[fresh.length - 1].id !== messages[messages.length - 1].id);
+  messages = fresh;
+  await cacheProfileNames(messages.map((m) => m.user_id));
+  renderMessages(scroll || changed);
+}
+function addMessage(m) {
+  if (!currentRoom || m.room_id !== currentRoom.id) return;
+  if (messages.some((x) => x.id === m.id)) return;
+  messages.push(m);
+  cacheProfileNames([m.user_id]).then(() => renderMessages(true));
+  renderMessages(true);
+}
+function renderMessages(scrollBottom) {
+  const box = $("chatList");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  if (!messages.length) {
+    box.innerHTML = '<p class="empty">Silêncio na taverna… puxe assunto!</p>';
+    return;
+  }
+  box.innerHTML = messages.map((m) => {
+    const isRules = m.body.indexOf(RULES_MARKER) === 0;
+    return '<div class="msg' + (isRules ? " rules" : "") + '">' +
+      '<div class="head"><b>' + esc(usernameOf(m.user_id)) + "</b> · " + esc(fmtTime(m.created_at)) + "</div>" +
+      '<div class="body">' + esc(m.body) + "</div></div>";
+  }).join("");
+  if (scrollBottom && nearBottom) box.scrollTop = box.scrollHeight;
+  else if (scrollBottom && !box.dataset.touched) box.scrollTop = box.scrollHeight;
+}
+async function loadRolls() {
+  const { data, error } = await sb.from("dice_rolls").select("*")
+    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(50);
+  if (error) throw error;
+  rolls = data || [];
+  await cacheProfileNames(rolls.map((r) => r.user_id));
+  renderRolls();
+}
+function addRoll(r) {
+  if (!currentRoom || r.room_id !== currentRoom.id) return;
+  if (rolls.some((x) => x.id === r.id)) return;
+  rolls.unshift(r);
+  cacheProfileNames([r.user_id]).then(renderRolls);
+  renderRolls();
+}
+function rollDetailText(r) {
+  const d = r.detail;
+  if (Array.isArray(d)) return d.length ? "dados: " + d.join(" + ") : "";
+  if (d && Array.isArray(d.dados)) {
+    let t = "dados: " + d.dados.join(" + ");
+    if (d.modificador) t += (d.modificador > 0 ? " · modificador +" : " · modificador ") + d.modificador;
+    return t;
+  }
+  return "";
+}
+function renderRolls() {
+  const box = $("rollsList");
+  if (!rolls.length) {
+    box.innerHTML = '<p class="empty">Nenhuma rolagem ainda. Quem estreia os dados?</p>';
+    return;
+  }
+  box.innerHTML = rolls.map((r) =>
+    '<div class="roll"><div class="total">' + esc(r.result) + "</div>" +
+    '<div class="what"><span class="who">' + esc(usernameOf(r.user_id)) + "</span> rolou <b>" +
+      esc(r.notation) + "</b>" +
+      (rollDetailText(r) ? '<br><span class="detail">' + esc(rollDetailText(r)) + "</span>" : "") +
+      '<br><span class="detail">' + esc(fmtTime(r.created_at)) + "</span></div></div>"
+  ).join("");
+}
+async function loadRoomRules() {
+  if (!currentRoom || currentRoom.rule_system !== "personalizado") return;
+  // O texto fixado na sala (mensagem do mestre) é visível para todos.
+  const { data } = await sb.from("messages").select("body,created_at")
+    .eq("room_id", currentRoom.id).ilike("body", RULES_MARKER + "%")
+    .order("created_at", { ascending: false }).limit(1);
+  let text = "";
+  if (data && data.length) {
+    text = data[0].body.slice(RULES_MARKER.length).replace(/^\s+/, "");
+  } else if (currentRoom.owner_id === currentProfile.id) {
+    // Sou o mestre: mostro meu conjunto mais recente como referência.
+    const { data: sets } = await sb.from("rule_sets").select("*")
+      .eq("owner_id", currentProfile.id).order("created_at", { ascending: false }).limit(1);
+    if (sets && sets.length) text = sets[0].name + "\n\n" + sets[0].content;
+  }
+  if (text) {
+    $("roomRulesContent").textContent = text;
+    $("roomRulesBox").classList.remove("hidden");
+  } else {
+    $("roomRulesContent").textContent =
+      "O mestre ainda não fixou o texto das regras nesta sala. Pergunte no chat — ou cobre com uma rodada de cerveja.";
+    $("roomRulesBox").classList.remove("hidden");
+  }
+}
+
+/* ---------- Dados ---------- */
+function parseNotation(raw) {
+  const m = String(raw || "").trim().toLowerCase().replace(/\s+/g, "")
+    .match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  if (!m) return null;
+  const count = m[1] === "" ? 1 : parseInt(m[1], 10);
+  const sides = parseInt(m[2], 10);
+  const modifier = m[3] ? parseInt(m[3], 10) : 0;
+  if (count < 1 || count > 50 || sides < 2 || sides > 1000 || Math.abs(modifier) > 999) return null;
+  return { count, sides, modifier, notation: count + "d" + sides + (modifier ? (modifier > 0 ? "+" + modifier : String(modifier)) : "") };
+}
+async function rollDice(notationRaw) {
+  const parsed = parseNotation(notationRaw);
+  if (!parsed) {
+    toast("Rolagem não entendida. Use o formato 2d6+3, 1d20 ou 4d6 (até 50 dados).", true);
+    return;
+  }
+  const dados = [];
+  for (let i = 0; i < parsed.count; i++) dados.push(1 + Math.floor(Math.random() * parsed.sides));
+  const result = dados.reduce((a, b) => a + b, 0) + parsed.modifier;
+  const big = $("bigRoll");
+  big.classList.remove("rolling");
+  void big.offsetWidth;
+  big.classList.add("rolling");
+  $("bigRollN").textContent = result;
+  $("bigRollD").textContent = "Você rolou " + parsed.notation + " — dados: " + dados.join(" + ") +
+    (parsed.modifier ? (parsed.modifier > 0 ? " · modificador +" + parsed.modifier : " · modificador " + parsed.modifier) : "");
+  try {
+    const { data, error } = await sb.from("dice_rolls").insert({
+      room_id: currentRoom.id,
+      user_id: currentProfile.id,
+      notation: parsed.notation,
+      result,
+      detail: { dados, modificador: parsed.modifier },
+    }).select().single();
+    if (error) throw error;
+    addRoll(data);
+  } catch (err) {
+    toast(friendlyError(err, "Rolei aqui, mas não consegui registrar para a mesa."), true);
+  }
+}
+
+/* ---------- Abas ---------- */
+function switchTab(name) {
+  document.querySelectorAll("[data-tab]").forEach((b) =>
+    b.classList.toggle("on", b.dataset.tab === name));
+  ["personagens", "salas", "regras"].forEach((t) =>
+    $("tab-" + t).classList.toggle("hidden", t !== name));
+}
+
+/* ---------- Autenticação e perfil ---------- */
+async function ensureProfile(user) {
+  const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+  if (data) return data;
+  const wanted = (user.user_metadata && user.user_metadata.username) || "";
+  if (wanted) {
+    const ins = await sb.from("profiles")
+      .insert({ id: user.id, username: wanted }).select().single();
+    if (!ins.error) return ins.data;
+    if (ins.error.code !== "23505") throw ins.error;
+    // Nome já usado por outra pessoa: pede outro na tela de perfil.
+  }
+  return null;
+}
+async function handleSession(user) {
+  if (!user) {
+    currentUser = null; currentProfile = null; handlingUserId = null;
+    stopRoomSync(); currentRoom = null;
+    showView("viewAuth");
+    return;
+  }
+  if (handlingUserId === user.id && currentProfile) return;
+  handlingUserId = user.id;
+  currentUser = user;
+  try {
+    const profile = await ensureProfile(user);
+    if (!profile) {
+      const wanted = (user.user_metadata && user.user_metadata.username) || "";
+      if (wanted) {
+        formError("profileError", "O nome “" + wanted + "” já está em uso. Escolha outro para entrar.");
+      }
+      showView("viewProfile");
+      return;
+    }
+    currentProfile = profile;
+    profileNames[profile.id] = profile.username;
+    $("userGreeting").textContent = profile.username;
+    showView("viewApp");
+    switchTab("personagens");
+    await loadAll();
+  } catch (err) {
+    handlingUserId = null;
+    toast(friendlyError(err, "Não consegui carregar seu perfil."), true);
+    showView("viewAuth");
+  }
+}
+
+/* ---------- Ligação dos formulários e botões ---------- */
+function wire() {
+  // Entrar / criar conta
+  $("tabLogin").addEventListener("click", () => {
+    $("tabLogin").classList.add("on"); $("tabSignup").classList.remove("on");
+    $("formLogin").classList.remove("hidden"); $("formSignup").classList.add("hidden");
+    formError("authError", "");
+  });
+  $("tabSignup").addEventListener("click", () => {
+    $("tabSignup").classList.add("on"); $("tabLogin").classList.remove("on");
+    $("formSignup").classList.remove("hidden"); $("formLogin").classList.add("hidden");
+    formError("authError", "");
+  });
+  $("formLogin").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    formError("authError", "");
+    busy($("btnLogin"), true, "Entrando…");
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value,
+      });
+      if (error) throw error;
+      await handleSession(data.user);
+    } catch (err) {
+      formError("authError", friendlyError(err, "Não consegui entrar. Confira e-mail e senha."));
+    } finally { busy($("btnLogin"), false); }
+  });
+  $("formSignup").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    formError("authError", "");
+    const username = $("signupUsername").value.trim();
+    if (username.length < 3) {
+      formError("authError", "O nome de usuário precisa ter pelo menos 3 caracteres.");
+      return;
+    }
+    busy($("btnSignup"), true, "Criando conta…");
+    try {
+      // Confere se o nome está livre antes de criar a conta.
+      const taken = await sb.from("profiles").select("id").eq("username", username).maybeSingle();
+      if (taken.data) {
+        formError("authError", "Esse nome de usuário já está em uso. Escolha outro, aventureiro.");
+        return;
+      }
+      const { data, error } = await sb.auth.signUp({
+        email: $("signupEmail").value.trim(),
+        password: $("signupPassword").value,
+        options: { data: { username } },
+      });
+      if (error) throw error;
+      if (data.session && data.user) {
+        await handleSession(data.user);
+        toast("Conta criada! Bem-vindo à taverna, " + username + ".");
+      } else {
+        // Confirmação por e-mail ativada no projeto.
+        formError("authError",
+          "Conta criada! Enviamos um link de confirmação para o seu e-mail — confirme e depois entre por aqui.");
+        $("tabLogin").click();
+      }
+    } catch (err) {
+      formError("authError", friendlyError(err, "Não consegui criar a conta."));
+    } finally { busy($("btnSignup"), false); }
+  });
+  $("formProfile").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    formError("profileError", "");
+    const username = $("profileUsername").value.trim();
+    if (username.length < 3) {
+      formError("profileError", "O nome de usuário precisa ter pelo menos 3 caracteres.");
+      return;
+    }
+    busy($("btnProfile"), true, "Salvando…");
+    try {
+      const { data, error } = await sb.from("profiles")
+        .insert({ id: currentUser.id, username }).select().single();
+      if (error) throw error;
+      currentProfile = data;
+      profileNames[data.id] = data.username;
+      $("userGreeting").textContent = data.username;
+      showView("viewApp");
+      await loadAll();
+      toast("Pronto, " + username + "! A mesa já sabe seu nome.");
+    } catch (err) {
+      formError("profileError", friendlyError(err, "Não consegui salvar o nome de usuário."));
+    } finally { busy($("btnProfile"), false); }
+  });
+  $("btnLogout").addEventListener("click", async () => {
+    stopRoomSync(); currentRoom = null;
+    handlingUserId = null; currentProfile = null; currentUser = null;
+    try { await sb.auth.signOut(); } catch (e) {}
+    showView("viewAuth");
+    toast("Você saiu da taverna. Volte logo — dormir não dá XP.");
+  });
+
+  // Abas principais
+  document.querySelectorAll("[data-tab]").forEach((b) =>
+    b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // Personagens
+  $("btnJerusa").addEventListener("click", jerusaStart);
+  $("jerusaCancel").addEventListener("click", () => $("jerusaPanel").classList.add("hidden"));
+  $("jerusaBack").addEventListener("click", () => {
+    if (jerusaState && jerusaState.step > 0) { jerusaState.step--; jerusaRender(); }
+  });
+  $("btnCharCancel").addEventListener("click", resetCharForm);
+  $("charForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const attributes = {};
+    ATTRS.forEach((k) => {
+      const v = parseInt($("attr" + k).value, 10);
+      attributes[k] = isNaN(v) ? 10 : Math.max(1, Math.min(30, v));
+    });
+    const payload = {
+      owner_id: currentProfile.id,
+      name: $("charName").value.trim(),
+      race: $("charRace").value.trim() || null,
+      class: $("charClass").value.trim() || null,
+      level: Math.max(1, Math.min(99, parseInt($("charLevel").value, 10) || 1)),
+      attributes,
+      story: $("charStory").value.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    if (!payload.name) { toast("Dê um nome ao personagem, ora!", true); return; }
+    busy($("btnCharSave"), true, "Salvando…");
+    try {
+      const res = editingCharId
+        ? await sb.from("characters").update(payload).eq("id", editingCharId)
+        : await sb.from("characters").insert(payload);
+      if (res.error) throw res.error;
+      toast(editingCharId ? "Ficha atualizada!" : payload.name + " entrou para a sua coleção de heróis!");
+      resetCharForm();
+      await loadCharacters();
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui salvar o personagem."), true);
+    } finally { busy($("btnCharSave"), false); }
+  });
+
+  // Salas: criar
+  $("roomSystem").addEventListener("change", () => {
+    $("roomRuleSetWrap").classList.toggle("hidden", $("roomSystem").value !== "personalizado");
+  });
+  $("roomForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const name = $("roomName").value.trim();
+    const mode = $("roomMode").value;
+    const system = $("roomSystem").value;
+    const ruleSetId = system === "personalizado" ? $("roomRuleSet").value : "";
+    if (!name) { toast("Dê um nome à sala!", true); return; }
+    if (system === "personalizado" && !ruleSetId) {
+      toast("Crie um conjunto de regras na aba 📜 Regras antes de abrir uma sala personalizada.", true);
+      return;
+    }
+    busy($("btnCreateRoom"), true, "Abrindo a sala…");
+    try {
+      let room = null;
+      for (let attempt = 0; attempt < 5 && !room; attempt++) {
+        const code = newInviteCode();
+        const res = await sb.from("rooms").insert({
+          id: roomIdFromCode(code),
+          owner_id: currentProfile.id,
+          name, mode, invite_code: code, rule_system: system,
+        }).select().single();
+        if (!res.error) room = res.data;
+        else if (res.error.code !== "23505") throw res.error; // código repetido: sorteia outro
+      }
+      if (!room) throw new Error("Não consegui gerar um código livre. Tente de novo.");
+      const mem = await sb.from("room_members").insert({
+        room_id: room.id, user_id: currentProfile.id, role: "mestre",
+      });
+      if (mem.error) throw mem.error;
+      if (system === "personalizado" && ruleSetId) {
+        const set = myRuleSets.find((r) => r.id === ruleSetId);
+        if (set) {
+          // Fixa o texto das regras na sala: assim todos os membros leem,
+          // mesmo as regras sendo suas no banco.
+          await sb.from("messages").insert({
+            room_id: room.id, user_id: currentProfile.id,
+            body: RULES_MARKER + "\n" + set.name + "\n\n" + set.content,
+          });
+        }
+      }
+      $("roomForm").reset();
+      $("roomRuleSetWrap").classList.add("hidden");
+      await loadRooms();
+      toast("Sala criada! Código de convite: " + room.invite_code + " — manda para a galera.");
+      openRoom(room, "mestre");
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui criar a sala."), true);
+    } finally { busy($("btnCreateRoom"), false); }
+  });
+
+  // Salas: entrar com código
+  $("joinForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const code = $("joinCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length < 4) { toast("Digite o código de convite da sala.", true); return; }
+    busy($("btnJoin"), true, "Procurando…");
+    try {
+      // Se já sou membro (ou dono), a sala aparece na busca direta.
+      const found = await sb.from("rooms").select("*").eq("invite_code", code).maybeSingle();
+      if (found.data) {
+        const mine = myRooms.find((r) => r.room.id === found.data.id);
+        if (mine) { openRoom(found.data, mine.role); return; }
+        const role = found.data.owner_id === currentProfile.id ? "mestre" : "jogador";
+        const ins = await sb.from("room_members").insert({
+          room_id: found.data.id, user_id: currentProfile.id, role,
+        });
+        if (ins.error && ins.error.code !== "23505") throw ins.error;
+        await loadRooms();
+        openRoom(found.data, role);
+        return;
+      }
+      // Ainda não sou membro: o id da sala deriva do código (ver
+      // roomIdFromCode). Se o código estiver errado, o banco recusa.
+      const roomId = roomIdFromCode(code);
+      if (!roomId) { toast("Código de sala não encontrado. Confira as letras e tente de novo.", true); return; }
+      const ins = await sb.from("room_members").insert({
+        room_id: roomId, user_id: currentProfile.id, role: "jogador",
+      });
+      if (ins.error) {
+        if (ins.error.code === "23503") {
+          toast("Código de sala não encontrado. Confira as letras e tente de novo.", true);
+          return;
+        }
+        if (ins.error.code !== "23505") throw ins.error;
+        // 23505: já era membro — só abrir.
+      }
+      const roomRes = await sb.from("rooms").select("*").eq("id", roomId).maybeSingle();
+      if (!roomRes.data) {
+        toast("Código de sala não encontrado. Confira as letras e tente de novo.", true);
+        return;
+      }
+      $("joinCode").value = "";
+      await loadRooms();
+      toast("Você entrou na sala “" + roomRes.data.name + "”. Puxe uma cadeira!");
+      openRoom(roomRes.data, "jogador");
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui entrar na sala."), true);
+    } finally { busy($("btnJoin"), false); }
+  });
+
+  // Regras personalizadas
+  $("btnRuleCancel").addEventListener("click", resetRuleForm);
+  $("ruleForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const payload = {
+      owner_id: currentProfile.id,
+      name: $("ruleName").value.trim(),
+      content: $("ruleContent").value.trim(),
+    };
+    if (!payload.name || !payload.content) { toast("Preencha nome e texto das regras.", true); return; }
+    busy($("btnRuleSave"), true, "Salvando…");
+    try {
+      const res = editingRuleId
+        ? await sb.from("rule_sets").update(payload).eq("id", editingRuleId)
+        : await sb.from("rule_sets").insert(payload);
+      if (res.error) throw res.error;
+      toast(editingRuleId ? "Regras atualizadas!" : "Regras salvas! Agora crie uma sala personalizada com elas.");
+      resetRuleForm();
+      await loadRuleSets();
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui salvar as regras."), true);
+    } finally { busy($("btnRuleSave"), false); }
+  });
+
+  // Dentro da sala
+  $("btnBackRooms").addEventListener("click", closeRoom);
+  $("btnCopyCode").addEventListener("click", () => {
+    if (currentRoom) copyText(currentRoom.invite_code,
+      "Código " + currentRoom.invite_code + " copiado! Manda para a galera.");
+  });
+  $("chatList").addEventListener("scroll", () => { $("chatList").dataset.touched = "1"; });
+  $("chatForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const body = $("chatInput").value.trim();
+    if (!body || !currentRoom) return;
+    $("chatInput").value = "";
+    try {
+      const { data, error } = await sb.from("messages").insert({
+        room_id: currentRoom.id, user_id: currentProfile.id, body,
+      }).select().single();
+      if (error) throw error;
+      $("chatList").dataset.touched = "";
+      addMessage(data);
+    } catch (err) {
+      $("chatInput").value = body;
+      toast(friendlyError(err, "Não consegui enviar a mensagem."), true);
+    }
+  });
+  $("diceTray").querySelectorAll("[data-die]").forEach((b) =>
+    b.addEventListener("click", () => rollDice("1d" + b.dataset.die)));
+  $("customRollForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const v = $("customRoll").value.trim();
+    if (v) rollDice(v);
+  });
+  $("btnUseChar").addEventListener("click", async () => {
+    if (!currentRoom) return;
+    const characterId = $("myCharSelect").value || null;
+    busy($("btnUseChar"), true, "…");
+    try {
+      // O banco não permite editar a associação direto; troca-se
+      // saindo e entrando de novo com o personagem escolhido,
+      // mantendo o papel (mestre/jogador).
+      const del = await sb.from("room_members").delete()
+        .eq("room_id", currentRoom.id).eq("user_id", currentProfile.id);
+      if (del.error) throw del.error;
+      const ins = await sb.from("room_members").insert({
+        room_id: currentRoom.id, user_id: currentProfile.id,
+        character_id: characterId, role: currentRole,
+      });
+      if (ins.error) throw ins.error;
+      const chosen = myCharacters.find((c) => c.id === characterId);
+      toast(chosen ? "Você entra na mesa como " + chosen.name + "!" : "Personagem retirado da mesa.");
+      await loadMembers();
+    } catch (err) {
+      toast(friendlyError(err, "Não consegui trocar o personagem."), true);
+    } finally { busy($("btnUseChar"), false); }
+  });
+}
+
+/* ---------- Início ---------- */
+(function init() {
+  const configured =
+    SUPABASE_URL && SUPABASE_ANON_KEY &&
+    SUPABASE_URL.indexOf("COLE_AQUI") === -1 &&
+    SUPABASE_ANON_KEY.indexOf("COLE_AQUI") === -1;
+  if (!configured) {
+    showView("viewConfig");
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    $("configTitle").textContent = "🕯️ A taverna não abriu";
+    $("configText").textContent =
+      "Não consegui carregar a biblioteca de conexão com o banco. Confira sua internet e recarregue a página.";
+    showView("viewConfig");
+    return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  wire();
+  sb.auth.onAuthStateChange((_event, session) => {
+    handleSession(session ? session.user : null);
+  });
+  sb.auth.getSession()
+    .then(({ data }) => handleSession(data.session ? data.session.user : null))
+    .catch(() => showView("viewAuth"));
+})();
+</script>
+</body>
+</html>
