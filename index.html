@@ -166,9 +166,9 @@
     45%{transform:rotate(9deg) translateY(-3px)}
     70%{transform:rotate(-6deg) translateY(-1px)}
   }
-  .jerusa-bubble{position:fixed;right:98px;bottom:30px;z-index:59;max-width:min(230px,58vw);
+  .jerusa-bubble{position:fixed;right:98px;bottom:30px;z-index:59;max-width:min(265px,64vw);
     background:#f3e9cf;color:#2c2413;border:2px solid #5d7a42;border-radius:14px;
-    padding:9px 12px;font-size:13.5px;font-weight:600;line-height:1.35;
+    padding:10px 13px;font-size:14px;font-weight:600;line-height:1.35;
     box-shadow:0 6px 20px rgba(0,0,0,.45);pointer-events:none;
     opacity:0;transform:translateY(8px) scale(.94);transform-origin:100% 100%;
     transition:opacity .28s ease,transform .28s ease}
@@ -296,6 +296,25 @@
   .videotile .vlabel{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:12.5px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .speakdot{width:12px;height:12px;border-radius:50%;background:#5a4632;border:1px solid var(--line-soft);flex:0 0 12px}
   .speakdot.on{background:#7dc95e;box-shadow:0 0 10px rgba(125,201,94,.9)}
+  /* ---------- Histórico / crônica e arquivos ---------- */
+  .history-feed{max-height:540px}
+  .hist-item{margin:0 0 12px;line-height:1.5;border-left:3px solid var(--line-soft);padding:2px 0 2px 12px}
+  .hist-item .head{font-size:13px;color:var(--faint)}
+  .hist-item .head b{color:var(--gold);font-size:14px}
+  .hist-item .body{white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+  .hist-item audio{width:100%;margin-top:6px;height:40px}
+  .hist-file{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .filethumb{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .fileicon{width:72px;height:72px;border-radius:10px;border:1px solid var(--line-soft);
+    display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(0,0,0,.3)}
+  /* ---------- Imagem do personagem ---------- */
+  .char-head{display:flex;gap:14px;align-items:center}
+  .char-avatar{width:72px;height:72px;border-radius:14px;object-fit:cover;object-position:top center;
+    border:2px solid var(--gold2);flex:none;background:rgba(0,0,0,.35)}
+  .char-initials{width:72px;height:72px;border-radius:14px;flex:none;display:flex;align-items:center;
+    justify-content:center;font-size:26px;font-weight:700;color:#ffeec4;
+    background:radial-gradient(circle at 35% 30%,#8a5a17,#4a2f0c);border:2px solid var(--gold2)}
+  .char-img-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -470,6 +489,23 @@
         </div>
         <label for="charStory">História</label>
         <textarea id="charStory" maxlength="4000" placeholder="De onde veio, o que procura, qual é a sua mania…"></textarea>
+        <label for="charVisualDesc">Como ele é (detalhes para o desenho)</label>
+        <textarea id="charVisualDesc" maxlength="2000" style="min-height:72px"
+          placeholder="Ex.: orc de pele azulada, armadura de placas com chifres nos ombros, cabelo preto preso, presas grandes, olhar bravo mas coração mole…"></textarea>
+        <label for="charImageFile">Imagem do personagem</label>
+        <div class="char-img-row">
+          <span id="charImagePreviewWrap"><span class="char-initials" id="charImageInitials">?</span></span>
+          <div>
+            <input id="charImageFile" type="file" accept="image/*" />
+            <p class="meta" style="margin:6px 0 0">Envie uma imagem do celular ou do computador (até 5 MB).
+              Ela fica na ficha e vinculada ao aplicativo, para o livro e a animação futuros,
+              conforme os Direitos de imagem e das histórias.</p>
+            <div class="row" style="margin-top:10px">
+              <button class="btn ghost small hidden" type="button" id="btnRemoveCharImage">Remover imagem</button>
+              <button class="btn small" type="button" id="btnAskDrawing">🎨 Pedir desenho à Jerusa</button>
+            </div>
+          </div>
+        </div>
         <div class="row end" style="margin-top:14px">
           <button class="btn ghost hidden" type="button" id="btnCharCancel">Cancelar edição</button>
           <button class="btn" type="submit" id="btnCharSave">Salvar personagem</button>
@@ -677,6 +713,30 @@
         </div>
       </section>
     </div>
+
+    <section class="panel" style="margin-top:18px">
+      <h3 style="margin-top:0">📜 Histórico da sala (crônica)</h3>
+      <p class="meta" style="margin:0">Tudo o que a mesa viveu fica guardado aqui: falas, rolagens,
+        áudios gravados e arquivos enviados. Esse histórico, os áudios e os arquivos ficam
+        vinculados ao aplicativo para futuramente virar <b>livro, audiobook e animação</b>,
+        conforme os Direitos de imagem e das histórias aceitos no cadastro.</p>
+      <div class="chatrow">
+        <input id="historySearch" type="search" autocomplete="off"
+               placeholder="🔎 Buscar no histórico (nome, palavra, dado…)" aria-label="Buscar no histórico da sala" />
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" type="button" id="btnExportTxt">⬇️ Baixar crônica (.txt)</button>
+        <button class="btn ghost small" type="button" id="btnExportJson">⬇️ Baixar histórico (.json)</button>
+        <button class="btn small" type="button" id="btnSendFile">📎 Enviar arquivo</button>
+        <input id="roomFileInput" type="file" class="hidden"
+               accept="image/*,.pdf,.txt,.md,audio/*" aria-label="Enviar arquivo para a sala" />
+      </div>
+      <p class="meta" style="margin:10px 0 0">Arquivos: imagem, PDF, texto ou áudio, até 10 MB cada.
+        Os áudios gravados ficam guardados na sala para ouvir e baixar um a um aqui no histórico.</p>
+      <div class="feed history-feed" id="historyList" style="margin-top:14px">
+        <p class="empty">A crônica ainda está em branco. Joguem, que a Jerusa anota tudo!</p>
+      </div>
+    </section>
   </main>
 
   <!-- Espectador (transmissão, sem login) -->
@@ -731,6 +791,10 @@
         ele será mostrado <b>com crédito ao criador</b> (seu nome de usuário).</li>
       <li>Você declara que <b>tem os direitos</b> sobre o que envia e se compromete a não enviar
         imagem, áudio, texto ou qualquer conteúdo de terceiros sem a autorização deles.</li>
+      <li>Isso vale também para o <b>histórico das salas</b> (crônica), os <b>áudios gravados</b>,
+        os <b>arquivos enviados</b> e as <b>imagens e descrições dos personagens</b>: tudo fica
+        guardado e vinculado ao aplicativo para, futuramente, poder virar <b>livro, audiobook
+        e animação</b> das histórias da mesa, com crédito aos criadores.</li>
       <li>Os <b>direitos autorais do conteúdo original que você criou continuam sendo seus</b> —
         esta autorização não transfere a propriedade das suas criações para o aplicativo;
         ela apenas permite o uso descrito acima, vinculado ao Dormir Não Dá XP.</li>
@@ -806,6 +870,11 @@ let currentRole = "jogador";
 let members = [];
 let messages = [];
 let voiceMessages = [];
+let roomFiles = [];
+let historySignature = "";
+let pendingCharImageFile = null;   // imagem escolhida, ainda não enviada
+let pendingCharImageUrl = "";      // prévia local (object URL)
+let charImagePath = "";            // caminho salvo da imagem no formulário
 let signedUrlCache = {};   // storage_path -> {url, expires}
 let chatSignature = "";
 let rolls = [];
@@ -1032,20 +1101,121 @@ function renderCharacters() {
   }
   box.innerHTML = myCharacters.map((c) =>
     '<article class="card">' +
-      "<h3>" + esc(c.name) + ' <span class="badge">Nível ' + esc(c.level) + "</span></h3>" +
-      '<p class="meta">' + esc([c.race, c.class, subclassOf(c)].filter(Boolean).join(" · ") || "Raça e classe a definir") + "</p>" +
+      '<div class="char-head">' +
+        (c.image_url
+          ? '<img class="char-avatar" data-char-img="' + esc(c.image_url) + '" alt="Imagem de ' + esc(c.name) + '" />'
+          : '<span class="char-initials">' + esc(initialsOf(c.name)) + "</span>") +
+        "<div><h3>" + esc(c.name) + ' <span class="badge">Nível ' + esc(c.level) + "</span></h3>" +
+        '<p class="meta" style="margin:0">' + esc([c.race, c.class, subclassOf(c)].filter(Boolean).join(" · ") || "Raça e classe a definir") + "</p></div>" +
+      "</div>" +
       attrChips(c.attributes) +
+      (descricaoVisualOf(c) ? '<p class="meta prewrap" style="margin-top:10px">🎨 ' + esc(descricaoVisualOf(c)) + "</p>" : "") +
       (c.story ? '<p class="meta prewrap" style="margin-top:10px">' + esc(c.story) + "</p>" : "") +
       '<div class="row" style="margin-top:12px">' +
         '<button class="btn ghost small" type="button" data-edit-char="' + c.id + '">Editar</button>' +
         '<button class="btn danger small" type="button" data-del-char="' + c.id + '">Apagar</button>' +
       "</div>" +
     "</article>").join("");
+  box.querySelectorAll("[data-char-img]").forEach((img) => {
+    signedStorageUrl("character-images", img.dataset.charImg)
+      .then((url) => { img.src = url; })
+      .catch(() => {
+        const span = document.createElement("span");
+        span.className = "char-initials";
+        span.textContent = initialsOf(img.alt.replace(/^Imagem de /, ""));
+        img.replaceWith(span);
+      });
+  });
   box.querySelectorAll("[data-edit-char]").forEach((b) =>
     b.addEventListener("click", () => startEditCharacter(b.dataset.editChar)));
   box.querySelectorAll("[data-del-char]").forEach((b) =>
     b.addEventListener("click", () => twoStep(b, "Apagar mesmo?", () => deleteCharacter(b.dataset.delChar))));
 }
+
+/* ---------- Imagem e descrição visual do personagem ---------- */
+function descricaoVisualOf(c) {
+  return (c && c.attributes && typeof c.attributes.descricao_visual === "string")
+    ? c.attributes.descricao_visual.trim() : "";
+}
+function initialsOf(name) {
+  const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+}
+function renderCharImagePreview() {
+  const wrap = $("charImagePreviewWrap");
+  const name = $("charName").value.trim();
+  if (pendingCharImageUrl) {
+    wrap.innerHTML = '<img class="char-avatar" src="' + pendingCharImageUrl +
+      '" alt="Prévia da imagem do personagem" />';
+  } else if (charImagePath) {
+    wrap.innerHTML = '<img class="char-avatar" data-char-preview="' + esc(charImagePath) +
+      '" alt="Imagem do personagem" />';
+    const img = wrap.querySelector("img");
+    signedStorageUrl("character-images", charImagePath)
+      .then((url) => { img.src = url; })
+      .catch(() => { wrap.innerHTML = '<span class="char-initials">' + esc(initialsOf(name)) + "</span>"; });
+  } else {
+    wrap.innerHTML = '<span class="char-initials">' + esc(initialsOf(name)) + "</span>";
+  }
+  $("btnRemoveCharImage").classList.toggle("hidden", !(pendingCharImageFile || charImagePath));
+}
+function clearPendingCharImage() {
+  pendingCharImageFile = null;
+  if (pendingCharImageUrl) URL.revokeObjectURL(pendingCharImageUrl);
+  pendingCharImageUrl = "";
+  const input = $("charImageFile");
+  if (input) input.value = "";
+}
+const CHAR_IMAGE_MAX = 5 * 1024 * 1024;
+function onCharImageChosen(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) {
+    toast("Isso não é uma imagem. Escolha uma foto ou desenho do personagem.", true);
+    $("charImageFile").value = "";
+    return;
+  }
+  if (file.size > CHAR_IMAGE_MAX) {
+    toast("Imagem grande demais (" + fmtBytes(file.size) + "). O limite é 5 MB — tente uma foto menor.", true);
+    $("charImageFile").value = "";
+    return;
+  }
+  clearPendingCharImage();
+  pendingCharImageFile = file;
+  pendingCharImageUrl = URL.createObjectURL(file);
+  renderCharImagePreview();
+  toast("Imagem escolhida! Salve o personagem para ela ficar guardada na ficha.");
+}
+async function uploadPendingCharImage() {
+  const file = pendingCharImageFile;
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = currentProfile.id + "/" + Date.now() + "." + ext;
+  const { error } = await sb.storage.from("character-images")
+    .upload(path, file, { contentType: file.type || undefined });
+  if (error) throw error;
+  return path;
+}
+function askJerusaDrawing() {
+  const name = $("charName").value.trim() || "meu personagem";
+  const race = getChoice("charRace", "charRaceCustom");
+  const cls = getChoice("charClass", "charClassCustom");
+  const sub = getChoice("charSubclass", "charSubclassCustom");
+  const desc = $("charVisualDesc").value.trim();
+  const story = $("charStory").value.trim();
+  const lines = [
+    "🎨 Jerusa, desenha meu personagem do Dormir Não Dá XP!",
+    "Nome: " + name,
+    race ? "Raça/espécie: " + race : "",
+    cls ? "Classe: " + cls + (sub ? " (" + sub + ")" : "") : "",
+    desc ? "Como ele é: " + desc : "Como ele é: (descreva aqui os detalhes)",
+    story ? "História resumida: " + story.slice(0, 300) : "",
+    "Estilo: arte de fantasia medieval, corpo inteiro, fundo de taverna.",
+  ].filter(Boolean);
+  copyText(lines.join("\n"),
+    "Pedido de desenho copiado! 🎨 Envie para o Mimo/Kleiton gerar a arte fora do jogo; " +
+    "quando o desenho ficar pronto, é só enviar a imagem aqui na ficha.");
+}
+
 function fillCharForm(c) {
   $("charName").value = c.name || "";
   setChoice("charRace", "charRaceCustom", "charRaceCustomWrap", c.race || "", RACES);
@@ -1054,6 +1224,10 @@ function fillCharForm(c) {
   $("charLevel").value = c.level || 1;
   ATTRS.forEach((k) => { $("attr" + k).value = (c.attributes || {})[k] == null ? 10 : c.attributes[k]; });
   $("charStory").value = c.story || "";
+  $("charVisualDesc").value = descricaoVisualOf(c);
+  clearPendingCharImage();
+  charImagePath = c.image_url || "";
+  renderCharImagePreview();
 }
 function resetCharForm() {
   editingCharId = null;
@@ -1066,6 +1240,9 @@ function resetCharForm() {
   $("charFormTitle").textContent = "Novo personagem";
   $("btnCharSave").textContent = "Salvar personagem";
   $("btnCharCancel").classList.add("hidden");
+  clearPendingCharImage();
+  charImagePath = "";
+  renderCharImagePreview();
 }
 function startEditCharacter(id) {
   const c = myCharacters.find((x) => x.id === id);
@@ -1194,7 +1371,7 @@ JERUSA.classes.sort((a, b) => CLASSES.indexOf(a.id) - CLASSES.indexOf(b.id));
 const JERUSA_AVATAR = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAGAAYADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwlG3DkVEy5cVKqbRzTRjcK54vU2lsaVmvyirkQ+YVXtB8lWouWzXZE4Jl6ADNTsOlQQDmrBHIrUxZctF4q6BgVVsyKtjpQjNmdqwzEfpXEXOBO1d3qi/uT9K4O8H+ktWFY7MKNOCKltAN4+tVixzU9q3zisIbnTU2Ogtx8o9qtTKCgqpanK1dm/1YrrOF7lFAMMKobB9orQT+KqLYFwaRaOw0FgIBUOqAFj9aXQ2/dD6U3UuZPxpoyXxGXNgOvFb+nSfuR9KwrobSv1rY0w5jGacWOexJqJzGDWz4P1KTT9VtLiMndHIrDmsXUfuCrvh14xeRF2AXIBNaRd3YylsfWWm6hHeW0UkZwHUNiqs8sd3rSQtyI1yfrXBaTrsWnWYN5ew26qPlMsmOKl0T4leHI9Tl+0agi9QZG6H6Vp7K15Ij23NZM9HvLCG9tzFIuRtIHtXzbr2iLb6ndxsPuysP1r2W9+L/AIQs7FrpdT88gHEUakuT6Y7V4RqfxBsNV1OeSSKaETyMwZx8vJ71FOLs7l1rOScSloNyNK8SQu4JVGIP0I616FrPiKzg02WRZFc7DtVepNeYm4WTVDOnKluPpV7UbgfZXwTkinGVtCZRu0SeGpC0hfuea0b1i12KzvC6g8itK7AW7zU2E1qdToEYYoCK7e4gQWPH92uG0FiRHxXW3dwy2BAbnFYVE76FQaRgacqrqR2nvXZxN8oz6Vwejylr8knkmu1jclRWyWhi3qWJNu3NY18+MgVpyv8ALjPNZF3liQadgM2RmbPpTftPlLg8VOygL2zWbfMW44pSUWrFRutTG8S3RlgbnivJ9Q/5COfevTNc/wCPdq8yvTnUOfWpskjem76k9xzF+FLo4AP40lyw8r8Kfo3IzUlP4TQ1f/j3/CuFuQPtma7rVj/o/TtXC3Jzdn60SKpbGtZELF+FZOqEMT9a07dT5PHFZOoA7jmplsaQ3KMQ/eCtyzXCViwY8wVv2mBHUwHUMMHK1Duw4pwJVaryMciuWJ2y2N20OUFWoOorM09zitCBjmuyOxwT3NW3HzVJJwRUVtyR9Kml4rUxLdmeKvg/LWdZnirwJ20zNlXVf9SfpXDXY/0g13Op/wCoP0rhbz/j5auetsdeFIWSpLUYemswxTrY/PWENzrqbG9bfdAq9KP3Yqja8qDV6b/V11HA9yinVqov/rzV2NvmbNUZP9fQaI6vQuYh9KNR+/8AjTdDJEQpdQOZKDH7RnXn3lrX01v3f4VkXnVfrWrpo/dmmhy+EdqsmI1rl9S8TSWXywPtYdCOtafiu+FnaYz87cAV5xd3DSOWbOTWl7BCHMb58XX1zLuuppJsn+M5rc03VPPjAB4PT2PpXn0Yfd8oJNddoVtKkYJVs9TgcD86qNdrcqWHT2Oma9DxkA896pS2wmzukZmPUA8CpdqeUS8h3AZBZVx+a4IrntYvbizCxqdsZ6HPf3NaKupLUyeHktjettSfTiEysgXoC/IrT/4SKG6j2MhQn3rzJ9Qk3ZZs1dsNWAOxicH1qOaLH7No9j8KsD0IrSuPmvMe9cf4I1VTJ5LNz/CfUV1Zmzf80jJnW6KNmwmt/UJwLFselc7pcmVQ961dQk/0I89qm12Z3sZmitm8J6c12KvtC+1cbofNxn3rrC3HFVYRJLcjFUZpMkmpHaqU8mBRYCC4nAB5xWXdTDB5qa4k5NZlyxI60uULmPrs+YWArzidi1/+Neg61/qW+leeykf2hj3qZ7HRSLN3/q6l0ToBUV7xFmp9EHQ1Bb+Eu6vxAfpXDS83h+tdxrTbYD9K4Zjm8P1okVS2Nu2QCA5rD1Q4c4rdhH+jfhWDqf3vxpS2Lp/EUYifMFbdqTsrGgGZBW/aKPLrOBVQwWUEcVXZPmAqypOKhbhxXLE75LQ0rCPirsfB/Gqtj0+tW4vvV2R2PPluaVr2qaQ5FQWxww+lTyfdrZIwe5ZtBxV0fdqpacirdUjNlfUv9QfpXB3x/wBJau91H/j359K4LUMC5auavsdmFIwMin2w/eUxWGKdCwEgNYQ3OqpsdBaY2Cr0w/dfhWfZMCorRm/1X4V1LY4Zbman32qlKcXFXYz+9aqM/wDx8/WguO51Ohn90KW+P7z8ai0VsRin3Zy/40+hlb3ilfdq0rB9luzE4AGTWdf/AHVpZ5WGntGrYZxgc0LcH8Jz+rtc69qXlwjKDjJPApIPB8kUuZ2GCRgYq1aqlmxIzIzYBOOtbMl2GVGYYB4P+frXVGCe5Dm1ojLg8NxqU3IoPJz6Vq/2MqfJudffvUM92V2tng5P8jVoXnmiM5yHzVckSPaTGW2nSgsYpCVGAR61kazoZvYXT/VYPAAzjHpW9aXKwlhk5B6+tSyXcTvjA4HNT7OI1VkjzPUdDudKcJP8ykZGKpKDE+Oxr0nU4ILwAuit25Fc9f8AhqMQvJEPu8jFRKHY3jVvuReGtUezu4iWI2txXqtpci6njlGMMK8Zto3ilG7g9K9K8H3hnRVYjcnBpGVSPU9R0rO1a1NQbFkaytJf5V960NRY/ZDj0pI55FXQ/wDXV1G7ArlNBP7+uoLDFMQ1zVG6bAq3I/GKzrst6VVwM+Zsk1n3Bq3Mx3GqFzJwcUmBia4+IG+lefn5tQP1ru9cI8k564rgxzft9aiex00tizfn93irei/dWqV99zNXNG6CsynsWdbP7k/SuHH/AB+N9a7TWz+5P0ri0Obp/rRIql8J0EC5tvwrn9UHzH61uRzAW/4Vgai+5+PWlLY0pr3ivb/frctQ3lVh23MldFaACHOO1RBDq7mABULqCwqTcaid/mrjid89jUsRirafeqpYnK1aH3jXbHY8+W5oWx5BqxJ92q1uOVqzJnbW8TB7luy6VdxlRVKxHy1eBG0iqM5blbUQfIP0rgtQXNy1d/qP/HufpXBX3/H01c2I2OvC7lcKQOlOiX5xmn/w02I/OK5oO7O2a0N6wHyitKb/AFX4Vn2X3Qa0Zf8AUV2ROB7mWnEjVRnP+kVcXmZhVO54nqXsXE6PRc+WPpUlycSjNRaG37sfSpLsZlFPoZfaK2oDhcGqEl6HkMZ4CjA+taN+h2g1zOoS+VL5ozz1ArWn3CWuheZ1EYAbDLxwf1qNdR8sruGVHXNZVvMS+fPOD2NPnDZITkHtitlIjlNe5mHlF1OU6r/hVCHWPLRVJ5Q+tNheR7cxujYNZNxFIjZCnrSlJ7jjFM3P7aZmIBwTVqG/LuiDqBlj/SubhidmyB9K1IIJIRvlVgv6mkpNjcUjfFwZlAGOOvvVuOVN3l4ViBlz/SufW/lJAiTYBxU8F4wBXcq559ya05jJxHavp9uI/NRdjZ5NanhNzFegE8MB+dVIpU8vAcu2cnPf2q3piCDU1QE7T8w9qhjvpZnrOjS5Chjz/OtTU2/0b8KwtDfhD7Vrao/+jde1ZoxkR6Cf3p+tdMX7Vy3h5h5hz610m4VRA8jI4qK4hyvWneYFOc1DdXahDmokmXG3UxbtNjEZrLuCBV68m3OTWZO2TVgYmuNmE/SuIjObxvrXZa4f3RFcXCc3R+tZz2N6WxPft8lXdIOFWqF8flrQ0kfKKhFy2F1tv3RHtXGpzct9a67W2/dtz2rkoebo/WiRVL4TXSP9wTWJfDEhFdECFtiD3rndQOZTiplsXDcitv8AWV0Fs4WHnHSuetyTJitmEP5R9qmA6hjYyvFQScNT4m6U2Xlq5Fud72NXT/uirgHzGqendBVznca7IbI8+e5pWyjK8VYmTg1FZrkrVu5QhTiulLQ529R1n0/Crg6GqVkau54oIluM1Bc2x+lef6gf9JavQdQ/49j9DXnuoc3TVzYjY68HuR7/AJaIz84oC5WkThhXJBnbPY6GwOUFak3+ox7VkWDZQAVsSD/R8n0ruRwS3MZf9exqndf8fAq0T+/Iqpd/64Z7VLLidDofMYHtVm4H73HvVXw+RkAglcjI9q7DUPCsOo2Y1bw/dfbLcDMkB/1sR7/UCqSujF6SOM1eQxw5HbvXGXlyJmPPSus8QZ+yyY42jmuD3EFs1cXZWKirss2rlpMDBPpXZ6JonmxrJMhOeea57wbpTarqaoASAdxPtXtlroBhtVHlpgCto7XMqz1sjn7Tw/aMArRrjv60zU/h7BcL5sC456Cumis1R+MKM9+K0EjaNM7WxjtzVJ3Oa7Rzfhv4X2oInvCAvXbXT3ngvRo4CqWwIxgMRjNaGnsrKCXwO/GanlEUmV3u+OhJxSvYrV7nkfifwctuXkssjHO0VwVxcMkpjmXy3Xv0z7V9D3uliSM8cEd+9eJfEPRmsb8yoOvOPWk3dGlOWtmZVveSDGB+J6Ct/R5QbtS55xxXFxM0ig5Jx79Peug0ed0niDnJz1PXFI1krHsehSZCgVq6s+Lf8KwfDz5OR0wK19abbCAQRUnLLck8PH5s+9dD5lcx4eYjmuhDnFMliySVQupDg1ZkaqN04ANMDPkbrmqcxG6rEzZ6VRlPzUikYviA4iJ9K4y2Obp/rXXeIH/dHNchan/SHI9aymdNJaEt6ePxrT0rgCsq9foPetbSsbfwqYlS2K+uNhGrlIW/0g8d66nXT8hrlbT5rgn3pT3Lp/CbQLfZqwb3/Wmuk2gW3Subvz+9NKexdPcbaDMtdBAQIDzXO2p/eVsxlhFx0x1pQY6m5iRKAKbJT4+RTJAc1xRep6Uloamm9B9Kuk/Mapab0FW3OGau6C0R5lT4jdsFyUPqKuXiBUP0qnpxJWMir956e1dSWhxyepVtQAKuIdxAqtAOKmh4P40JCbLOoQ/6McDtXnF8MXbCvStQf/RTj+7Xmmot/pj1z4nY6sC9SMnC8VFG2ZPxqTGRzTI1+cYrhhuejPY3tP6D61uyj/Rh9KwtP+4K3JG3Ww+ldq2POnuYbcXLCqd5/rgatt/x9NVS94mFSzSJv+HiMjpVYeILvwBr4aC8ElpcMWMYb5osnuKm0BgMVjeMLFJ9Zt2ZxiTkqOuF61V2tUTFKTaZ33ia30rxTo76xZTJbzbczR4+Vjjr9a8ZZC7FE5LNxWvJrr2kN3YpIyqw+UfzFN8PaTJfb5ArNj5F479SfwFbXUtjOMXC9zrfA08fhyzN88W9pDhcjoor0fRPHmm6nmGUorg8Z44rwfUfEU8DtbYKhPlUA4wKzYtbuY5llj3rz1FTKdtAVHm94+nZZ7dZV5V0boRVtGjV5IFIYgblOcZ4rwjQvH0u0QzSE46ZNdLp3jGWeZsOxYjHB7U4zMp0Wj0/TL+J3HmuMsePWugto7RxuLjPq3WvCR4wazYgsdyHpTb74tS20eIG+f1z0pylYUaTZ7zeTadHETJOkY6AE815H8TrCC4gW5t3WSMtjI964UeP7q/n3XMxYZ6E9a6mLWbTWtNaxiYEuM7T2NEJXCVNx1PK3UxSsoJXBrsfBfh7VfE+oQWGmWj3Vw3Py8Kg9WPQCuburUHWPJkO0FgpNe9at4w0vwL4Fg0Xwvbxx31wo/eKf3jtjli3WtFZXuaTlsl1DUtd0T4Y2/2RZl1LXB8pKjdHE3oo7n3qKa8u7vSbae9jaK4lXfIj9QTzzXi+gtfaz4iS5uDM9y0wVChO4OT0Ar2rWnIVUbqBg/WslK8rirU/ZpLuXPD7ELW+JDXO6Ex2itwNz7VocrWosklULp+KtSMOaz7phjrTApu3UCqcrc1YkOAcVTc81LGjC8QN+6NcpZnMrH3rpvELfuzXMWRG9vrWUzqpr3R96csPrWzpQwgz6ViXn31rb0s/IM+lTEctilrzfKa5myx5x+tdHrx+Vq5uy5n/ABpT3NKfwnQuf9Grmb7mU10smRa1zF8f3ppT2KpasS0H7yugjVRbn6Vz9mf3o71vKp8jvUwHVOfi5FJIeajiYinO1ca3PUexp6Y3QGr0gyzVnaW2SK0XPJNd1P4UeXUXvM6XSofki464q1qKbG/Ck0NPMjhrQ1q2wc4/hrsjsee37xjW3zEVLH97A9ahtck4qxHxJ+NJDZbv0ItG9cV5lqY23rV6jfyAWjZ/u15dqXzXjntmubFbHXgdyMNxzTUID05V+XNR4wwrhjuelNaG7p7fLW6f+PUfSsDTug+tb/8Ay6/hXbHY82e5hvxdH3qpfjEgNWpP+Po1V1DIcVLNImtojECqfidTuW7YHZbqxJB5546VZ0jpxTtVjjliKzRtLGp3si9Wx2quhntI4jU4Nzrcxq20jnP869J8D29vaWsKyjpHz/vNya861N3PmjaUQEAJ/d4ziur0rVPJtkO7nb1q4y5dSqkXPQ1/F/gqwuQ91axqGPJC1xI0Oa2zGYg8foRjFd7aas9wn7xsjH3c1cNvbufmUAYzgU7xmQ1OmeTSaROLkSRpsXOCAMAV6b4E8N2F1F/pal5m6EsV/Ws7XZLaErDGFUv0B7Cuq8Eaxo9lCIrm4RSVPJAPOO1JuEHYqMZ1VdHGePfD3lXbyaRFMVHDZbdz61ymn6Nuk3XiMzHqGJAP4jOK9Yu7+0a/AR42ikJXg8j0Na1v4a068PmbEJ7jHWiynqhc0qT5ZI8Ofw3cSXCraZkboxwQCa9I8AfDnV0nS8uyscK8gda7ey0HStGlFxJErp3IA4q3d+KlDeTbNtj7fShOMRPnqHjPxE006V4jkAxh/nXFY9rq95cavFcyFtqEIoPYV1HxSnS7ms7gfe5U+460zS9Et9P01NSv3Q/aFH2aIMMsTwPp1py1KpWitTS8O29o/iC7thbuPM2zpcRylDCw/ugd8988YrsdSdyih5XlYYy7nLMfUnua5Lwnd3CTFb+22zRO8RXgPGQx49GGfy7Gun1Fxhcd+aIKxlXleSNjRGIjHNbSuMVg6I37utkMMVomcstwkbHeqF03arMrnGaz7p807iK7t1qm7fNU7MeaqkjOallIwfELfuya5mx+81dD4gb92a5yx6t9aynuddP4R922ZE+tbmm8Rg+1YFwczIPet3TiBHSiKexna+/Brn7HmX8a2tdfhqw7D/W0p7mkF7pvzP8A6NiuYvG/ekV0U+fs4+lc1dn96ampsaUkTWH+trohgW5+lc5p2fNrozzbH6UQ2FV3OWjXIzTX4NLG1I9cSZ6rWho6WeRWjIQM/Ss3SeWxWlcDBNd1P4Ty6vxHW+Hpvkt63NaYOAf9muf8OxFo4Peuh1e0byyefu12x2PNn8Rzlpw/1qQth+PWq9q2Gwe1Sk5fA9aSKZPfyn7OwJ4xXnd7zctXoWoREWrH2rzm+JFwRXLijswW48cLUR+9SoTim5+euCG56UtjZ048DFdDn/RvwrndMPAroM5tse1dsdjzai1MSXi6NU9RPzg1cl/4+avaP4bufEmpJaw5EY+aR+yrSZS3ItEBIJA4HWrUhU3Ch22r3atHxbe6X4eH9nWICi3Hzt3Y+pNcBN4x+0TnzIgY+nHpSv0H7O+oniMoXJjhii52koxbzDz8348UrM8JCjhSBVXU71L+RSGBAKqNoxxW8LETHp09a0iuZCm+Vk+mTlADkg12nhvQrzxLHf8A2No1ktYDKqN/y0I/hHvjNcYIvIAx9a63wL4kj0K7z5v+tf5j2PHT9aib9nG4J+0lZFHVvB8t7pmS2Zn6kfyrkH0S/tJYrKBWllOECLyd2eM+nHevVdX8WaVZPNH8oKncqjuOuBWXb+JfCtzJFeSLJHdK3Ee0Y/76q51Kc0goRrU29NCtoXw2vE+0PdXW6aRQU25IQ44Fatjc3enhY7yKSKT/AGhjdg4JB7jIrr7DxLo1zZeZbyqCv3geuazPF1ymu6ZaS2xBktS2BjkqeopSqQTUImPLVlJzmYOp6q+CQ5A6Yrl5dT8q4LMx9auzMZ0O7PH51z17YzPJhM47mocW2dEaqUbGf4qu3vUhb+BXxn3qG6kdbHyJiXdlHl85CirPiC3W10+2jHXczcdelY7X84jS0cKIkJdRgZ3MBnn8BW22hnHVXOv8O3W61STJ3RtknuR3rtbqUNHGeuQK830G5WKZUB+WQYx713qvut4QTnAwa0sc01qdHpDYirWVsjrWNpbDyq0WuIreMzSlhEg3OR1xUylZXIjHmlYyfFestphjtYsiaQZJBzsFcxo3i8XGo/2ZNKZHOcOfUdqy/Fesm3gur5zmSZiq5rz/AEPUZINYtrgsciQZ5rnUm5XPQdKKhZI93d+DzVUt71J5geMMOhANVmbBrpvc88wvEB+Q4NYFiev1ra198qaw7PgHnvWc9zqh8I6bmVfXNbdjxGfpWE5zOK3LI/uqURTWhka4RzWPpwzJk+tausnO6q0GlXtnb295PbulvcE+VIejYqXuaR+Ev3I/0cVzFzzK1dLct+4Fczcf6w/WpqF0ixpp/e10ROLeubsDh8+9bzv/AKNgUQJq7nMx056avSlY5ri6nsLYv6Tw2a07rr+FZek/f/GtS5z+ld1J+6eVX0mdR4buAotxkcV1mq3CNAcH+GuC0ViFiPvW9f3LbNueorsjsedNe8ZVs2ZPz/nVmAbrlVx1NVNPVpZgq9T0rob7Rv7JvrBC255gGYelSpJOxTjo2P1GzP2CQ46Ka8mv1/0thXt+qxiPT5gwwdvSvEtR/wCP1/rWGK2OnA7jFXC0z+IU9T8pqPJ3VwR3PUlsa2m9K6Af8ewrA01TxXSw2ks9uNkZPv2rthsebV3MCTm8xXqXh9I/C3hFr6QASTo0zHvjsK4SPSkE58+KVieEZPuj1zW9491dk8OpbK42NsiUD+EDtSk7FRjc8l8V6nLdXDs7kvMxdvpXO8DjpVnUpvOvZWByAcCq2ak3NGJ9tvAcLkEHI64z3ruLWcGMMOhGf0rh8f6LGo4UICT9TWvpupEwKrcEDb+VawdjnqxujfuAbspCr7Nx5YdhT1j0J5kVpp7QJwwQ/fI7nPestLsjJU4IrMuZizk4xSqLmViaL5Hc7UXPhR+Z4JLllG0GaUnj8KljsPAd5xiW3fHUSkD8q4ux0XUtTP8Ao9vgf3nOBWhL4H12CISi3ikHojc1j7FnX9bijtofCFmifaNA15JSRgwXDY/Ij+tXLTSvEbKwMlraiMfIWlDb/wAuleWLcXmnS+W5lhdeCrVtaZr1y0ib7lwB7nFQqL500XPERlDU6aBpJpZEuYzFcRsVkX3/AK1b+yx7c7Rx3NUZdTSZ/tCn5ygBPriiTU1SDlu1dyPJlrscz4ukDXVvCCehOQOnNU7zwrezQDUbZS8e0AqeDnpn2zUWs3vnaoJeqJt4/HNdnok8ckJDnyx8xDuflbHQHPQAdTWc3qdVNWicHYyvDcLFKrRyKehGMV3em6pJIY4pvmGQu7vWtN4dsfEFpFKsAKScpNtwyH0z3rIOgXOl6gYTIJI0IKv3NWpK2plOF9jttObagFJ4vuEtdHtoRuE1w+84PGB0FLo4W5uIbdWG92C4rmfG+qma/mLOAkDFI8dAB0rKpK+iHQptO7OV1OMavdeTgtHH+7VfVu9TX3wwnjgE1o5iniAZ45eA3uDWn4OsEWRryf8AeeQQRsO4MTzx616da3ekXMHlAtdNLxIGU7kOMncD0FKOxvJ2Zy1oJP7PgEgKuqAMD6io2bB5rZubLEkvlcwoo6c8noKjfwzeNCJlB2sMrlSM1onockqbvc4fXHyCKx7c4Q1t+I7Oe1YiWNlGevasW3+5SZrHYQ8zCtm0JEJrEBzPXQ6RZXGoSLb20bSSPwAKV7bhJXsilb6Lc6/qsGn2sZeSZwvH8I7k16h8WNFttH8E6dZRKB9jdACB3xg1veC/C1r4Uge4JSa/bh2/uew9q5P4x68brTorZpFYvKCAvoKy9onKyNORpanl9y37gfSsJ7K5nimuIoHeKHmRwMhc+tbM5zCPWvRvh14eFx4C1t5kU/bEYLkc8DinUHBnj9j9+tpifJ6VjWYKylT1BIrXkOIKUXYJ7nPrStTA1OJ3CuSx60XoXdMbEtbUq7lBFYNgT5vFdFEhZRxW0Z8qPMxC9+5paWu2JPar19Jnp6VXsIvlAHFWriEkZrphWVjgktSfwbafa9bt4yON2Tmu58RaaF8XWDSAeWEyPqK43wnKtnqqOxAwc169qelReINKivLBgbmD5gvc+orGVW8zrhC8LHCeN91vHNKFxHIvBHSvDrw7rpj719Es8L2sllrEGYJQV+Ycqa8p8QfDu6S4e40dvtdqT90H5lqZVOZcptSpqDuzi1GRzWhpGgX2sTiO1hZhnliPlH411HhnwBLcsJ9RDRoDxEOrfWvX9C8P2OnWse2OIIuCyDpirp0G9WOriEtInEaD8NIrWISXLNPMRkAcKKs3djJLK1lbRv5MLDzeMANj7orutW1JLCyub5WSJYlyq46+lcbpGqfYkRJ3V5JyZGU9STyTXSkkcer1MTWbebTogXQ4JGSe1cV4xvN9tZgNkNuc59RXZeOdXSWC3iWTO92kIHtwK8+8ZOXjs1C4b7MWwPc1hUWp003ZHAEl3LepzVq10u6uyNkRC/3j0rc0vR0SNZJVUueeR0rYlkS3CwRr5jueD2HvQNO5yt1ELYm3JyQUTP060sHymeMZBV8ii9TfqBUkkmQ8mn3K+RqJ9JFrS1iWyW3vcNsY4P8AOtS0Fu8gdwrY5wa565Qg7gfpSQ3zRHaxP1ovYhwuej2WtxW6gKANvStbT/FUfmEM454IPQ15ct+SMhs1Kl8y9GIp+0MnRR6D4hi0/WV3lV39iOtct/Zkdq2WlyBWcNakjUjefxqlda1JMfvE/SjmQ1TexvyaskIwHwBVX+0Zb+YIv3e9YcYluWBOSK2Y4vsVkzjiRhgVSbY3FRKw/wBIvAGVnVnyVUZJA7D8q62KxtxMVkhEUcASSRfMDjYTjqPr0rM8HWIk1KWZyR5EYA/3j0/rXevpUEOk3ciJCZJlw5UAHPoPWoluXFlnS7zd4atYrecxS6fcyIB1B53DcPQg/pT9WSCFbUlg7uGd29T7e1YWiX00enahaowiuEkjmAxycpg9fpUd5qAlQCSYyeWNgJ4IJ5I/CpqNcpdNe+mdJ4fvljmub5toFpbvICf7x+Vf1/lXnXiS6aWNkY5eVskfXtXRR6gkXhu7RXPm3M6rgf3EH+Jrl7mF7m+tSR8jzDr7VlA0lu2eq/DfRYhYQyzICqZk5/IfyrofEFlazq14YEWdFYiReC4x93I61geH7rW7S2txYmzeBImVleMqWG7gEj+IHvjpWgLy8ma2t2kZbmWUNJCF/wBTj5iAe4IA575rZI533LfhWQTGZJLYNcoAip5TEeZ6n0+XGCa9ISS1vtNaK7ESSxqAAExn2zUXhjwa2j6cLi8TdezEySk8ON2MDPt/Wr2rWsp0l5rOCK8fG6ONzt3e2fWrtYnc8+1Tw/p+tl/JG/bnKqAc/WuB1HwDF57JbyGIg8jGRXsvh/Sv7Pna6e1aHzgHeMYOCeoNYvja2Ic3ViqBedyngj8agZ5evgXTrX55555nz91MDNdPaW+naTAn2Yi2VPvc5dz9aq3Abd87eWxGcnmuTvb+ayuZJHbzEHY9B71zYiLa3Oqg1fVHfXHihbaxlQyZeXkE9a8j8W6w2qamqKxaOLgfWkk1Se+ujFE7Pn7zZ4UUq6HNNL8kZIxyx7VnRTWrHXkvhRHYadNq1xBZwKTJIccdh3Ne1QJb6J4eFjHwEj2n64rhfDElroKvKpDy4+dyOg9BV/W/Eqy6bI+4/wCrLfTinOteWhMaLSuzyKPm9mx/z0b+ZrQlH7nFUdOjLuXPUkmtK5UCP3rTnMJvU5g5p6570impBWR6cSaxbZMMmursnBjHI5rkIjtkFdBZSkqKiRxYqOp1NkBgYq3IAR1rJsbnbjJq/wDaARUKVjz2iveSfZSku4qoYZIrs/D3jJNJvYUmvDFbTJnzBzg1xWoqLm1kjB5I4+tYFhNKYDDcqzOpwvtzWkE29Dvw8lyWZ7BqfiqzvS+9/tQJ44/WqVtcrDlICIlk5YCuRsXIAlcfNjha07Wd2ILY56V2042WpFWV3odFJeW1nH9ocEonRF43GrEfiKGRBEN/XlR2rGCscPIwZfVu5ps0yQJJI2I4wCS3c1rcySIvEmtS3v2fTfMGGk86QDqEHQE/Wsy6dbt8G5eLyx95DtOPrVC0WS/klu2zvmJ2A/3e1ZuqvBo9rKouAqJywJyzH0FQ5WNFHUra7e77sr8y4RdinsvbPuazfEUvnajCg/gt0H6VS0+W4vnmvJ8sXI+91p+vs51SUJ94Ki/+Oisnc2glcmhuEij3vyF7e9PgTrM+A78n0UelZyPLIFWEsVGCzFehrWCCG3DzZ2gZ+bvRFDlZbHM3Pz6g0gHG4ke/NWdStmuLYXEXLxDJA6lahwXuC3v+uasRytaYbkR54b+6f8K2bMjNWQSpnHWoJY8c1sT2MM5MkZELHsOUP+FU5rEpw1xbj/gdJ2EjL5B4pfMf1NWHtTu+V43/AN1qRLOZjkJx9allES7265q3bWpdug61at9B1GRPMSxuHQfxKhIq/a2EobZ5Em/02nNUrEyY+zt1iwdtWLgeYwLfdQZP1rQi0Z4U82/kNuuMiPGZG/DsPc1UfN7PFaxR7QWwcc5/yK0TSRjZtmv4UtV2B5I2y0m8s3QDt+NdjemKKzMURQt1yBhT/gazLS3W0gWEZCgc1BqV3JKyWMD7Hk+8+M+Wvr9fT865+duWh1eztG7Oa1K7FrqAEZurWJ8rPMreZ83XBP8AWkS9tra1SN2kxnIZx94npXUtFaabpbO0O5IyF2AZ3H2rjo7Eap4jghEu8NIPl/55iitHpcVCbetjUlylusO0g7fMZh+JxVDT/klsLhuR5meTwOorQ1GbEt6U4TDKuO9YNjqaRRDTb7MJR90M3bnsaiCsi6krs920NoIIlXzGbzVL7iO+TTRbLc64zQiYTmAKXj+Z1LNjgdOADXP6F4q0+W1a2vftVvcQgIqxxbzKPY9B/wDqrX8L6pEmum7lWZY/OEIIJ3AqmcEevz8gVsjnaPa9LuTbac6Xd3PcHHyzzH5lB6An14qzGJHtTv8AlViWTPWqFpPFdKs3l/IxHGOWPv6VYvLsupAO5QOFLUyTNneSKXBEnmKTyDxiszVrZbqMgkgsc7gMVJdahIbnEjK4468YqjLq1rI32YTxCTB2pu5J96aEc5faJ5R2A7hnOCeP/rVyWu6DHJGwAyDxmvSb1oxggg8d+tcvqSBvMTYAp7UmrjTZ5elhFoMjTMmU3fdrRk1iG+tlMCMMAn8B1NN8U6eShLbtvtXn8lzLZyuEldRgjK8bhXNVhfQ66MranYrqAWNiG5Zt3PesvXtVaS2aMNh5OGA7Vkxap/o4IPzdFzUotmuNrvnJ55rnjCzN61RKImnKwIrVaEupPWorS1WMjNXXYLGcDFNz1PNb1OJBxTwc1NHGrcYBqQWWT14qm7HeqliujEOK6DTsMorIe3MfY1d0yYDg0paozq+9G523h+DSrz/Rb6VraUn5JR0rcv8AwLcWUQng1C1njPT5sE1xMboy81U1G51K3VWtLqUov/LMt0rOLT0Zzw5G7SN3U0OmDE0i5J42nNVbDxdZul1atpqKGACsw+bd6g9azJbieSxaKZvMMoG7dyQfUVBp9mIAXlbzHbqfSuynHlKcY7I6KzuS3J+8f0FX4JCTwQF/U1jRv5MahOc96feXxsIBN36YHOT6VsmS4nUrPLKqjcFAHXNcn4h8Rhp/7OTe43Yl5B4B6DHrVA3uqXob959mjIxx1x7elOtNOgtzwvJGSznlj/M0rsaiS/8ACWyRKUjsGZsbV2jG0Vi/2NcalMbm7diWOdvUCulSCOMb28mFfWVgufw61FcatpluMHUgzdMRJxUuSNVDqinFp3kbI1TClhXMarNNNq8z267iXJ/AcVv3Piu2tlZo4jKzAhNx4WsKz3tI04K9s56kntU3voO1jU0+xudRH2nIgXHPbpSajcSOqRK4kxnDAcGurt9IN1YxxsxSIkFgP4vaqOr6Css2xTshRcBV7+1dqpJI4fbNyOMt4xI+1Tk55Yd/pVh4tqlOoxlg3etB7NI5PItokmmHUf8ALOL/AHiOp9u3ekOnzxnM0rO7DhyMDHsPSsJI6YtbGJJBNCQsXzouf3Z7ZFQQaYZt80h8uFT8x7j2+tbP2cAOeqockk9ajuXja2jRGUxByzjuT2qdBszxo5mvLe1W1KSTOFTLZJye9T6zpun2GuTWTvK8cDeWxgAwWH3sE++a6Dw+8UOunUXC7LG0adB23BeP1x+VUfs+bOVpFWS5k+cg/eBJyXHqf8aARl3Nve6HcqttdXUcUqCSGSN2Xeh+h654P0qzbeKtYgHlm/k2nr5gz+uM1u39vu0LSoJmDyJ5r7g2SFZhgE/XNVEtEYEBcE9AeQRRsMhXULnU/wBxCGkLqMvtHyt/Fj1FaeiWYgu/M3ZWNcbs9WzgmnWga3hYKBEv8cg4ZvY+gq2Yfskqx+V5kj4KQjqwPI/D3pcz2Q+XqzUuJp90cKoDLNygz973+gq3Y+EI4pjc/aJ/NkO6Tnhj9Ku+HNCkjzc3JDTuMEjpGP7o9q6gWyqgFbU6aitTjrYhyl7ux514rk1PT3SODDQgEhehL/X6VleEZHmuLvVLi28iS2hIAbqWPA6/Wt74g3MqOsFsuZAhZjnGB/k1yGkaxFDbfY7mYJ5j7mf14rCtvodWGu4q5tW1ilzAxbduL7iAMnAqlqWj2053KMkMME9xXQaPJaGSMxyB0fKNg8+1M1vTj5T+WEHBPHf3qVLQ0nHU63wyqWuJGhOyaTMW7jk8VX8MWssPjSWa0u5kWSaWSWIPkfKB8y++D2rE8JXsixWEF5OksdvIzR7c7izcEuT6dgP8KuaLfPb+J/N3NGVuJUOBxh41I/lVqWhk1qew6FfNHNcGUK1rt3+aH+Ynv8vUcd6fqGtpGhCsSCT8oHOfT/61cj8OdXhlN28z7rpd2Y3GNyZOTnuRVnUbZroNJbNO8O4kqjEEe3vRzEuJPe3oKESKOeBjqK4e60W9OrC6s9QjSESB2Drhx64+uK3ppfPiVV3BwuMOeW+tc/c3TxSH5mC56GnzE2OlF/5g5bJPPHGKr3UwkjwpAPI561zqamiEHeQD3q02oxn77Aoeuaq4rMg1KBXt2Vwr44O05wK4TVtFQueAF9RXcXt5ptrLeQrcqLiCJJGjb7rbh90e4FZljp0uug/ZAGgKF3kbhY1HXJqJK5pFtHng0gm6jRUJVT2rSmLW7bHGCK6W4ht7WQR24JVeORy/vWbqNos8R4AZeQTWM6d0OTctzMS7weR+tLLd7kOTVLdtOKinuPlwDXOo6kcupVhtZI3zzitW1hVxyp/GrEUKOOnI61MsZUcDFZyncbbZRvIgFOKzYn8uXjI5rWmiMmetU5rB0UuRkDmtIPSzNKb6M07PzJkyo4HeluUmEbKikseKyLLxgloRDLbqEU/jXU6Tqdjq8HmBwH5OPStYUluwlBdDDtWlLGC5UrIvX3qyj4+6Mc1JrK4cXIYbk4OP7tU5J13ARndkf5zW9wSLz3YhUcBsdjxUAnlnUS3siLEjblQcKvv7ms671CO0j3zvkDoB39vpXL6jrM165JcqnZc0JlOJ1mp+K7S1k2RM8uBg7DhawrnxddyDbAfIGeqdT9TWAWLHNIKoLFyfUri4YmSR3J/vGoTNJ6/lTYonlcIgLE9hXV6D4ON04kugdmMhOmapRuTKaRzdtDcXcoVA7H19K7TQNLEtxHASGWL55D6tW1BpEGnKHlgjiQdBKNij8D8zVNoDx6hqzraIgXJZ3TkMen0//XThFXMp1Hys6O0XKrEEPHpUOqaTJdwmKNjEWPzMODiunstLKqPk596mfTSQSQTiutI89ys9DibbR9N0Cyn1C9A+yWoBKDgzOfuoPqa5SRNb17UGu9oaWUbUgC/JEueAB2wK7TWtIvtX1aO3ZGFpbndEmP8AWSH+L3x0FR+JNRtfDlnJoekFLjVpFxd3EfK24/ug/wB7+tc9RdDspSsrnBtGZb2aNcB1JVgp4BHb61QaxRgwHKk/MB2PrWxoVoE3i5UDax2sV6Dqee5J61YSKK4aaWCMFXbAKkYzWGx1LUwraeS0jnhkBy0Xl7vVcg/0xSmKe9kFwzSReX/qwvb/AOvXQTWo2kKuFbAAPf3FRNbpbxCR8rEDySeD2/PPH50XHYq20d7Md0hDFRhWdcqo9lFTLc32nPDDe3G60mOFfaFYexP92oZ9dtjG8Vt9oadWAz5ZCqM8k59s10p8I2/iC3iuY5ZJljVdrFs71xycduc8Ukm3qOUoxRmxyWVw/wBjmkZ5iw3QquV2HuW6DHpXXaH4ct7FQYoQrMPvE5OPqe1Y1x4Ga3aK404Kk0Y6EfK/sa7PQYrmWzjW6i8uUcEZyPzrqp0uV6nBWrKa0ZftYNgA4qxIdm7jFTxxKg24GagvUKxM5GOK0aOc8t8R3F7d6repG0QSEqArL1yPWvNdSjubOd/NDZJJ5OR+Br1fUrW+e8uLu0s4Jo9wyWYg5x+Qrmta01LxGjltpbedhgbhkE+xFcMuZVNtD1aTh7Na6nEW+sXFsQUlcY6c9K67RfG8cqC11NWliIxvU4YVy2o6Fc2LHehIHcCs35kPBIqpQtsEZ3PZ7S3JjN1pkiX8OMsYOJU92jPX8KrC+K6nJcecZC7xOWUEHKnaQR1BwRx9a8v0/XLzTJVlgleN1PDKcV2mn+Pre9Ro9Utx9oYYF1Edsg+p7/jWdmi00z2/whNZGKWP5RLLHzIB8wz1wa3J5Le3tyluDGuDyTgrnv8AU/415L4bmvZ4YW0y+tL2CNjIyxpi6TI5Uj+JR2xmrmoeL5mdopo2IUgDnOXB49/wOKLkcpq6heJBNLL5iiPJB3Nz6bhWFLrFtqiyG3uUlePhkB5GP/1VUlhuNQQzXilI+WEeTn/9Xv8AlXN6pFcrG11p3lwvAw2leNvPQeo9qaYuVGjc3bxS4ZiV9vSnrfDytpdj/dNZkOrR3TmGXbHcnhh0ST3X0pkrNE42/dB6kU7hYyrtGvNRfzzL5qnBZDy69s12Gn+IXh0uLTrVPs0WMOFOd5Hc1zUsUFzIrTRbgOc55H41Yu7qGxjjZFChRhVUdfai4WNDVNVitCHJLuQAi92NZcdndarL5t20hUdII84Ue9S6Lo8+oXS3E6nfIe/8A9BXoljo0dvbBY12DODt6n1piPPZNFkI3JE4TtkVVk0sqcMpB9CK9Snh0mOEmWTYwBJ8xvvfSuM1bXdCZzGLhQ+cBRzj8a5px7ByPcy49oGcj61IJkIwDmsozyBcYzSQSNv5NcziJRNdYhI3T8ame3UxkYzUMMu1eSKna43RMBjOKlXJcXc4nxFooSfzrdgoY8rmqOlXU+k3ituJQnBFbd7Z3c8jSS/Lz09BWfPbq7iMcmu6D92xskdXLdpf2xJxypU1z97qEWmxYB3ydNpPT61DLqhs7QID86jaK52aZppC7kkk96tJl3SH3V3LdSF5GJz2qvS0oFaJWIEAzUscRkcKoySaTYRyOldR4b0MLcRzXS+ZM/MVtnBYerH+Efqaa3FI2/B/hAzR/aZQkMCkBppThQew9yfQc1e8XeJE8OT/ANl6SkkV2i/v53ADgkZ2qP4RgjnrWvpy3OrXM+lTPENkPmW6KuF3A/dQf16moviH4YPiC/0XXbO38uDUrcRXOBjZPF8rKfcjFXJ3VkYxST5pHL+E/DmpeN73zby4lFqh+ZmY/NXt+geFtN0W2WCzt1GOrEcmq/hXw+mmWEUKqsaKAMAc5rrraFVACoc+9bRhY5KlRyZWFooGCvI6VDLbPjAAUe3atrywBgEfj1qF4hnIYAH0rQwuc1qGktc27ItzLCT1eLhgPTPb6jmuXn8J2lijRxIEj5PHUn1J7mvQZYGYFTznJyK57XxexW4FhbJPOxwC5wie57n6UttUNNt2ucxPZWljaLpiojXDr5s2f+WanoD6E/41zK6GmvStPbTG1s4CY4nhwrSv/E5Pp2HtVnUoJbSC7tVnee+umJuZyeQMck+hPQDsKraXqgttOSEbQIsJj6VxTi0+ZnpwatZEEGmmz+1J9qmuBFtRAxLkHqeP6mq+r2K3FtZzxFm2guMdCc+ntWJLdyza8t2S7QiXdKu47Sg9R3r0zTrG31CKJ4Srxchceh5qoRu7MKlS0boyNO0K3u7MXMSg/aO4HfuKm0/w1rmj3Rk0fUVhUHJjkXcn5V0Wk+GptLupDa3A+zzHMlvIMjP95T2NdLDYhCDj0rpjBWszhlVd7pmVpsetXC/8TVdNbH/LS3Rkb8s4/StqC2AAVWBB7irEdpnAwR7Yq0trgfKoz6GrTsrGL1d2VYoihPORUGqQl7aVBgEqcZrZihVkO9cEHGMday/EVlHPANP+0SwzSYLwQECQqfVjwgPr19KluxcIts8cttc/f3Oh6pqr6c8jYjdSAknpuPUH9K0baG40+ZINXu0kgLgq0i4DpkchxkGukv8AQPCel2jqbGGdmUh/Ki8wj3ZmyzfXiudijTTGA0m6SW2Y7jYXXzRn/d7ofcVzXO9K6sN1LRoJt4VMpk4z6dq4PXPC3ls0kK4Ar1ewvbLXN8dsrQ3aD95aS/fHuvZh7is2/wBOX5sjI6VtdSOZOUHqeHXNu9uxDLiolY54rvtd0BZN5RQDXE3lm9vIQRispROuE0ySx1e70+VZbeeSKRejKeldvp/xKlvY449WjinkTpcNGC34nqa87A70Btvcismrmqdj2+LVU1a0Y+akmV4ZD+lYMFyr2Ux2KSrFGxz06V51ZarcWLhopnj/AN010WmeIowssL/8tTuDe+KzkmkVGzZPeQeY5YAnI4+tRf2rcwR+TMrSqp+9/Fj096t5cgYOe4x3p0lujIJPlbnB9zVXuTYrRanG0Z/cyl/Za0dF0i41a5+0zR4Cj5FY8IPWorazS4cBQo/pXVW88NjbBABsUZOehNJysNJvY27KO2sLYFD25cDlvpnoKzNf8ew6HHtSRN4GVRTlj9a5DxR46JVobIhQBgkdDXASzzXkpeVmZmPJJoWoWsbes+Lr7V5pC8jLG5zsWrGi6Fc6hGt0Y28gck92rOttKyqS8nPUV6T4OtNlkyqd6MOgPSs5tJFKLaMQ24bg0fZ1Tnk1b8hh0BqOSKU9BXHcyjZkQftirVkC0oJGQKSzsmklAYE5PStm+jh062O3aHI6d60grmqsY+rxbrf5PvHrXNG3MbbiPmI610D3wW3Ly43N29BXO3eoiRyvYnArpSGYGolxKRnPNU62ryzZnU4B3dKzktSZGHoa1jsRLTUrqhboKlETVeS0x2rb0LSQ5a7ZFby22xIejyf4DrVmfMM0Lw9cyTRqEDTtg7SMiLPQn/a9B261634a8J2em6dLctH9puH+RC3V5G6c/wCeM1j+GtMjs4fMkZmkbLbs8k9ya6nU3mjaCxS4ES2qLK7JxiRvXHoM/nTS6kN3MrU9MewWO8t90tzbS7vMAxvI+9j2xkfhW1pc9vd3As3ZRaaqftFq5PEV2ByPYOP1qJ5pbtItx3shwz7cKAOw9Se9UYIUjE+kXGYo7g+bA6nmJxzge4PI/EVaJ8jv9MQBegVhwQ3Y961oY/l6nJ9a5Tw/q0tzbu1wAt7bN5V5GOm7tIP9lhzXS2twz4PJGK6k0zgqQcXYtPBvHoe+KiliGcfoKkllbYdpAbsTzVF7iaFyXcOD0pN6iimQ3IaLBjBJNVLgA/NjnvVyZxMMhsH0qlNIo4IIpJjZyGs6TAqSmJFUuxYkdSx7k15hqSvY3VzCQQv3hXsepbSjDJwa8513TGutagRRhWOJD/s9f6VE48ysbUZ8r1K3hrw211biSReZBnn0rtPDnhlNFneSK7mKOOYR93PrUlhGkMCqgHAra09iWDSIv0NX2Rm5t3Zeto3dweg9TWnHbbwMKRVeLnHAOO1XI5nUYyAPWnYyv2Jlt2Cj5STVy1hB3EeWojG6SVztSIerHtWJNr0EduLqeWSK1Z/Lj8sZlun/ALkQ/wDZugqm+qXGoPFb3NtgnJttOjOVT0d/77dyzcA9qznK2x0UqN9ZGjqfiVYoXGmFljHynUJEwx/65Keg/wBpuvauXtP7S1fUl0zR7aRVn3u9xKDl2AzuJPJ/Gu70nwhLeSrc6iRPLgEKT8qn6dz7/wAq6TT9MsNM1Jr2YrDFHCQze5IAohBNOU2aSk00oI87Hw0+w/6RdtLPMQP3pJVh+I//AFVgaj4CjgZpYLh2iYsRuCtsY9cjHH4V9AXcFrd2riO5jdQD0Gc1weu6Zc2kQuIrXchHzEjqPesmkaps8M1LSWsrgRXm9CMvFcwgh0b27ggc9waisvFP2vZb6oy7nOyK+AwsvoHHY+9egeI7TMKzRxMJE+fDjIyOev6V5/4h0KNHkms4vMhlAdom6SIwyPoR0/CpStsW7SVmSX9sCSGGD0x2rj9e0ZWBYAc81p2WptahLOeRmgJxDM/VD/capb+UOpBB6VopKSOdxcHoeZzQGCUowxg8VFJGO1a+vRKkqyAdTjiswkE47CspaHXHVXKpXtTkdozwTV4WfmFdnpTGsGKZHPHSo5kacrN7QdSS4jW3kcBl+6T39q3nt0XhflavOo2aCTg4YHr6V1ek619ujENwxEijAb19qztYadzoLVBHGxXA285bufSs3X9bktYPs8cnLdcdQKluL5YrYuX4QY21z0Mb6lcSPJk5BOT6VPLrdlp6WRneQ924dmx7Y6VbisAp+b7q81pW1lsyFUEdDVoRROjJ0ZcH64puQcpPpVmERUflCcqw7H0rqdGSbT5H2rlSM8dDWTpcavEMAkfxDv8AWuh0thlo0cBk7HvWEnc0sY/mgn0qRNrdqgCBjUqsEHf8K427nBsTidrblRj3rEvL+Wafe5L8/KK2EU3CMQCVArHuoTES+3tXbh6UnG44VEnZmNqkzsCBk+vtVDyvMCHpzxVt1kd3L9G/Sh0CumBxXQotaG6mmPIVvLZsHB21m+XsuZQRwTV+MHyJWbnB49qo3DhnZlHzL+opR3CWqJtuRgDrXWWEIgEUQxiJdoHfd1Y/0rltJIuL2FTyA24/hzXS297GJpOnmHkD1NbNmB01pOXlEYwS5WNfTLED+tSaleXE+oXMluF/1zBgT1IOP6VmRXPk3tpIQAqzRMT6DcKtXubO/vImGTHcPt77vmNXclM6vRLVpzHLOxG0fePPHpUOu2k17JIxmAmDeZFjggD7p+tN0/VIwF8w4yOmM4/CtSSeC7t2BcbhwCetUkZt6nOwa9JZTRassRMsYMF5CP8AlpGOoPuOo9jXe6fqkeIGimEttOnmW8o6Mvp9R3rzPVjJpF6t6VMlq5Czr6r/AHvqP5ZrU065i02b+y/tITTr5hLZTA5Frcdh/uNTjO24TgpI9QaferKMjjqOaqEoAyZLZPOe1Yeka+1z5tvcKYrq3by5oj/C39QeoNXZNRUscc/hWtzlacdCy8yqpUVn3FzwVzn3okug3QYHt0qhcXAwcUIllXUZx5ZFcxHJ5167Aj5PlrQ1O8wDzwKwtMuN4eTuzk896BpaHT2z7U6gCtOzn24PGB3Nc3HdqWA9O9Xor/afvD6ULcR1K321eWAArD1TxXBCwRt00ZbasSnBnf8Au/7vqa5zxH4sSwgMKsfNbg4PP0HvXNWl5I0puJzuuG+WNM8Rj0H9aznU6I3o0dOZnp1lqUrXPmTxLJqrxlcyDEVlH2CDsPp1rrfCGlLbS/bJpt88uGeRuS34/wBO1cD4dUeWWlmJZ+WduSa7jTb9RCkUTlWUce3vUp9TZ9jup9QWOFlTO3b1Xrmue0fxF5eqo+owO2nz3hthKclflTIyOv3iefaop9TeO3znnbyT2qv4cuJriw09xkncJNmOQWZjn9RTctLBFHcx38lusjpCqQZZVLJjzFz1xWLquuWjzC2e4YSyJxGRkEd8ity6UeST5m7g5XPeuB8RwrFdxX0cJaRCGZV6EYxmoKsRa5prNbSfZGVlUcRnv7VwbLst7VXXGDNasD2wQy5+m79K6rUtWnmjaSICInk46iuI1nUbg2yvKEdxdMd6Dbv+Qc+56Uho53XtKEyyvGgJ58yMfxe49652G8cL9nlcthcxv/eX0+orrrh1MpkBb5+c1yWt222Xz4R/FnHYP6/jUXsy0r6HNeILlZZEVT0OfpWUCTx2q9q8YM6XCghZBgj0YdarbBxkU3qNK2hoWDbd6nllAIq0m0QGY4BCbcH1zVPTQTd+Y3TvUkj+YrpnCpIpNYtGylZEV7ZobwxLjJX9az0leFwQSuD+VarFri9aU8EMD+FVJbPdMMA4LE1SRLYr388qCOSQlT1GOtbNmfsemyzucb4SBn3NZ9rYeZJuYce/pV7UYnmUx4/dKmBQ4sSmkamjEXGnJPnlCA3uKpyTZbcpAy3yE/yNRaRO8VhcxqeeQv5f/WqQW73Fvb7BwoKuPXnipjBlOojY0a5KSEZG4fMD2+lak8khvFu7QkFF+ZawLe3miMZAI9a63SLIvIrkfKVwaPYu9yHXSRQCnb1zTBHJI4Rckk4qrFdN3rc0ELNcGVsYXp9a4qNHnnymM52V2asemra2IQ/fIyaxb2zWTKnGK6DUrkBFOeO9YM10oZh2r34wUVyo87nbdzEu9OCg4FZE8LRjnr2ro5pVbNZl6qt061nOKOqnNowGeRbaVR3PFUow6S5bkEVqTRYODVaSABePwrncLHSqhLoSqn2qbcA23ao9K1LWUiTdt56scdKytPXYGA6EMfxxVuNyfmDNz2B4NS9Crm7NK0sMm05IHH1HNaOs3HnahFdI2I7uNZlOe5AJH4HNYEMu08kEHmpftG6xELE77Ri6D/pkx5/I/wA6pSJSNyO7kijbDEsoJHuauaPdzXHmEu2G5znp61hpcB0VgwDDoex9qswah9ih+UKSeqg5JquYTjoa17ewyQyCeQMkXUHjJ9z2Fc7/AGoJoZNNZR9mmybYoCNvPQZ54NLbXWpWs8lxAsJDsW8qVQy8/Wq2rre6iftN3MN6j5FjGAnp+VQ5dhxS2N618RXlzbJqA51bS1EN3GOt3AOje7LXW2GuwX9rFcwSB0kGQc15FDqUto6XsfFxCcOCfvjuD65rRsdXGj3aT27H+zL07lH/ADwk7irjPuRUpc2p6nJfKFznB+tUp73IJzWCmrq6/ezn9ajmvxgnd+HatVPsczp23DVrzCN83bOax9Kuv3S81V1fUhscAk8HkVmaffYtUbdj5eTRzlez907BLoI/H51W1bxEthC5DDfjisG08SWjXBgkRijjaJs42n1A9KxdTec38kdwcbDkejeh+lROrpZGsKGt2WFuZbic3VwcsTlQTnH/ANetbS3FyC8gdHAJhYjCtjqB61hWi7pA7cqOg/rW3aCTyxH5ztHFlooyeEJ64rFbnQ+x2uiaiRbqeCnU57V1Wl6ou0Mj7iBwM15ZpWomKIJk5BIrWttUkguEfeBv+Vgvf0P1rZMxcT1LVtTX+xrp3kCssR2gd29qv+GpRbywly22KKNB7bUA/nmvONV1kyw29qzj94y7sf3R1rb0bWmSUux+Vh0/WpkwSPUpdTHkZUnI5P1965jUNS3EkHIHbNUrnWoxbg+Zk9wK5++1lGYeWQR2zU3GWNS1Dy45HJBJBzjiuK1zUf3NrGVZhEvmy7euXbJ/JQtaV3di4UQtIB5jYY+ijkn8hXPXFyLmeSU8eYxb6DsKTY0iSa9trueUWjMYQf3eTziqlzAs1s8ZP3gQKrwNHasVAxlyoAHHIzzUsk+Bj/OKk0RxeoRMqSxP95W3fj3/AMapAZXFbOqxqbgkf8tFI/GsaMg8GqiDLdt8iuAMZGKfbwEhwec4pIcdBV62VVPGK0SIlIdBYkE571bj08dCvtmpoXGO1aEG04PBNWoowc2V7LSu+3A7cVZu9KVlCgdevFX4TgjHBx1qdQpfOQf8arlIc2c3Y6QUndccE1uWOjrEfu5GeKtJFGrZON1XEljHehRJc2xE0xGAOwVoW6LaDaFPIHFQLeKi44A9TTEunmkCryzHj6U7E3ZxxyDxxXUaXpdybJJImAJHSuf2jeORjPNdBaeIoYo1ihDSFRg7RxXnYFrWTOmtGTVkF7Z6msRzHuHsa5i7vJYJCkyMh/2q7IeJbWPBuZo0z23ZNU7288L6jn7Vdye4jjJP516DmnszCNKS3Rya34cEVG8o/vZqxqunaEoZ9L1C4Df3JoyAfxrnWvgpMcnysOOalyNlTZemYMc5FVZXHrVdrsHvUEtwDzmobLUWaNnKFwx6BsH6GnwNtJjJ6ZGaoWUodXX15qbeQ6sehrKW5qkaqTbQBkUSTtwy43r0B/iHcGqPmcHtQZiR15qB2NK0uwh8vd8pGVLc8en1FaMFxFw21d3bHeuVkm2H5TjkH8fWrEWpMQAud3oKtSJcTrVvVkAUIXb0UZNJJb3EisRAcHjBZQfyzXKtPcsCHnZBnlYmxj6mgGzWN/NW6Mh5VkmyB9QaLjURdWtprO4PmQvFn+8KqWt8sCyQSqXtZvvp6H1HvTzqNwqmIzGeA/wSc/l6VnylY5PMRS8ZOTGx5pFnQWN9JaFYnkMlv1ilXnI9D71YbxVpm4wy2s644L7sH/D9K5NbuSNGCtiJuqA9KtWc1rqEqw3m4NjAkUZY+1C0JlFM6uP+yL2zIhkkuZW6BzsVB6kj+dYtyunW9sbK3d7qQsSZMkRr7AdW+tY/nvEWtlBjjDkkHqfQH6VbMqhRuH/2NKUmaRghkkKxKFVDt/vVM8wu7Typjie3GUf++ndTVWa7CkIo3P8AoKhWNnOWY5pK5U2tjYtigj/pV63uBAQR0B5rHjbAGDxU3mlRkE8fiKq5ia0TfZ5pE687lI7qanFz+/iYDAGeTWSs7hE85HjP8EnY+1NuLlpGWJTtHdgc8U7hY3F1I3VwZD0xsX6dzWxaau0T8Egdx2rkbaTBGBhe2O1aEd3kjqalsLHW/wBsmSMhsg59etRfbd24l/rXP/a8JwKY155cZIJyeOe9CYmjRutTyJSpwzqYlz2B5Y/0/GqKSfuQ7nJqkZw5POew/rTvO4GeBQFtBbib9+pBwCwP6U6aX7p4wazriYbwBzhhz+Bpzz5TdngUyrEN5H5jJzjDdf51hTIIbmSMdAxxW87LsYvyCDj6nisTWImtr8qzKSUUkA9OKqOgD4Xwa0IHHHNY0UlXIZ8Y5FaJmckbkUlXoLgKQc81gx3A7GrC3Sj+LJq1IxcTo47oEgk9OtTfbhjk9Oa5tb4L1ao5tVCjGfoOpp85PIdQb4ZyWGe1IL9s9VArl7e9lmkG+O4VM9VTca6HTNO0i8Yfadbe1J/guIGUH/gQzS57jdNov2QudVm8mFeM8segrvtD8OWllHvlYzykcnNR6HocUVqHszbXUSjhraQOPxxz+daMl28AC7CM9wOKtWMJJ3seE3Gos8rRR/MRzt7D61Ck11MoDTuq/wB1OBUVpHtlZVGWJ596tPFPakefG0at93jrXFGNlZHpFi0sUYgt1J6mty1sImQdz6Csm1aViCkIGO7n+lb+ktfM6gXUcQz1WMcVpEiVxsmnBMfunHuVrH1jQ4pckBc+lenWltuiAk1mcvjsgx/KuQ8Reekj7ZUm/wB6IA/pWjRCbPNLywltmO05HvWe0jKSGBzXUaiHdSXhwM9V4rn50UkjaR9aybNlqJp9ztnAz1rRxvYqCB/EM+tYpUxSKw7GtITb41cdRzmpkFiVZ8gE8HpQZPaqsrcmQdD19qQSH1qQLDSdqi3NG4dT0pm47qUvS1Qyyl2GVVVUDDJLjq31qQze9UPN2dgVPUUGbK8H8KYEvm5frgUv38/zpkMfGScA9aVZvIk3qglUfwsOKsCAKpYgjJ70OhVtyfKRzTXbDBugPb0oa43fKBmoNFaxoRyxahAUchLkYGT/AB/jVS6lks2NvuUv0LKc8fWqpjkzyOe1IkDO4HXPemTdkkROSW655q3GScbhwelMFuZoSVz5sQ5H95fWiGPfgq+frTFYt5AHWgNx14zyaqszqdrZ/DpSNKQMA4zQIuNdGJZI94lVx8uf4eeopkUpYg881VQE/eAqwjcUmBoRPt7+9WEm6Vnh8AetOWfHXjNIDS8/IwTVeS6LEgHIU4qnJckDA+8elNRsgeg4zQKxeimIbcf4hxUzS44z71QMoA65qMzEf/XoHYlaTM7DGADmlEm75fXiqqSA7/m5IHb39akjbc2VPSmBciiNzdwW46FgzeyjkmsPVxLc3Mt6EPlO5UN24rehnazsZZ1H7+8/0aEei5+Zv6fia62x0C2bRI7GaMMGGST1yazq1VTs2RKVjydXxUyTflW7rngm7092ktgZoc9uoFc48bxMVdSpHYitIVIyV0xpplwXG3gHinC85wDk+1UACxxnNXbeNhgeWPzwa05g5SZXmmYD7oNalvpbQXG1lLME8wt169BVSGHcwCsi5PQt0rc061kvImjjuCXLDc6uBwOg5NTdj5Ui5o8EcwKvPFG6kARtne+epH0rp7GxtCnBIbPX+QqnpfhG6lTzFF2WAJDLhj9eK2rbw9qybXVonK8BbiIoc/UYqloRJleTSokbfCjw3A58yFjGy/iOtV59Y1uzG77T9vj7pPxIPow/rWpqDX2nxlNSsZrdP+esY3oT6kjmsm5uI5FLb1ZCMKy8g0cwuU4EP9ikE7IUz0JHBNTP4gu9QlWMx7wn3cjgVWi1Fb4bJ1UpFyKs2TxXtwFObdTwrAfzpLyK9TStTfSMB5kUef7q5xXQWOmTMvmTXMhzxgEDNYsFvc6dc/Z7gFVbow5BHqDW9bIYfv3UaL2LSCqRLN610+3EaCQO2TyWkPFZfiHQrNJcwynbjP3yaRLu2BYSahDt7YYmq17PZNbZ+2K7gclI25q7kWOT1GwZQwSZyvpnNc5dQSKWO4Ng4rp7to1LYaRgRwdh4rDumRnICk4I7YrJ7m8djGlVg3IwfSpLdwBt7dxUtzGuCAM1UjwkyB/ukgVL1GWsgZBGUNQkFCVPTPFTXKm2maNvu54PtUZIAx1B71ICbzjmjfUbArx1HakDY6dKYD2bmm7sc4prPx1o3ZFNICQyngAkgDnFLuYjIB2+tQhiDkHBp7TyMAHYtTAGbIx1poO3nv60gDEnPNWLe33ksxCgDq3Q0WGPSeMD96SPQkcVahWNTuONmc5/u/8A1qpeV5rNjovAPYGrN7beayyZ42KvHcgYJ/OpcSlO25bmi8lluYsEDrg9qpahEqAXUB2qx+ZB/CajhupbL5OHQ8FG6fhUFyWkJKKyqeQp5pRQ3JNDfPZuuT7U5ck7mJJqEU/fxzVMzLCycVIsmKqB/QU4SetSBd83kUjTADrVPzTSoSeTTAsBySSaeJTnFVw3GBQGI4NICz5p28nimvJwcE8VEpyMUjHkLTAljUgDJOMZq7ZxPdSrAm0EglmPRR3J+gyaoeYzlY0HJ64q4btbSB4lZctxKR1I9BTAuXV1YzyxskrHyYCIVX+F88Z/ma7nTb1ruwimxgsMEe9ec6PZDUdVESD93jc+O1egw+XZwLCi4VBgVxYpp2RjUfQuOzMpDAEV5741g23cThAqkHJA712w1FPuniuP8a6hHNJFZxqCw+Zm9KzwycZ6EwbucqhbPy4X3NWEhVz80rH/AHakt7depGT71oQwKcccd8V6LOpLqQ21laOpLykYIBJzXSaX4Y0u8A2uJWP/ADzlGR+FLY6ZJIUTbyOSF68119n4SguYi8sMbOORhcED+dWkYzkR6b4ACENaapf2kmBj96UP4Z4rqrKDxzo8LLbazHqUA622owh1b/gQ5FZyaJrOkLv03U5Y0A/1FyPOjPthuQKsQ+NJrO5tE1y3n0xIpNzXFn+8t5QRyHU8qO/tVEa7kep+PyI206+03+xp2+Uq7F7d/wDdb+GuK1cRRtvgU28jdShzG3+Nd/4rbS9ei86HZLBID5c8ZBVv8+hrzK8t5dLcxIQ8B/hJyv4f3TUSNIO5y9rbtLcrbplQWy30rSvz9i/c/LuJ6d8eoqDVUewuGmhB46+1QNrct4m6aKORgNq5HJrODvFMuxebWLvUYYdNLllibIfowHpmuj0TSbd2G+ISNxyxzzXNaTCM7yFDMecdq7nw8ib4wx4z2rSO5lNmqNMCwhI4lXPcCrqaO0ViVdc555FdDFbxLsyuVxkVSmR8yKGLI49fumtrGKlc4vVEKnAjVcDGMda4vWEQTMVXnjIrvtXs3jLHq3rXB6wD5rn15/Ws5G1NmJcr8xIFVBH5kiqvXcBV6dRuOetR2eFu0yMDcKzbsrmpqarphnt98Ue+RR07muZO5CQcj2NejRlSRwKztf06yazlmkjHmAcMo5rjp19eViOK38c4ppIzxQ4wOKjJIrtQxxz7UmTTQSe9KBzyaAAkmpUjOc9vrTAVU4HzGp4YWuTtYkf3QKAHLIgOEUyN7D5RVmK3ubogMcL6CrNjbRDAPUj8q2YbVUwyjGfSgTZHpmmRbdu0cjByKL3TmihKIpbbI0fA9PmH6H9K17RQjBvXrV6302KW6lmuHLwvtPkg4UkDGT600Q5WepxP9k3U6SLBG8gONwVcgY9+1UG32rFLmE46Er1FetPdQxRGNUVVAwoA6+wFcTrFlHfTOkQBP8bD7sf49z/KhqxUZXOXubZmUPHtkjUfeQfz96p5HQ1fmtZLKVjBIwI6+9V3limOJUEcn95eh/CkUQfjThQ8Lr8/BX1HNRgn0oAm4FO3ZFQbsdaXfSsBPuxRuJqDzKeCSKLATq4Uc06GGS4YsuAvTJ6ZpIzbpFvdmllzxHjgD61M9xI+0DHzDhEGAKLATx7YYykKb5B9+U9vYVEFUJn77nuatXX+jQJZR7TL1lPfcf8AAVb0Gyimu1WU5Cjp61MpW1G9jd8DaS9rbSz3MQVpcbSepFbN9ASDg4pI5vKIXsKsmaN0OTzXlVJOUrnI3qc7IjgnrXL65A39o7yPvIK7yZVbpXF+InEmpFFPCALiujDSfMa09WZ0Y5rY06EyOFH+9n2HNZ1uvzgdM10OkWjSsGXPPAPt3/z7V3pXN3ojd8PWrNdqx3Esc16NpmxIQyBy54DNySa5fQNPKDcGw5HyHuK7vSdORrdgYSxPJG7ANbI5W9RDF51kzyr5jA/f6/hWUlnDdwyCQFk2MW3c8jtXWWKKkZ32uCqhPLVsCsnWZYtP3DIAPKgDrnmp3BHlGsabPos0txo8vlZP7y2P+rk/DsfesWHVFvkcsCki8PE3Uf410+sShi0j5yWJGfSuSSawh1Z7q46wpvWIf8tj2B9u5qJbm0dCh4iaWzuxKMMki4ZT0NY1lg3e/b+7XoK63V4o7q0cOoO0ZB9DXK2TbkcD70bZHuK5sPO8bGtS19DdtFWKXHY8/Wup0e5VJIwGwAe1cTHdhIlZydq+nU+1aNrqEhiyuYc8Lj7xNdKdjGUbntVnqiKgSQDIHGOap3788YWJjmue8P37LaIjyb5U+87Ve1HV4Sio7GVlOdo6A9s1tzXRgo2ZX1uZTDhVK4FcPf2RmYkEOo5LKeB9TWvr3iKC2bZPmaY/dto+v/Aj2rnbq1vtTVX1S4W0tz9y1iGCfwH9azk7msVYyr2azgYqbgM/92Ibv1qh5+HDrbT8HOSK6RbGK1jItLSOL/bmGT+VZN9JIGw98oPoABUtXRrqa+l6ql+pUIyOo5U1T17USu2Jeinn3rKt7i4t5w8VwsgPDA+lMvMyzSljnsK540Up8xTelik0ZDkds4FQ7MsR6Vr2cIdN7fSqV9CqylUyCOtb3FYp4FTR27SDoafHFjsKswkqeBj6UmCXcbFY5OBgkVZitJzJ8iPJj+JQTtNPhnxwUHP51oaWRPNGok8vdMFcHOAOnPapTaZbSsSR6VcSrHOsD4lXd8vJB78VbtOF2ORkDg1BqMTrqVyW2gq5QAdgOmKjjdncLk/WjnGqbaua6OBxxVg6mkKlAc8c89qxTMIzuJbaAcgioZDcuvzCNVY5XAzn60+cj2F2axvpLvIQtHH0aTPzEei+n1ps00McYhQAL2AHX6Vlb5FIPmHce+KjiuZEc7ShIH8S5zR7Qr2DRO9ilxJtZXOfuxRDLN9T2rO1fRkji85ERU/hdHyCf7pB5DDvVw3uqIuYbsqo/gVAB+lSamwure3upgizzLvIGTnqMnsCcfjVKSZLg07M5QwMn3WwfrTGDj7yg+4rf8qBS5dFkLLgc/dPrVKaJeNvB7nGBSTG4GUc/wB00uD2FWXUL1KH6GkEiKCCCNwwSBmquTYrgMen8qXa3AP4irkAt5DjzGX3K02VI1kZYXMgPcjFK4hsQKjCrkt3PaptrsMoVGDyQcE0ifu1KDknvThGO6ZNJsuMbkiMFbLOzynqRzk/Wt7w1EZL1nZQiqnHck1hxQsATjH9K2NBuniuvIHKv39DWVXWLsOcXY6aZtmearpcHON1SXKMEIPWsmRmjfBOB71wKJjGlfc05b9Y42LY4HauPmbzp3lY8uxJrSeaCZmQ3UQJ7FqVNJLIWBDLj72eK7KMOVFQhYjsLcScldq4+96D1rqdItRwq5QHnB9BWRbxeRbBHTcd4JK9lAP9a67SYFlReSpxnjv7V1wJqN7HSaFAQqmNACDjI5z7V1sczKVWIKEAwSw6ViaRZmJAC+1T2HXNdLo1nOXDKAxzwpXOfarexgkXeYmURqDujIOTyoPcH0rh/F1751wY1J2oAMg5JxXQeKtUe0vXhXCOF5CnGR6Yrz3WNSBlLBskkgE0i7GBrsrNw+QMdq47UfI+3W8s8vkxtkFtucDtxXS6pciZ2Ung8k+3pXNala/bSIgcyO3HtWbd2axWhro4dCrcgjBzXPXenPZXbSJkRMMg+ntW3CT1J4qDUplkgIUjI5rgpScWVL4tDGhcGYcfKvGD61qWcqmZBIfuDIx61kQkGHI4YHP1rRtQJFTccFTlvcV3piOpt7yRIlETYDcbweT9Kzr3xBJJKbLTMGXo8/VU9cH19TWTfXzyObK2baSMyv2Rf7tJaQCRBHHlLbPJH3pf8BQ5AqepfsSLdmFkFnuCfnvJRkA/7PrT3n8pysKtdXTHBYnofc9vpUR8+5kFjYKA38bjog/xrotI0WHTYvMkbe49fWqpQc3qTWqxpqy3KEHh2e7US385b/pmDhR+Heq95o8UCny4YyB/s108X7+Xhs5p+pWQWAsorq5LbHF7Vt6nmlxawiXeECFfTiqrbJrktnGOo96t6oSNSMQ7jNVIds29lC+Y74APQCuWejO2lsJI0sXC9OeKplyxGSSfU1oSxsYirfMy8YHeoPLyqFlBHTIHIqEasrqxqTJ68ipHtS3KdPamLGzOFPrzTEXrZABkHnGakiZXHksxRjypHGGqqPlY7PWiZiwBx0pCNPV7y+XEsojnUgDzSNr/AEPqaqJeSMpb7M//AH3VaFjJJsbJz2JyK17RBbguyZ2YEq99vZv6UcqHzNKxQ+1tcSiN1MRIxyepq1aW91eTGOCNODjOeK1pNES7UyQqrcZFXLdDp6JFCgaVumOuaOVCVRowJLW8t5zA8Ejv6Jg5H19KhtfMYlninRTwCIi2a6FUNy8kEXmON3+kSoOCf7g9h3rSFiWhBjGB7CmoIPayOTkSGMJ57Xio38KxfM3sOwqd7rzIFubiAQ2FuNsFnuz5jdtx7+9bY0ue/wCQdsAyzM5xtUdWPtXMapcreXBaMFbeMbIg3931PuaGrILuTKM6ebGLgsQzscqpwB7AelQm3B5C5+tWSw8sIAcL6d6Q89hUl2Kpg29gKieAkZwa0Qvzc5/CgqvbpRzFcplR20hfbwqt1JrbtfDx2gu+MjtUAljicM2AvQ1Zg8QG3hSMLu2gAVE2+hdOMepXn05bSUpkt3yaI48ds/Sn3eoy322QRA9t3amLDLIVVpDGDn7o5NJJ9R3UdUWI4ExmaaOBcdXP9KIpltwWQEsx6+w9KhFpHBhjuZyOC/8ASpDhEV+uSVb3rTlRjKbZ1FrdtPZxvOyMXTcrKc8dOfQ1z2r6lItyba0gEr4ySRmkszIkptkfdvyePStzTfCYvG3XEzc9RHx+tTDD+9dGc6qirM5NY3x/pWmKy/3ouGFW7G1cvu0q9lRu8RPP0x3ru/8AhXls8e+1ubiGTtltw/EGuY1jRJdLvFivk8mU/wCruIjgP/gfY1rKLjqxQqQqO0XqWrDUDBOF1q1mWMjBuLZM7fcrXcaNpSXdo17pFyL2ONtxe3OcDvvTqK5XRtejidLLxAoWJvlS/VeB/wBdB6e4rqLnwnLpd/HeaZczWV26iSC5tX4lXsQRww9jTjbdCldO0jq9Mvo5Nkbjy3JIyR0xXcaZOsEQzKF2EnkdePzryU+KpIHSHxfaPCSNq6xp6Ac+skeMZ9xXTQX89rpcMy6hb3sToNl5bt+7f29VPsf0qrmbVjK8aatG9/POX2qeHZz6e/pXn2qaiknAlBwMgjofetnxJdLdEkMD/vDIz9O9cOLyWOWSC62EqxWMqMDI7VnJmsIk8twNpJcMepx61RmlNrD57DEsylYwf4UPf8f5VNEqFmluT+5i5Ze7nsn4nr7Vl39xJcM0kh5Jz7D0A9hUFmiLjKYFN8oyAmpHszER1q/Z2pPJHFcTklqjeCSRzJiNtO8LMDnpin/amt4GkH+tJ2qPU+tbPiHTGa3WeJclDk49K5wnzr0Kv3YhgfWuqjU5o3MNL6FuCEQwne2N3MjHqTV22aWTasQIeThB6D+8azwwuLoRf8s4+vvW1o53yNcEfeO1foK2guZ2CpLkjdHSaZpcVlbqqEb8ZLHqTWqljJPbHbx6VkRXqrIqngVv6ZfoRsJ+U8V3xSR5U2+pzdhftbTSQTHDoxz71s/bhcJtzkY6VkeMdOkt5FvrcZI+9juKzdJ1RXUEtkGp5rOxXLzK6MvxTCbW/wDtC8BlYdPWsu1gG0eUMP8A3T/GPT6103ia3+2WjMmCy/MMVzkDfu1JYjB4xXLWVnc7aDuiVlLwOVVgffj8KjlufPRUeKKJlGCVGC/PU9s/Srst5HHH5khBrPubpNzRqyPuIzIoyAPSsEzpmrD9hUjaSKilHzK+3DA8+4q6EBUFWB4znsarzrsGW4we1UmQ1pcRRhmyp46n2olRNibSWBHJxgD2pjTgHdsdlPPpSmdfLCbxtHIGadwSG2/yXA+bGRjNa1tvjKSxxbZQuGV2yJfXPsayrS5gF2iyEbJAUJ/un1rcR9h8t1JZehAzuHbFWiWXbKd7QCW0R5baQ7QuMtC/91v6GrUe653LE/zPkTXAPT/ZT+pqpb6bc3LFzBdQI+BIUBAdfRsda04JYbKPbKgBQkLgfK3oR7UEMgn0wQpCsayqRkI8TYABPU+4qeS7Oz7PBuZAAjN1J9q1raJL4BEha47LGrYGf9tuw9hz9KzNd1Gy0FmWKSK+1MjpF/qoD79iR6CkNa7Gf4p1I2NkNHiIM8gDXTL2X+GP+prlgBsByS3fPQUCSWeSSWdjJKzFmc9zUsNvLO22FMmocrnRGNiIhPKzucy7ueOMeuadDDLM37uIvj07/jWpFo4jw8x34IGOw4rXs7dDGgRMcchRgCs5TLjEwxo8rsXdtgPO1ecfjQ+hrn5pHOemDXS/Y8KWc4Udh0P41m3OoQIzQ2wMsg7R9B9TUXbKfKkYV7YpYwbjHu5BPc9ariNsblsEiH96Vgv86vXL3U08aloyxY4ixkYxnnuaoxaLPMcuTnrj0rVaLUzu76FywRZQdqKGX+Mcj/gNF3GkEkTqrb9x+Y85BGP50+3s5rFjlWMRGAqdSajv3YgCXPmDlIY+SPdjSW42tNRJRb+WjRmViB+8L9A3sfTGKrtLlW8vBB6t2H0qbyYiofaGGAM9j/niq85LHao5zxWplYn0Zi1+ODwCPrXo+kh1QDZxXJ+CtDku7mS6Yfu+FX3Pc16XFpnkxhuAfSt6SOGvNXsS2jtwFYZrnPFujXOqZnSxldkyCMgqy/TrWtDKfNKYwVbpW8kqGPdxkVrJXVjGMuR8yPEZP9CzHKGktWO35+Snsfb3rsPAvjRfDUkej63uuNAlkBhlIzJp8h/jQ/3PVehpvjjw8hSTVrYMHDKjx4yhye4riY5zaO1rcIwhbja3Jjz79xXDJOm9D1YTVWOp6/4rt5YbyS3mlikhZfMVk5SRCPlZfUEV5reNfeHrhptHuJEhb78BPyP+Faek+JJW09NBvZN/kZOnzueVB5MTH07j0NZ15MWRt6/MCc1cpXRioNOzBPEC6tbmYIEkXiSP096x9QVLhmdZMnHb+96/XtVK6Z7G6F1AcK3DVI0gOXTJDDoOgqGaLQQTGaDzCw8wHa6+/rTBZz3wxCOpwCf1qtE+Lp1/vrn8q39OjaGMFicnnHpWdSXKrik7H//Z";
 document.querySelectorAll("[data-jerusa-avatar]").forEach((img) => { img.src = JERUSA_AVATAR; });
 $("jerusaFloat").addEventListener("click", () => {
-  jerusaReact("wiggle", "Chamou, magrelo? Jerusa resolve.", true);
+  jerusaEvent("wiggle", JERUSA_CLIQUE, null, true);
   // Dentro de uma sala, a Jerusa fica na sala: abre/fecha o painel dela
   // como ajudante do mestre, sem jogar o jogador para fora da mesa.
   if (currentRoom && !$("viewRoom").classList.contains("hidden")) {
@@ -1205,6 +1382,9 @@ $("jerusaFloat").addEventListener("click", () => {
 });
 
 /* ---------- Jerusa viva: balões e reações (leve, sem bibliotecas) ---------- */
+/* Repertório grande da Jerusa: orc durona, debochada e carinhosa no fundo.
+   Zoação de mesa de RPG; xingamento só censurado com símbolos, estilo
+   desenho animado — nunca palavrão por extenso. {nome} é trocado na hora. */
 const JERUSA_FRASES = [
   "Quem dorme não dá XP, magrelo. Fica de olho na mesa!",
   "Já rolou os dados hoje ou tá só fazendo pose?",
@@ -1216,13 +1396,223 @@ const JERUSA_FRASES = [
   "Sinto cheiro de aventura... ou é o ensopado da taverna.",
   "Ninguém vira lenda cochilando. Bora jogar!",
   "Se der ruim, a gente rola de novo. Simples assim.",
+  "Dado na mão, medo no bolso. Anda logo!",
+  "O tesouro não vai se roubar sozinho, magrelo.",
+  "Goblin bom é goblin longe da minha cerveja.",
+  "Estratégia da Jerusa: entra, bate, sai com o ouro. Fim.",
+  "Quem tem medo de masmorra que fique na taverna lavando caneca.",
+  "XP não cai do céu. Cai do monstro que você derrotou.",
+  "Já comeu? Herói de barriga vazia rola mal. Ciência da Jerusa.",
+  "Se a porta tá trancada, é porque tem coisa boa atrás. Ou armadilha. Tanto faz, abre!",
+  "Mestre quieto demais é sinal de dragão. Anota aí.",
+  "Coragem é fazer mesmo com a mão tremendo no dado.",
+  "A taverna fecha, a aventura não. Prioridades, magrelo.",
+  "Não confia em NPC simpático demais. Nem em mim, eu mordo.",
+  "Rola esse dado como quem deve dinheiro pra Jerusa!",
+  "História boa é história que a mesa conta rindo depois.",
+  "Se for pra fugir, foge com estilo. Jerusa tá assistindo.",
+  "Ouro no bolso, canção na boca e olho na saída.",
+  "Armadilha detectada é armadilha que vira piada. Pula ela!",
+  "Quem guarda poção pra depois morre com a mochila cheia.",
+  "Bárbaro pensa com o machado. Jerusa respeita.",
+  "Magia é bonita, mas um bom empurrão resolve metade dos problemas.",
+  "Não cutuca o dragão. A não ser que seja engraçado. Aí cutuca.",
+  "A noite é longa e o XP é curto. Aproveita, magrelo.",
+  "Se o plano tem mais de três passos, já deu errado no segundo.",
+  "Jerusa já viu herói cair pra escada. ESCADA, magrelo.",
+  "Traz o mapa, traz a tocha e traz vergonha na cara pra rolar direito.",
+  "Tesouro dividido é amizade mantida. Tesouro escondido é briga na certa.",
+  "Quem dorme na vigília acorda sem botas. Regra da casa.",
+  "O dado não tem coração, mas a Jerusa tem. Um pouquinho.",
+  "Fala baixo, anda leve e, se der ruim, grita e corre.",
+  "Aventura boa começa com 'e se a gente...' e termina em gargalhada.",
+  "Não existe caminho errado, existe caminho com mais monstro.",
+  "A Jerusa acredita em ti. Não estraga isso dormindo.",
+  "Caneca cheia, dado quente, mesa acordada. É assim que eu gosto.",
+  "Se ninguém morreu ainda, a noite tá só começando.",
+];
+const JERUSA_CRITICO = [
+  "PQP#$%! VINTE! Até o dado ficou com medo de ti, {nome}!",
+  "C@r@mb@! Que rolagem foi essa, {nome}? A taverna inteira ouviu!",
+  "VINTE NATURAL, p#rr@! Jerusa quase derrubou a cerveja de orgulho!",
+  "É DISSO QUE EU TÔ FALANDO, {nome}! Dado obediente é dado bonito!",
+  "M@ldit@ seja, que crítico lindo! Anota na crônica, rápido!",
+  "O monstro sentiu essa daqui da taverna, {nome}. Lenda!",
+  "VINTE! Se repetir, Jerusa paga a próxima rodada. Mentira, mas quase.",
+  "P#$% que rolagem, {nome}! O mestre tá suando frio agora!",
+  "CRÍTICO! Jerusa bate palma com a caneca na mão e tudo!",
+  "Isso aí não foi sorte, foi intimidação. O dado obedeceu, {nome}!",
+  "C@r@lho de dado bom! ...quer dizer, parabéns, {nome}, muito bem.",
+  "VINTE! A Jerusa viu, a mesa viu, até o goblin aplaudiu de longe.",
+  "Que pancada de rolagem, {nome}! Vai virar história de taverna.",
+  "MÁXIMO! Jerusa tá orgulhosa e nem tenta esconder, {nome}.",
+];
+const JERUSA_FALHA = [
+  "UM?! P#$% do dado! Levanta, sacode a poeira e rola de novo, {nome}!",
+  "C@r@mb@, {nome}... o dado te odeia hoje. Jerusa também tá quase.",
+  "UM NATURAL. A mesa inteira viu. Eu vi. O goblin viu e riu.",
+  "P#rr@, {nome}! Nem dormindo eu rolo tão mal. E olha que dormir não dá XP.",
+  "Isso foi um ataque ou um pedido de desculpas pro monstro, {nome}?",
+  "M@ldit@ dado traidor! Troca esse dado, {nome}, ele tá possuído.",
+  "UM! Jerusa vai fingir que não viu. Mentira, viu e vai contar pra todo mundo.",
+  "Que desastre bonito, {nome}. Vai pra crônica com desenho e tudo.",
+  "O dado caiu e levou tua dignidade junto, {nome}. Levanta ela do chão.",
+  "PQP#$%, {nome}... respira. Herói de verdade cai rindo e rola outra vez.",
+  "UM?! A Jerusa quase engasgou com a cerveja. Quase. Não desperdiço cerveja.",
+  "Falha crítica, {nome}. O mestre sorriu. EU AVISEI do mestre sorrindo!",
+  "Esse um aí doeu em mim, {nome}. E eu sou feita de pedra e teimosia.",
+  "Dado maldito! Da próxima, sopra ele, xinga ele, mas rola direito, {nome}.",
+];
+const JERUSA_ALTA = [
+  "Boa, {nome}! Quase crítico. Jerusa aprova com um aceno de caneca.",
+  "Rolagem de respeito, {nome}. Continua assim que vira lenda.",
+  "Isso aí! Dado quente é dado feliz, {nome}.",
+  "Quase vinte, {nome}. O dado tá te testando, não desiste.",
+  "Bonito! Jerusa fingiu que não se impressionou. Fingiu mal.",
+  "Alta assim eu gosto, {nome}. O monstro que se cuide.",
+  "Tá no caminho, {nome}. Mais um empurrãozinho e é crítico.",
+  "Rolou bem, magrelo. Não estraga na próxima, hein?",
+];
+const JERUSA_BAIXA = [
+  "Eita, {nome}... o dado tá de mau humor contigo hoje.",
+  "Baixinha essa, hein? Jerusa já viu goblin rolar melhor.",
+  "Respira, {nome}. Dado ruim também passa, igual ressaca.",
+  "Hmm. Isso aí foi o aquecimento, né? Diz que foi, {nome}.",
+  "A Jerusa não ri da desgraça alheia. Tá, ri um pouquinho.",
+  "Rolagem tímida, {nome}. Fala mais alto com esse dado!",
+  "Não foi um, então tá no lucro. Pouco lucro, mas lucro, {nome}.",
+  "O dado tá te devendo uma boa agora, {nome}. Cobra ele.",
+];
+const JERUSA_CLIQUE = [
+  "Chamou, magrelo? Jerusa resolve.",
+  "Ei! Cutucou a Jerusa, agora aguenta. O que tu quer?",
+  "Tô aqui, tô aqui. Não precisa apertar igual campainha.",
+  "Gostei da coragem de me cutucar. Fala logo, aventureiro.",
+  "Se for pra pedir ajuda, pede direito que a Jerusa ajuda.",
+  " cutuca de novo que eu mordo. Brincadeira. Talvez.",
+  "Jerusa ouvindo. E Jerusa julgando um pouquinho também.",
+  "O que foi? Dado ruim, mestre mau ou só saudade da Jerusa?",
+  "Apertou, chamou, a Jerusa veio. Desembucha, magrelo.",
+  "Não sou botão de taverna, mas pra ti eu abro exceção.",
+  "Fala comigo, aventureiro. A mesa tá ouvindo e eu também.",
+  "Cutucou, agora não foge: quer encontro, NPC ou conselho de orc?",
+  "Jerusa presente! Quem dorme perde, quem chama a Jerusa ganha.",
+  "Tá bom, tá bom, atenção total pra ti. Não acostuma.",
+];
+const JERUSA_MENSAGEM = [
+  "Hmm, {nome} falou. Jerusa ouviu tudo.",
+  "{nome} abriu a boca. Anotado na crônica, magrelo.",
+  "Fala mais, {nome}, que a Jerusa tá adorando a fofoca da mesa.",
+  "Ouvi, {nome}. E concordo. Ou discordo. Depende da cerveja.",
+  "{nome} mandou bem na fala. Jerusa aprova.",
+  "Palavra de {nome} registrada. Depois não diz que não falou!",
+];
+const JERUSA_MEMBRO = [
+  "Olha quem adentrou a taverna: {nome}! Senta aí, a aventura já começou.",
+  "{nome} chegou! Mais um pra dividir o tesouro... e o perigo.",
+  "Entra, {nome}, entra! A Jerusa já separou uma caneca pra ti.",
+  "Reforço na mesa: {nome}! Agora o monstro que se preocupe.",
+  "{nome} na área! Quem dorme perde, quem chega joga.",
+  "Bem-vindo, {nome}. Regra um: não dorme. Regra dois: rola direito.",
+];
+const JERUSA_BOAS_VINDAS = [
+  "Bem-vindo à mesa, magrelo! Jerusa de olho em tudo — toca em mim se precisar.",
+  "Chegou! Senta, rola o dado e não dorme, que dormir não dá XP.",
+  "A taverna abriu pra ti, aventureiro. Jerusa já tá vigiando a mesa.",
+  "Entrou na sala, entrou na história. Bora fazer ela valer a pena!",
+  "Jerusa presente e de olho. Qualquer coisa, cutuca a orc aqui.",
+  "Mesa montada, dado quente. Só falta tu jogar, magrelo.",
+];
+const JERUSA_AUDIO = [
+  "Áudio de {nome} na mesa! Jerusa vai ouvir tudinho.",
+  "{nome} mandou a voz. Isso vai pra crônica, hein?",
+  "Ouvi a voz de {nome} e já gostei. Conta mais!",
+  "Áudio guardado, {nome}. Futuro audiobook agradece.",
+  "{nome} falando é música pra ouvido de orc. Continua!",
+  "Registrado, {nome}! Essa voz vai ecoar na taverna.",
+];
+const JERUSA_AUDIO_ENVIADO = [
+  "Áudio enviado, magrelo! Tua voz tá guardada na crônica.",
+  "Isso aí, narra bonito que a Jerusa arquiva tudo.",
+  "Voz na mesa! Depois vira audiobook, confia.",
+  "Gravado e guardado. Quem dorme não narra, quem narra vira lenda.",
+  "Boa, magrelo. A história agradece a tua voz.",
+];
+const JERUSA_ARQUIVO = [
+  "Arquivo guardado na crônica! Jerusa cuida bem do tesouro de papel.",
+  "Isso aí, manda material que o livro futuro agradece.",
+  "Guardado! Mapa, imagem ou segredo — a Jerusa não perde nada.",
+  "Arquivo na mesa, história mais rica. Boa, magrelo.",
+  "Anotado e arquivado. A crônica tá ficando gorda de história boa.",
+  "Recebido! Se for tesouro, divide. Se for armadilha, avisa.",
+];
+const JERUSA_AO_VIVO = [
+  "🔴 AO VIVO! Comporta-te, magrelo, tem gente assistindo a mesa!",
+  "Transmissão ligada! Jerusa arruma a armadura pra câmera imaginária.",
+  "Plateia na taverna! Rola bonito que o povo tá vendo.",
+  "Ao vivo, aventureiros! Quem dorme agora perde em público.",
+  "Ligou a transmissão! Jerusa promete não xingar... muito.",
+  "Espectadores a postos! Façam história que vale a pena assistir.",
+];
+const JERUSA_AO_VIVO_FIM = [
+  "Transmissão encerrada. A mesa volta a ser segredo nosso.",
+  "Cortou! Quem assistiu, assistiu. Quem dormiu, perdeu.",
+  "Fim do ao vivo, magrelo. Jerusa volta a xingar sem plateia.",
+  "Plateia dispensada. Agora é só a mesa e a Jerusa.",
+];
+const JERUSA_VOZ = [
+  "Voz ao vivo! Fala aí, magrelo, Jerusa tá ouvindo.",
+  "Microfone aberto, mesa acordada. É assim que eu gosto!",
+  "Entrou na voz! Agora não tem desculpa pra dormir.",
+  "Ouço tua voz, aventureiro. Narra essa história direito!",
+  "Chamada da mesa aberta. Quem ficar mudo vira NPC, hein?",
+  "Voz na taverna! Jerusa aprova e já pega a caneca.",
+];
+const JERUSA_VIDEO = [
+  "📹 Com imagem e tudo! Arruma essa cara de herói, magrelo.",
+  "Câmera ligada! Jerusa tá vendo essa mesa bonita.",
+  "Transmitindo com imagem! Sorri pro monstro, aventureiro.",
+  "Agora sim, mesa ao vivo de verdade. Não dorme na câmera!",
+  "Imagem na tela! A taverna inteira tá te vendo, magrelo.",
+  "Ligou a câmera, virou estrela da mesa. Aproveita!",
+];
+const JERUSA_OCIOSA = [
+  "Dormiram? Quem dorme não dá XP! Acorda, mesa!",
+  "Silêncio demais... Jerusa tá quase cochilando e a culpa é de vocês.",
+  "Alguém rola um dado aí ou a Jerusa rola a mesa inteira!",
+  "A taverna tá quieta, o monstro tá entediado. Mexam-se!",
+  "Dois minutos sem aventura é crime nesta taverna. Bora!",
+  "Jerusa contando carneirinhos... opa, era pra vocês jogarem!",
+  "Se ninguém falar, a Jerusa começa a cantar. Vocês foram avisados.",
+  "Mesa parada não ganha XP. Fala, rola, grava, faz alguma coisa!",
 ];
 let jerusaBubbleTimer = null;
 let jerusaReactTimer = null;
 let jerusaLastReactAt = 0;
-let jerusaPhraseIdx = Math.floor(Math.random() * JERUSA_FRASES.length);
+let jerusaLastEventAt = Date.now();
+let jerusaLastProvokeAt = 0;
 let jerusaMembersRoomId = null;
 let jerusaMembersSeen = new Set();
+let jerusaFilesRoomId = null;
+/* Sorteio sem repetir: embaralha a fila de cada categoria e vai tirando. */
+const jerusaBags = new WeakMap();
+function jerusaPick(arr, vars) {
+  if (!arr || !arr.length) return "";
+  let bag = jerusaBags.get(arr);
+  if (!bag || !bag.length) {
+    bag = arr.slice();
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+    }
+    jerusaBags.set(arr, bag);
+  }
+  let text = bag.pop();
+  if (vars) Object.keys(vars).forEach((k) => {
+    text = text.split("{" + k + "}").join(vars[k]);
+  });
+  return text.trim();
+}
 function jerusaFloatVisible() {
   const jf = $("jerusaFloat");
   return !!(jf && !jf.classList.contains("hidden"));
@@ -1233,12 +1623,13 @@ function jerusaSay(text, ms) {
   bubble.textContent = text;
   bubble.classList.add("show");
   clearTimeout(jerusaBubbleTimer);
-  jerusaBubbleTimer = setTimeout(() => bubble.classList.remove("show"), ms || 4500);
+  jerusaBubbleTimer = setTimeout(() => bubble.classList.remove("show"),
+    ms || Math.max(4500, Math.min(8000, text.length * 55)));
 }
 /* kind: bounce | shake | wiggle. force ignora o limite de frequência. */
 function jerusaReact(kind, text, force) {
   const now = Date.now();
-  if (!force && now - jerusaLastReactAt < 20000) return;
+  if (!force && now - jerusaLastReactAt < 15000) return;
   jerusaLastReactAt = now;
   const jf = $("jerusaFloat");
   if (jf && kind) {
@@ -1251,14 +1642,27 @@ function jerusaReact(kind, text, force) {
   }
   if (text) jerusaSay(text);
 }
+/* Reação a um evento da mesa: marca atividade (para a provocação de
+   ociosidade) e fala uma frase sorteada da categoria. */
+function jerusaEvent(kind, arr, vars, force) {
+  jerusaLastEventAt = Date.now();
+  jerusaReact(kind, jerusaPick(arr, vars), force);
+}
 function jerusaIdleLoop() {
   setTimeout(() => {
-    if (jerusaFloatVisible() && document.visibilityState === "visible") {
-      jerusaSay(JERUSA_FRASES[jerusaPhraseIdx % JERUSA_FRASES.length]);
-      jerusaPhraseIdx++;
+    if (jerusaFloatVisible() && document.visibilityState === "visible" &&
+        !$("jerusaBubble").classList.contains("show")) {
+      const now = Date.now();
+      if (currentRoom && now - jerusaLastEventAt > 150000 &&
+          now - jerusaLastProvokeAt > 180000) {
+        jerusaLastProvokeAt = now;
+        jerusaReact("shake", jerusaPick(JERUSA_OCIOSA), true);
+      } else {
+        jerusaSay(jerusaPick(JERUSA_FRASES));
+      }
     }
     jerusaIdleLoop();
-  }, 25000 + Math.random() * 15000);
+  }, 20000 + Math.random() * 15000);
 }
 jerusaIdleLoop();
 /* Reação às rolagens que chegam na sala (próprias ou via tempo real). */
@@ -1272,14 +1676,20 @@ function jerusaReactRoll(r) {
     : (Array.isArray(r.detail) ? r.detail : null);
   const who = currentProfile && r.user_id === currentProfile.id
     ? "magrelo" : (usernameOf(r.user_id) || "aventureiro");
+  const single = count === 1 && dados && dados.length === 1 ? dados[0]
+    : (count === 1 && !dados ? Number(r.result) : null);
   if (sides === 20 && dados && dados.indexOf(1) !== -1 && dados.indexOf(20) === -1) {
-    jerusaReact("shake",
-      "UM?! Até eu rolo melhor dormindo... e dormir não dá XP, " + who + "!", true);
+    jerusaEvent("shake", JERUSA_FALHA, { nome: who }, true);
   } else if (dados && dados.indexOf(sides) !== -1 && (sides === 20 || count === 1)) {
-    jerusaReact("bounce",
-      (sides === 20 ? "VINTE! " : "MÁXIMO! ") + "É assim que se faz, " + who + "!", true);
-  } else if (!dados && count === 1 && Number(r.result) === sides) {
-    jerusaReact("bounce", "MÁXIMO! É assim que se faz, " + who + "!", true);
+    jerusaEvent("bounce", JERUSA_CRITICO, { nome: who }, true);
+  } else if (single !== null && single === sides) {
+    jerusaEvent("bounce", JERUSA_CRITICO, { nome: who }, true);
+  } else if (sides === 20 && single !== null && single >= 15 && single <= 19) {
+    jerusaEvent("wiggle", JERUSA_ALTA, { nome: who }, false);
+  } else if (sides === 20 && single !== null && single >= 2 && single <= 5) {
+    jerusaEvent("shake", JERUSA_BAIXA, { nome: who }, false);
+  } else {
+    jerusaLastEventAt = Date.now();
   }
 }
 let jerusaState = null;
@@ -1476,7 +1886,9 @@ async function openRoom(room, role) {
   if (voiceActive) leaveVoice();
   currentRoom = room;
   currentRole = role || "jogador";
-  messages = []; voiceMessages = []; chatSignature = ""; rolls = []; members = [];
+  messages = []; voiceMessages = []; roomFiles = []; historySignature = "";
+  chatSignature = ""; rolls = []; members = [];
+  $("historySearch").value = "";
   resetRecorder();
   $("roomTitle").textContent = room.name;
   $("roomInviteCode").textContent = room.invite_code;
@@ -1497,9 +1909,8 @@ async function openRoom(room, role) {
   $("bigRollD").textContent = "Toque num dado para rolar — a mesa inteira vê o resultado.";
   renderCharSelect();
   showView("viewRoom");
-  jerusaMembersRoomId = null; jerusaMembersSeen = new Set();
-  jerusaReact("wiggle",
-    "Bem-vindo à mesa, magrelo! Jerusa de olho em tudo — toca em mim se precisar.", true);
+  jerusaMembersRoomId = null; jerusaMembersSeen = new Set(); jerusaFilesRoomId = null;
+  jerusaEvent("wiggle", JERUSA_BOAS_VINDAS, null, true);
   window.scrollTo({ top: 0 });
   await refreshRoom(true);
   startRoomSync();
@@ -1693,6 +2104,9 @@ function startRoomSync() {
       .on("postgres_changes",
         { event: "INSERT", schema: "public", table: "voice_messages", filter: "room_id=eq." + currentRoom.id },
         (payload) => { if (payload.new) addVoiceMessage(payload.new); })
+      .on("postgres_changes",
+        { event: "INSERT", schema: "public", table: "room_files", filter: "room_id=eq." + currentRoom.id },
+        () => { loadRoomFiles(); })
       .subscribe();
   } catch (e) { realtimeChannel = null; }
   // …e conferência a cada 4 segundos como garantia (funciona sempre).
@@ -1707,7 +2121,7 @@ function stopRoomSync() {
 async function refreshRoom(first) {
   if (!currentRoom) return;
   try {
-    await Promise.all([loadMembers(), loadMessages(first), loadVoiceMessages(), loadRolls(), loadRoomRules()]);
+    await Promise.all([loadMembers(), loadMessages(first), loadVoiceMessages(), loadRolls(), loadRoomRules(), loadRoomFiles()]);
   } catch (err) {
     if (first) toast(friendlyError(err, "Não consegui carregar a sala."), true);
   }
@@ -1726,9 +2140,7 @@ async function loadMembers() {
     const newcomer = members.find((m) => !jerusaMembersSeen.has(m.user_id));
     members.forEach((m) => jerusaMembersSeen.add(m.user_id));
     if (newcomer && (!currentProfile || newcomer.user_id !== currentProfile.id)) {
-      jerusaReact("wiggle",
-        "Olha quem adentrou a taverna: " + usernameOf(newcomer.user_id) +
-        "! Senta aí, a aventura já começou.");
+      jerusaEvent("wiggle", JERUSA_MEMBRO, { nome: usernameOf(newcomer.user_id) }, false);
     }
   }
   const me = members.find((m) => m.user_id === currentProfile.id);
@@ -1768,8 +2180,7 @@ function addMessage(m) {
   messages.push(m);
   if (currentProfile && m.user_id !== currentProfile.id &&
       String(m.body || "").indexOf(RULES_MARKER) !== 0) {
-    jerusaReact("wiggle", "Hmm, " + (usernameOf(m.user_id) || "alguém") +
-      " falou. Jerusa ouviu tudo.");
+    jerusaEvent("wiggle", JERUSA_MENSAGEM, { nome: usernameOf(m.user_id) || "alguém" }, false);
   }
   cacheProfileNames([m.user_id]).then(() => renderMessages(true));
   renderMessages(true);
@@ -1786,6 +2197,11 @@ function addVoiceMessage(v) {
   if (!currentRoom || v.room_id !== currentRoom.id) return;
   if (voiceMessages.some((x) => x.id === v.id)) return;
   voiceMessages.push(v);
+  if (currentProfile && v.user_id === currentProfile.id) {
+    jerusaEvent("wiggle", JERUSA_AUDIO_ENVIADO, null, false);
+  } else {
+    jerusaEvent("wiggle", JERUSA_AUDIO, { nome: usernameOf(v.user_id) || "alguém" }, false);
+  }
   cacheProfileNames([v.user_id]).then(() => renderMessages(true));
   renderMessages(true);
 }
@@ -1793,13 +2209,51 @@ function fmtDuration(sec) {
   sec = Math.max(0, Math.round(Number(sec) || 0));
   return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 }
-async function signedAudioUrl(path) {
-  const hit = signedUrlCache[path];
+async function signedStorageUrl(bucket, path) {
+  if (!path) throw new Error("sem caminho");
+  if (/^https?:\/\//i.test(path)) return path;
+  const key = bucket + ":" + path;
+  const hit = signedUrlCache[key];
   if (hit && hit.expires > Date.now()) return hit.url;
-  const { data, error } = await sb.storage.from("room-audios").createSignedUrl(path, 3600);
+  const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
   if (error || !data) throw error || new Error("sem URL");
-  signedUrlCache[path] = { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 };
+  signedUrlCache[key] = { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 };
   return data.signedUrl;
+}
+function signedAudioUrl(path) { return signedStorageUrl("room-audios", path); }
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(".", ",") + " KB";
+  return (n / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+}
+function fmtDateTime(iso) {
+  try {
+    return new Date(iso).toLocaleString("pt-BR",
+      { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function downloadSigned(bucket, path, filename, btn) {
+  busy(btn, true, "Baixando…");
+  try {
+    const url = await signedStorageUrl(bucket, path);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("download falhou");
+    downloadBlob(await resp.blob(), filename || "arquivo");
+  } catch (err) {
+    toast("Não consegui baixar esse arquivo agora. Tente de novo.", true);
+  } finally { busy(btn, false); }
+}
+function safeFileName(name) {
+  return String(name || "arquivo").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "arquivo";
 }
 function renderMessages(scrollBottom) {
   const box = $("chatList");
@@ -1842,6 +2296,233 @@ function renderMessages(scrollBottom) {
   box.querySelectorAll("[data-voice-whats]").forEach((b) =>
     b.addEventListener("click", () => shareVoiceToWhatsApp(b.dataset.voiceWhats, b)));
   if (scrollBottom && (nearBottom || !box.dataset.touched)) box.scrollTop = box.scrollHeight;
+  renderHistory();
+}
+
+
+/* ---------- Histórico da sala (crônica), arquivos e exportação ----------
+   A crônica junta o que já está carregado na sala (mensagens,
+   rolagens, áudios gravados e arquivos enviados) numa linha do
+   tempo só, para guardar a história da mesa e um dia virar
+   livro, audiobook e animação. */
+function historyItems() {
+  const items = [];
+  messages.forEach((m) => items.push({
+    kind: "msg", at: m.created_at, user_id: m.user_id, data: m,
+    text: usernameOf(m.user_id) + " " + (m.body || ""),
+  }));
+  rolls.forEach((r) => items.push({
+    kind: "roll", at: r.created_at, user_id: r.user_id, data: r,
+    text: usernameOf(r.user_id) + " rolou " + r.notation + " = " + r.result + " " + rollDetailText(r),
+  }));
+  voiceMessages.forEach((v) => items.push({
+    kind: "voice", at: v.created_at, user_id: v.user_id, data: v,
+    text: usernameOf(v.user_id) + " áudio gravado " + fmtDuration(v.duration_seconds),
+  }));
+  roomFiles.forEach((f) => items.push({
+    kind: "file", at: f.created_at, user_id: f.user_id, data: f,
+    text: usernameOf(f.user_id) + " arquivo " + (f.file_name || ""),
+  }));
+  return items.sort((a, b) => new Date(a.at) - new Date(b.at));
+}
+function fileIcon(f) {
+  const mime = f.mime_type || "";
+  if (/^image\//.test(mime)) return "🖼️";
+  if (/pdf/.test(mime)) return "📕";
+  if (/^audio\//.test(mime)) return "🎧";
+  return "📄";
+}
+function renderHistory() {
+  const box = $("historyList");
+  if (!box || !currentRoom) return;
+  const q = ($("historySearch").value || "").trim().toLowerCase();
+  const all = historyItems();
+  const items = q ? all.filter((i) => i.text.toLowerCase().includes(q)) : all;
+  // Só redesenha quando muda algo — para o polling não interromper
+  // quem está ouvindo um áudio do histórico.
+  const signature = items.map((i) => i.kind + ":" + i.data.id).join("|") +
+    "#" + q + "#" + Object.keys(profileNames).length;
+  if (signature === historySignature) return;
+  historySignature = signature;
+  if (!items.length) {
+    box.innerHTML = '<p class="empty">' + (q
+      ? "Nada no histórico com essa busca. A Jerusa revirou a crônica inteira!"
+      : "A crônica ainda está em branco. Joguem, que a Jerusa anota tudo!") + "</p>";
+    return;
+  }
+  box.innerHTML = items.map((item) => {
+    const head = '<div class="head"><b>' + esc(usernameOf(item.user_id)) + "</b> · " +
+      esc(fmtDateTime(item.at)) + "</div>";
+    if (item.kind === "voice") {
+      const v = item.data;
+      const ext = (v.storage_path.split(".").pop() || "webm").toLowerCase();
+      return '<div class="hist-item">' + head +
+        '<div class="body">🎙️ Áudio gravado' +
+          (v.duration_seconds ? " (" + esc(fmtDuration(v.duration_seconds)) + ")" : "") + "</div>" +
+        '<audio controls preload="none" data-hist-voice="' + esc(v.storage_path) + '"></audio>' +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="btn ghost small" type="button" data-hist-download="room-audios|' +
+            esc(v.storage_path) + '|audio-' + esc(usernameOf(v.user_id)) + "." + esc(ext) +
+            '">⬇️ Baixar áudio</button></div></div>';
+    }
+    if (item.kind === "roll") {
+      const r = item.data;
+      return '<div class="hist-item">' + head +
+        '<div class="body">🎲 Rolou <b>' + esc(r.notation) + "</b> = <b>" + esc(r.result) + "</b>" +
+          (rollDetailText(r) ? ' <span class="meta">(' + esc(rollDetailText(r)) + ")</span>" : "") +
+        "</div></div>";
+    }
+    if (item.kind === "file") {
+      const f = item.data;
+      const isImage = /^image\//.test(f.mime_type || "");
+      return '<div class="hist-item">' + head +
+        '<div class="hist-file">' +
+          (isImage
+            ? '<img class="filethumb" data-hist-thumb="' + esc(f.storage_path) + '" alt="' + esc(f.file_name || "imagem") + '" />'
+            : '<span class="fileicon">' + fileIcon(f) + "</span>") +
+          '<span><b>' + esc(f.file_name || "arquivo") + "</b>" +
+            (f.size_bytes ? '<br><span class="meta">' + esc(fmtBytes(f.size_bytes)) + "</span>" : "") +
+          "</span>" +
+          '<span class="spacer"></span>' +
+          '<button class="btn ghost small" type="button" data-hist-download="room-files|' +
+            esc(f.storage_path) + "|" + esc(f.file_name || "arquivo") + '">⬇️ Baixar</button>' +
+        "</div></div>";
+    }
+    return '<div class="hist-item">' + head +
+      '<div class="body">' + esc(item.data.body || "") + "</div></div>";
+  }).join("");
+  box.querySelectorAll("[data-hist-voice]").forEach((audio) => {
+    signedAudioUrl(audio.dataset.histVoice)
+      .then((url) => { audio.src = url; })
+      .catch(() => { audio.outerHTML = '<p class="meta">Não consegui carregar este áudio agora.</p>'; });
+  });
+  box.querySelectorAll("[data-hist-thumb]").forEach((img) => {
+    signedStorageUrl("room-files", img.dataset.histThumb)
+      .then((url) => { img.src = url; })
+      .catch(() => { img.outerHTML = '<span class="fileicon">🖼️</span>'; });
+  });
+  box.querySelectorAll("[data-hist-download]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const parts = b.dataset.histDownload.split("|");
+      downloadSigned(parts[0], parts[1], parts.slice(2).join("|"), b);
+    }));
+}
+async function loadRoomFiles() {
+  if (!currentRoom) return;
+  try {
+    const { data, error } = await sb.from("room_files").select("*")
+      .eq("room_id", currentRoom.id).order("created_at", { ascending: true }).limit(200);
+    if (error) throw error;
+    const prevFileIds = new Set(roomFiles.map((f) => f.id));
+    const filesSeeded = jerusaFilesRoomId === currentRoom.id;
+    jerusaFilesRoomId = currentRoom.id;
+    roomFiles = data || [];
+    await cacheProfileNames(roomFiles.map((f) => f.user_id));
+    if (filesSeeded) {
+      const newFile = roomFiles.find((f) => !prevFileIds.has(f.id) &&
+        (!currentProfile || f.user_id !== currentProfile.id));
+      if (newFile) jerusaEvent("wiggle", JERUSA_ARQUIVO, null, false);
+    }
+  } catch (err) {
+    // Sem a migração de arquivos ainda, o resto da sala segue normal.
+    roomFiles = [];
+  }
+  renderHistory();
+}
+const ROOM_FILE_MAX = 10 * 1024 * 1024;
+async function uploadRoomFile(file) {
+  if (!file || !currentRoom) return;
+  const okType = /^(image|audio)\//.test(file.type || "") ||
+    file.type === "application/pdf" || /^text\//.test(file.type || "") ||
+    /\.(pdf|txt|md)$/i.test(file.name || "");
+  if (!okType) {
+    toast("Esse tipo de arquivo não entra na crônica. Envie imagem, PDF, texto ou áudio.", true);
+    return;
+  }
+  if (file.size > ROOM_FILE_MAX) {
+    toast("Arquivo grande demais (" + fmtBytes(file.size) + "). O limite da sala é 10 MB por arquivo.", true);
+    return;
+  }
+  const btn = $("btnSendFile");
+  busy(btn, true, "Enviando…");
+  const path = currentRoom.id + "/" + currentProfile.id + "/" +
+    Date.now() + "-" + safeFileName(file.name);
+  try {
+    const up = await sb.storage.from("room-files")
+      .upload(path, file, { contentType: file.type || undefined });
+    if (up.error) throw up.error;
+    const { error } = await sb.from("room_files").insert({
+      room_id: currentRoom.id, user_id: currentProfile.id, storage_path: path,
+      file_name: file.name, mime_type: file.type || null, size_bytes: file.size,
+    });
+    if (error) {
+      try { await sb.storage.from("room-files").remove([path]); } catch (e) {}
+      throw error;
+    }
+    toast("Arquivo guardado no histórico da sala! 📎");
+    jerusaEvent("wiggle", JERUSA_ARQUIVO, null, false);
+    await loadRoomFiles();
+  } catch (err) {
+    toast(friendlyError(err,
+      "Não consegui enviar o arquivo. Se for a primeira vez, o dono precisa rodar a migração de histórico/arquivos no banco."), true);
+  } finally { busy(btn, false); }
+}
+function chronicleSlug() {
+  return safeFileName(currentRoom ? currentRoom.name : "sala").toLowerCase() || "sala";
+}
+function exportHistoryTxt() {
+  if (!currentRoom) return;
+  const lines = [];
+  lines.push("DORMIR NÃO DÁ XP — CRÔNICA DA SESSÃO");
+  lines.push("Sala: " + currentRoom.name);
+  lines.push("Exportado em: " + fmtDateTime(new Date().toISOString()));
+  lines.push("Participantes: " + (members.length
+    ? members.map((m) => usernameOf(m.user_id) + (m.role === "mestre" ? " (mestre)" : "")).join(", ")
+    : "—"));
+  lines.push("");
+  lines.push("— — —");
+  historyItems().forEach((item) => {
+    const when = fmtDateTime(item.at);
+    const who = usernameOf(item.user_id);
+    if (item.kind === "msg") lines.push("[" + when + "] " + who + ": " + (item.data.body || ""));
+    else if (item.kind === "roll") lines.push("[" + when + "] 🎲 " + who + " rolou " +
+      item.data.notation + " = " + item.data.result +
+      (rollDetailText(item.data) ? " (" + rollDetailText(item.data) + ")" : ""));
+    else if (item.kind === "voice") lines.push("[" + when + "] 🎙️ " + who +
+      " gravou um áudio (" + fmtDuration(item.data.duration_seconds) +
+      ") — guardado no histórico da sala para ouvir/baixar.");
+    else if (item.kind === "file") lines.push("[" + when + "] 📎 " + who +
+      " enviou o arquivo \"" + (item.data.file_name || "arquivo") + "\" (" +
+      fmtBytes(item.data.size_bytes) + ") — guardado no histórico da sala.");
+  });
+  lines.push("");
+  lines.push("— Fim do capítulo (por enquanto). Quem dorme, perde a aventura. —");
+  downloadBlob(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
+    "cronica-" + chronicleSlug() + ".txt");
+  toast("Crônica baixada! Guarde bem esse capítulo. 📜");
+}
+function exportHistoryJson() {
+  if (!currentRoom) return;
+  const data = {
+    jogo: "Dormir Não Dá XP",
+    sala: { nome: currentRoom.name, modo: currentRoom.mode, sistema: currentRoom.rule_system },
+    exportado_em: new Date().toISOString(),
+    participantes: members.map((m) => ({ nome: usernameOf(m.user_id), papel: m.role })),
+    mensagens: messages.map((m) => ({
+      quem: usernameOf(m.user_id), quando: m.created_at, texto: m.body })),
+    rolagens: rolls.slice().reverse().map((r) => ({
+      quem: usernameOf(r.user_id), quando: r.created_at,
+      notacao: r.notation, resultado: r.result, detalhe: r.detail })),
+    audios: voiceMessages.map((v) => ({
+      quem: usernameOf(v.user_id), quando: v.created_at,
+      duracao_segundos: v.duration_seconds, caminho_no_banco: v.storage_path })),
+    arquivos: roomFiles.map((f) => ({
+      quem: usernameOf(f.user_id), quando: f.created_at, nome: f.file_name,
+      tipo: f.mime_type, tamanho_bytes: f.size_bytes, caminho_no_banco: f.storage_path })),
+  };
+  downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }),
+    "historico-" + chronicleSlug() + ".json");
+  toast("Histórico completo baixado em JSON! 📜");
 }
 
 /* ---------- Áudio: gravar, enviar e compartilhar ---------- */
@@ -2063,6 +2744,7 @@ function renderRolls() {
       (rollDetailText(r) ? '<br><span class="detail">' + esc(rollDetailText(r)) + "</span>" : "") +
       '<br><span class="detail">' + esc(fmtTime(r.created_at)) + "</span></div></div>"
   ).join("");
+  renderHistory();
 }
 async function loadRoomRules() {
   if (!currentRoom || currentRoom.rule_system !== "personalizado") return;
@@ -2301,13 +2983,17 @@ function wire() {
   $("btnCharCancel").addEventListener("click", resetCharForm);
   $("charForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const attributes = {};
+    const existing = editingCharId ? myCharacters.find((x) => x.id === editingCharId) : null;
+    const attributes = Object.assign({}, existing ? existing.attributes : {});
     ATTRS.forEach((k) => {
       const v = parseInt($("attr" + k).value, 10);
       attributes[k] = isNaN(v) ? 10 : Math.max(1, Math.min(30, v));
     });
     const subclasse = getChoice("charSubclass", "charSubclassCustom");
-    if (subclasse) attributes.subclasse = subclasse;
+    if (subclasse) attributes.subclasse = subclasse; else delete attributes.subclasse;
+    const descricaoVisual = $("charVisualDesc").value.trim();
+    if (descricaoVisual) attributes.descricao_visual = descricaoVisual;
+    else delete attributes.descricao_visual;
     const payload = {
       owner_id: currentProfile.id,
       name: $("charName").value.trim(),
@@ -2316,11 +3002,21 @@ function wire() {
       level: Math.max(1, Math.min(99, parseInt($("charLevel").value, 10) || 1)),
       attributes,
       story: $("charStory").value.trim() || null,
+      image_url: charImagePath || null,
       updated_at: new Date().toISOString(),
     };
     if (!payload.name) { toast("Dê um nome ao personagem, ora!", true); return; }
     busy($("btnCharSave"), true, "Salvando…");
     try {
+      if (pendingCharImageFile) {
+        try {
+          payload.image_url = await uploadPendingCharImage();
+        } catch (err) {
+          toast(friendlyError(err,
+            "Não consegui enviar a imagem do personagem. Se for a primeira vez, o dono precisa rodar a migração de histórico/arquivos no banco."), true);
+          return;
+        }
+      }
       const res = editingCharId
         ? await sb.from("characters").update(payload).eq("id", editingCharId)
         : await sb.from("characters").insert(payload);
@@ -2509,6 +3205,29 @@ function wire() {
     if (!recBlob) return;
     await shareAudioToWhatsApp(recBlob, "dormir-nao-da-xp-audio." + audioExt(recMime));
   });
+  $("historySearch").addEventListener("input", () => renderHistory());
+  $("btnExportTxt").addEventListener("click", exportHistoryTxt);
+  $("btnExportJson").addEventListener("click", exportHistoryJson);
+  $("btnSendFile").addEventListener("click", () => $("roomFileInput").click());
+  $("roomFileInput").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (file) uploadRoomFile(file);
+  });
+  $("charImageFile").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (file) onCharImageChosen(file);
+  });
+  $("btnRemoveCharImage").addEventListener("click", () => {
+    clearPendingCharImage();
+    charImagePath = "";
+    renderCharImagePreview();
+    toast("Imagem removida da ficha. Salve o personagem para confirmar.");
+  });
+  $("btnAskDrawing").addEventListener("click", askJerusaDrawing);
+  $("charName").addEventListener("input", () => {
+    if (!pendingCharImageFile && !charImagePath) renderCharImagePreview();
+  });
   $("btnToggleSpectator").addEventListener("click", toggleSpectator);
   $("btnCopySpectator").addEventListener("click", () => {
     if (currentRoom) copyText(spectatorLink(),
@@ -2603,6 +3322,7 @@ async function toggleSpectator() {
     toast(next
       ? "🔴 Transmissão ligada! Copie o link e mande para a galera assistir."
       : "Transmissão encerrada. A mesa voltou a ser só de quem joga.");
+    jerusaEvent("bounce", next ? JERUSA_AO_VIVO : JERUSA_AO_VIVO_FIM, null, true);
   } catch (err) {
     toast(friendlyError(err, "Não consegui mudar a transmissão. Se o banco ainda não tiver a migração de transmissão, rode o arquivo migracao-transmissao.sql no Supabase."), true);
   } finally { busy(btn, false); renderSpectatorBox(); }
@@ -3023,6 +3743,7 @@ async function joinVoice(withVideo) {
   renderVoiceBox();
   startVoiceLevels();
   toast(videoOn ? "📹 Você está transmitindo ao vivo com imagem para a mesa!" : "🎙️ Você entrou na voz ao vivo da mesa!");
+  jerusaEvent("wiggle", videoOn ? JERUSA_VIDEO : JERUSA_VOZ, null, true);
 }
 function leaveVoice() {
   if (!voiceActive && !voiceChannel && !voiceStream) return;
@@ -3092,6 +3813,7 @@ async function toggleCamera() {
   voiceSend("camera", { on: true });
   renderVoiceBox();
   toast("📹 Transmitindo ao vivo com imagem para a mesa!");
+  jerusaEvent("wiggle", JERUSA_VIDEO, null, true);
 }
 window.addEventListener("beforeunload", () => { if (voiceActive) voiceSend("leave", {}); });
 
