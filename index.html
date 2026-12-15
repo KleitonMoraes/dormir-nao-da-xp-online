@@ -100,6 +100,15 @@
     background:linear-gradient(180deg,#a06a1c,#7a4e0e)}
   .jerusa-create-story{min-height:130px}
   .jerusa-create-result{margin-top:14px}
+  .draw-stage{margin-top:14px;border:1px solid var(--line-soft);border-radius:12px;
+    background:rgba(0,0,0,.32);min-height:280px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center}
+  .draw-stage img{max-width:100%;max-height:62vh;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+  .draw-spinner{width:54px;height:54px;border-radius:50%;border:6px solid rgba(217,164,65,.25);
+    border-top-color:var(--gold);animation:draw-spin 1s linear infinite}
+  @keyframes draw-spin{to{transform:rotate(360deg)}}
+  .draw-count{font-family:"Courier New",monospace;font-weight:700;font-size:30px;color:var(--gold)}
+  @media(prefers-reduced-motion:reduce){.draw-spinner{animation-duration:2.6s}}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .row.end{justify-content:flex-end}
   .spacer{flex:1}
@@ -613,8 +622,11 @@
               conforme os Direitos de imagem e das histórias.</p>
             <div class="row" style="margin-top:10px">
               <button class="btn ghost small hidden" type="button" id="btnRemoveCharImage">Remover imagem</button>
-              <button class="btn small" type="button" id="btnAskDrawing">🎨 Pedir desenho à Jerusa</button>
+              <button class="btn small" type="button" id="btnJerusaDraw">🎨 Jerusa, desenha meu personagem!</button>
+              <button class="btn ghost small" type="button" id="btnAskDrawing">✉️ Pedir arte caprichada ao Mimo</button>
             </div>
+            <p class="meta" style="margin:8px 0 0">A Jerusa desenha na hora, aqui dentro do aplicativo,
+              sem você sair da taverna. Para uma arte ainda mais caprichada, peça ao Mimo.</p>
           </div>
         </div>
         <div class="row end" style="margin-top:14px">
@@ -920,9 +932,39 @@
       <button class="btn ghost" type="button" id="jerusaCreateCancel">Deixa pra lá, Jerusa</button>
       <span class="spacer"></span>
       <button class="btn ghost hidden" type="button" id="jerusaCreateAgain">Refazer</button>
-      <button class="btn ghost hidden" type="button" id="jerusaCreateImage">🎨 Enviar imagem / pedir desenho</button>
+      <button class="btn hidden" type="button" id="jerusaCreateImage">🎨 Jerusa, desenha meu personagem!</button>
       <button class="btn hidden" type="button" id="jerusaCreateSave">Salvar personagem</button>
       <button class="btn" type="button" id="jerusaCreateGo">🪓 Criar meu personagem, Jerusa!</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalback hidden" id="jerusaDrawModal" role="dialog" aria-modal="true" aria-labelledby="jerusaDrawTitle">
+  <div class="modal">
+    <div class="jerusa-head">
+      <img class="jerusa-avatar" data-jerusa-avatar alt="Jerusa, a Orc">
+      <div>
+        <h2 id="jerusaDrawTitle" style="margin:0">🎨 A Jerusa desenha teu personagem</h2>
+        <p class="speech" style="margin:6px 0 0"><span class="who">Jerusa, a Orc:</span>
+          <span id="jerusaDrawSpeech">Segura aí, incompetente, tô desenhando…</span></p>
+      </div>
+    </div>
+    <div class="draw-stage" id="jerusaDrawStage" aria-live="polite">
+      <div class="draw-spinner" id="jerusaDrawSpinner"></div>
+      <div class="draw-count hidden" id="jerusaDrawCount"></div>
+      <p class="meta" id="jerusaDrawStatus" style="margin:0">A Jerusa pegou o carvão e o pergaminho…</p>
+      <img id="jerusaDrawImg" class="hidden" alt="Desenho do personagem feito pela Jerusa">
+    </div>
+    <p class="meta" style="margin:10px 0 0">O desenho é gerado na hora, aqui dentro do aplicativo.
+      Para uma arte ainda mais caprichada, peça ao Mimo.</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" type="button" id="jerusaDrawCancel">Cancelar</button>
+      <span class="spacer"></span>
+      <button class="btn ghost hidden" type="button" id="jerusaDrawCopyMimo">✉️ Copiar pedido pro Mimo</button>
+      <button class="btn ghost hidden" type="button" id="jerusaDrawDownload">⬇️ Baixar imagem</button>
+      <button class="btn ghost hidden" type="button" id="jerusaDrawAgain">🎨 Desenhar outra versão</button>
+      <button class="btn ghost hidden" type="button" id="jerusaDrawRetry">Tentar de novo</button>
+      <button class="btn hidden" type="button" id="jerusaDrawSave">Salvar como imagem do personagem</button>
     </div>
   </div>
 </div>
@@ -1031,6 +1073,8 @@ let profileNames = {};   // user_id -> username
 let pollTimer = null;
 let realtimeChannel = null;
 let editingCharId = null;
+let jerusaDrawState = null;   // desenho em andamento {target, blob, url, cancelled, timer, controller}
+let jerusaDrawLastAt = 0;     // última chamada de desenho (respeitar a fila)
 let editingRuleId = null;
 let handlingUserId = null;
 let jerusaInRoom = false;      // Jerusa adentrou a sala (estado local)
@@ -1344,27 +1388,259 @@ async function uploadPendingCharImage() {
   if (error) throw error;
   return path;
 }
-function askJerusaDrawing() {
-  const name = $("charName").value.trim() || "meu personagem";
-  const race = getChoice("charRace", "charRaceCustom");
-  const cls = getChoice("charClass", "charClassCustom");
-  const sub = getChoice("charSubclass", "charSubclassCustom");
-  const desc = $("charVisualDesc").value.trim();
-  const story = $("charStory").value.trim();
+function charDataFromForm() {
+  return {
+    id: editingCharId || null,
+    source: "form",
+    name: $("charName").value.trim(),
+    race: getChoice("charRace", "charRaceCustom"),
+    cls: getChoice("charClass", "charClassCustom"),
+    sub: getChoice("charSubclass", "charSubclassCustom"),
+    desc: $("charVisualDesc").value.trim(),
+    story: $("charStory").value.trim(),
+  };
+}
+function copyDrawingRequest(d) {
+  const name = (d && d.name) || "meu personagem";
   const lines = [
     "🎨 Jerusa, desenha meu personagem do Dormir Não Dá XP!",
     "Nome: " + name,
-    race ? "Raça/espécie: " + race : "",
-    cls ? "Classe: " + cls + (sub ? " (" + sub + ")" : "") : "",
-    desc ? "Como ele é: " + desc : "Como ele é: (descreva aqui os detalhes)",
-    story ? "História resumida: " + story.slice(0, 300) : "",
+    d && d.race ? "Raça/espécie: " + d.race : "",
+    d && d.cls ? "Classe: " + d.cls + (d.sub ? " (" + d.sub + ")" : "") : "",
+    d && d.desc ? "Como ele é: " + d.desc : "Como ele é: (descreva aqui os detalhes)",
+    d && d.story ? "História resumida: " + d.story.slice(0, 300) : "",
     "Estilo: arte de fantasia medieval, corpo inteiro, fundo de taverna.",
   ].filter(Boolean);
   copyText(lines.join("\n"),
-    "Pedido de desenho copiado! 🎨 Envie para o Mimo/Kleiton gerar a arte fora do jogo; " +
-    "quando o desenho ficar pronto, é só enviar a imagem aqui na ficha.");
+    "Pedido copiado! ✉️ Envie para o Mimo desenhar a arte caprichada no chat; " +
+    "quando ficar pronta, é só enviar a imagem aqui na ficha.");
 }
+function askJerusaDrawing() { copyDrawingRequest(charDataFromForm()); }
 
+/* ---------- Jerusa desenha dentro do app ---------- */
+const DRAW_RACE_EN = {
+  "Aasimar": "aasimar", "Anão": "dwarf", "Draconato": "dragonborn", "Elfo": "elf",
+  "Gnomo": "gnome", "Golias": "goliath, very tall and broad", "Halfling": "halfling",
+  "Humano": "human", "Orc": "orc", "Tiefling": "tiefling with horns and tail",
+  "Meio-Elfo": "half-elf", "Meio-Orc": "half-orc",
+};
+const DRAW_CLASS_EN = {
+  "Bárbaro": "barbarian", "Bardo": "bard with a lute", "Bruxo": "warlock",
+  "Clérigo": "cleric with holy symbol", "Druida": "druid", "Feiticeiro": "sorcerer",
+  "Guerreiro": "warrior in armor", "Ladino": "rogue", "Mago": "wizard with spellbook and staff",
+  "Monge": "monk", "Paladino": "paladin in shining armor", "Patrulheiro": "ranger with bow",
+};
+function drawPrompt(d) {
+  const who = [
+    d.name ? "the character " + d.name : "a fantasy hero",
+    d.race ? "a " + (DRAW_RACE_EN[d.race] || d.race) : "",
+    d.cls ? (DRAW_CLASS_EN[d.cls] || d.cls) : "",
+    d.sub ? "(" + d.sub + ")" : "",
+  ].filter(Boolean).join(", ");
+  const details = [d.desc, d.story ? d.story.slice(0, 220) : ""].filter(Boolean).join(". ");
+  const prompt = "Medieval fantasy digital painting, full body character portrait of " + who +
+    (details ? ". Appearance and story details: " + details : "") +
+    ". Cozy medieval tavern background with fireplace and wooden tables, warm lantern light, " +
+    "highly detailed, expressive face, no text, no watermark";
+  return prompt.replace(/\s+/g, " ").slice(0, 850);
+}
+function jerusaDrawSpeech(text) { $("jerusaDrawSpeech").textContent = text; }
+function jerusaDrawUi(mode, status) {
+  // mode: loading | waiting | done | error
+  $("jerusaDrawSpinner").classList.toggle("hidden", mode !== "loading");
+  $("jerusaDrawCount").classList.toggle("hidden", mode !== "waiting");
+  $("jerusaDrawImg").classList.toggle("hidden", mode !== "done");
+  $("jerusaDrawSave").classList.toggle("hidden", mode !== "done");
+  $("jerusaDrawAgain").classList.toggle("hidden", mode !== "done");
+  $("jerusaDrawDownload").classList.toggle("hidden", mode !== "done");
+  $("jerusaDrawRetry").classList.toggle("hidden", mode !== "error");
+  $("jerusaDrawCopyMimo").classList.toggle("hidden", !(mode === "done" || mode === "error"));
+  $("jerusaDrawCancel").textContent = (mode === "done" || mode === "error") ? "Fechar" : "Cancelar";
+  if (status) $("jerusaDrawStatus").textContent = status;
+  $("jerusaDrawStatus").classList.toggle("hidden", mode === "done");
+}
+function jerusaDrawWait(seconds, st) {
+  return new Promise((resolve) => {
+    let left = seconds;
+    jerusaDrawUi("waiting");
+    const tick = () => {
+      if (st.cancelled) { resolve(false); return; }
+      $("jerusaDrawCount").textContent = left + "s";
+      $("jerusaDrawStatus").textContent =
+        "A fila de desenho da taverna tá cheia, magrelo. Espera " + left +
+        "s que eu tento de novo — sem sair daqui.";
+      if (left <= 0) { resolve(true); return; }
+      left--;
+      st.timer = setTimeout(tick, 1000);
+    };
+    tick();
+  });
+}
+async function jerusaDrawFetchOnce(d, st) {
+  const seed = Math.floor(Math.random() * 1000000000);
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(drawPrompt(d)) +
+    "?width=768&height=1152&nologo=true&seed=" + seed;
+  const controller = ("AbortController" in window) ? new AbortController() : null;
+  st.controller = controller;
+  const timeout = setTimeout(() => { if (controller) controller.abort(); }, 120000);
+  jerusaDrawLastAt = Date.now();
+  try {
+    const resp = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (!resp.ok) throw new Error("draw-" + resp.status);
+    const blob = await resp.blob();
+    if (!blob || blob.size < 1000 || !/^image\//.test(blob.type || "image/jpeg")) {
+      throw new Error("draw-bad");
+    }
+    return blob;
+  } finally { clearTimeout(timeout); }
+}
+async function jerusaDrawRun() {
+  const st = jerusaDrawState;
+  if (!st) return;
+  st.cancelled = false;
+  st.blob = null;
+  if (st.url) { URL.revokeObjectURL(st.url); st.url = ""; }
+  // Respeita a fila: se desenhou há pouco, espera o restante.
+  const since = Date.now() - jerusaDrawLastAt;
+  if (jerusaDrawLastAt && since < 45000) {
+    jerusaDrawSpeech("Calma, incompetente! Um desenho de cada vez, senão o carvão acaba.");
+    const ok = await jerusaDrawWait(Math.ceil((45000 - since) / 1000), st);
+    if (!ok || st.cancelled) return;
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (st.cancelled) return;
+    jerusaDrawSpeech(attempt === 0
+      ? "Segura aí, incompetente, tô desenhando " + (st.target.name || "teu personagem") +
+        ". Pode levar um minutinho, não dorme."
+      : "Tentando de novo, magrelo. A Jerusa não desiste fácil.");
+    jerusaDrawUi("loading", attempt === 0
+      ? "A Jerusa pegou o carvão e o pergaminho… desenhando dentro da taverna."
+      : "Desenhando de novo… segura a caneca e espera.");
+    try {
+      const blob = await jerusaDrawFetchOnce(st.target, st);
+      if (st.cancelled) return;
+      st.blob = blob;
+      st.url = URL.createObjectURL(blob);
+      $("jerusaDrawImg").src = st.url;
+      jerusaDrawSpeech("Pronto, incompetente! Olha essa cara. Salva na ficha, baixa, " +
+        "ou manda eu desenhar outra versão se tiver coragem de reclamar.");
+      jerusaDrawUi("done");
+      return;
+    } catch (err) {
+      if (st.cancelled) return;
+      if (attempt < 2) {
+        jerusaDrawSpeech("P#$%! A fila de desenho encheu. Espera aí que eu tento de novo.");
+        const ok = await jerusaDrawWait(45, st);
+        if (!ok || st.cancelled) return;
+      }
+    }
+  }
+  jerusaDrawSpeech("Hoje o carvão acabou, magrelo. Tenta de novo daqui a pouco, " +
+    "ou copia o pedido e chama o Mimo pra arte caprichada.");
+  jerusaDrawUi("error", "Não consegui desenhar agora. A fila da taverna tá cheia demais.");
+}
+function openJerusaDraw(target) {
+  if (!target || !target.name) {
+    toast("Dá um nome ao personagem primeiro, ora! A Jerusa não desenha fantasma.", true);
+    return;
+  }
+  if (jerusaDrawState && jerusaDrawState.url) URL.revokeObjectURL(jerusaDrawState.url);
+  jerusaDrawState = { target, blob: null, url: "", cancelled: false, timer: null, controller: null };
+  $("jerusaDrawModal").classList.remove("hidden");
+  jerusaDrawRun();
+}
+function closeJerusaDraw() {
+  const st = jerusaDrawState;
+  if (st) {
+    st.cancelled = true;
+    if (st.timer) clearTimeout(st.timer);
+    if (st.controller) { try { st.controller.abort(); } catch (e) {} }
+  }
+  $("jerusaDrawModal").classList.add("hidden");
+}
+async function uploadCharImageBlob(blob) {
+  const ext = ((blob.type || "image/jpeg").split("/")[1] || "jpg").replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = currentProfile.id + "/" + Date.now() + "." + ext;
+  const { error } = await sb.storage.from("character-images")
+    .upload(path, blob, { contentType: blob.type || "image/jpeg" });
+  if (error) throw error;
+  return path;
+}
+async function jerusaDrawSave() {
+  const st = jerusaDrawState;
+  if (!st || !st.blob) return;
+  const d = st.target;
+  // Personagem novo na ficha: guarda como imagem pendente e salva junto com a ficha.
+  if (d.source === "form" && !d.id) {
+    clearPendingCharImage();
+    pendingCharImageFile = new File([st.blob], "desenho-jerusa.jpg",
+      { type: st.blob.type || "image/jpeg" });
+    pendingCharImageUrl = URL.createObjectURL(st.blob);
+    renderCharImagePreview();
+    closeJerusaDraw();
+    toast("Desenho na ficha! 🎨 Agora toca em Salvar personagem pra guardar de vez.");
+    $("btnCharSave").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (!currentProfile) {
+    toast("Cria tua conta ou entra na taverna pra salvar o desenho na ficha. " +
+      "Por enquanto, baixa a imagem pra não perder.", true);
+    return;
+  }
+  busy($("jerusaDrawSave"), true, "Salvando…");
+  try {
+    let charId = d.id;
+    if (!charId && d.source === "jerusa" && jerusaCreatedChar) {
+      const saved = await jerusaInsertCharacter(jerusaCreatedChar);
+      charId = saved.id;
+      jerusaCreatedSavedId = saved.id;
+      jerusaClearDraft();
+      $("jerusaCreateSave").classList.add("hidden");
+    }
+    if (!charId) throw new Error("sem-personagem");
+    const path = await uploadCharImageBlob(st.blob);
+    const { error } = await sb.from("characters")
+      .update({ image_url: path, updated_at: new Date().toISOString() }).eq("id", charId);
+    if (error) throw error;
+    if (d.source === "form") {
+      clearPendingCharImage();
+      charImagePath = path;
+      renderCharImagePreview();
+    }
+    await loadCharacters();
+    closeJerusaDraw();
+    toast("Imagem salva na ficha de " + d.name + "! 🎨 Ficha com cara ganha XP.");
+  } catch (err) {
+    toast(friendlyError(err, "Não consegui salvar o desenho na ficha. Baixa a imagem pra não perder."), true);
+  } finally { busy($("jerusaDrawSave"), false); }
+}
+function wireJerusaDraw() {
+  $("btnJerusaDraw").addEventListener("click", () => openJerusaDraw(charDataFromForm()));
+  $("jerusaDrawCancel").addEventListener("click", closeJerusaDraw);
+  $("jerusaDrawModal").addEventListener("click", (ev) => {
+    if (ev.target === $("jerusaDrawModal")) closeJerusaDraw();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !$("jerusaDrawModal").classList.contains("hidden")) closeJerusaDraw();
+  });
+  $("jerusaDrawAgain").addEventListener("click", jerusaDrawRun);
+  $("jerusaDrawRetry").addEventListener("click", jerusaDrawRun);
+  $("jerusaDrawSave").addEventListener("click", jerusaDrawSave);
+  $("jerusaDrawCopyMimo").addEventListener("click", () => {
+    if (jerusaDrawState) copyDrawingRequest(jerusaDrawState.target);
+  });
+  $("jerusaDrawDownload").addEventListener("click", () => {
+    const st = jerusaDrawState;
+    if (!st || !st.url) return;
+    const a = document.createElement("a");
+    a.href = st.url;
+    a.download = (st.target.name || "personagem").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-") + ".jpg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+}
 function fillCharForm(c) {
   $("charName").value = c.name || "";
   setChoice("charRace", "charRaceCustom", "charRaceCustomWrap", c.race || "", RACES);
@@ -4508,7 +4784,7 @@ async function jerusaSaveCreated() {
     $("jerusaCreateSave").classList.add("hidden");
     $("jerusaCreateImage").classList.remove("hidden");
     jerusaCreateSpeech("Salvo, incompetente. " + c.name + " já está na tua coleção de heróis. " +
-      "Agora arruma uma imagem pra esse rosto ou pede o desenho, que ficha sem cara não ganha XP.");
+      "Agora toca em desenhar que eu faço a cara dele aqui mesmo, sem sair da taverna.");
     toast(c.name + " entrou para a sua coleção de heróis!");
   } catch (err) {
     toast(friendlyError(err, "Não consegui salvar o personagem da Jerusa."), true);
@@ -4533,7 +4809,7 @@ function jerusaCreateGo() {
   const saveBtn = $("jerusaCreateSave");
   saveBtn.classList.remove("hidden");
   saveBtn.textContent = currentProfile ? "Salvar personagem" : "Guardar e criar conta / entrar";
-  $("jerusaCreateImage").classList.add("hidden");
+  $("jerusaCreateImage").classList.remove("hidden");
   let fala = "Pronto, incompetente. Fiz o que você não conseguiu: " + c.name + ", " +
     c.race.toLowerCase() + " " + c.class.toLowerCase() +
     (c.subclasse ? " (" + c.subclasse + ")" : "") + ", nível 1, PV " + c.attributes.pv_max + ".";
@@ -4574,15 +4850,18 @@ function wireJerusaCreate() {
     $("jerusaCreateStory").focus();
   });
   $("jerusaCreateImage").addEventListener("click", () => {
-    closeJerusaCreate();
-    switchTab("personagens");
-    if (jerusaCreatedSavedId && myCharacters.some((x) => x.id === jerusaCreatedSavedId)) {
-      startEditCharacter(jerusaCreatedSavedId);
-    }
-    setTimeout(() => {
-      $("charImageFile").scrollIntoView({ behavior: "smooth", block: "center" });
-      toast("Envia a imagem do personagem aqui ou toca em 🎨 Pedir desenho à Jerusa.");
-    }, 350);
+    const c = jerusaCreatedChar;
+    if (!c) return;
+    openJerusaDraw({
+      id: jerusaCreatedSavedId || null,
+      source: "jerusa",
+      name: c.name,
+      race: c.race || "",
+      cls: c.class || "",
+      sub: c.subclasse || subclassOf(c),
+      desc: descricaoVisualOf(c),
+      story: c.story || "",
+    });
   });
   const micBtn = $("jerusaCreateMic");
   micBtn.addEventListener("click", () => {
@@ -4653,6 +4932,7 @@ function wireJerusaCreate() {
   });
 }
 wireJerusaCreate();
+wireJerusaDraw();
 
 /* ---------- Início ---------- */
 (function init() {
