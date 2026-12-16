@@ -329,6 +329,13 @@
     color:var(--muted);font-size:14.5px}
   .checkrow input[type="checkbox"]{width:22px;height:22px;min-height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--gold2)}
   .checkrow label{margin:0;font-size:14.5px;color:var(--muted)}
+  /* Olho para mostrar/ocultar a senha (login e cadastro) */
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:52px}
+  .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:42px;height:42px;min-height:42px;border:none;background:none;cursor:pointer;
+    font-size:20px;line-height:1;border-radius:9px;padding:0}
+  .pw-eye:focus-visible{outline:2px solid var(--gold2);outline-offset:1px}
   /* ---------- Áudio da sala ---------- */
   .msg.voice{background:rgba(125,160,90,.08);border:1px solid #5d7a42;border-radius:10px;padding:10px 12px}
   .msg.voice audio{width:100%;margin-top:6px;height:40px}
@@ -473,7 +480,11 @@
       <label for="loginEmail">E-mail</label>
       <input id="loginEmail" type="email" autocomplete="email" required placeholder="voce@email.com" />
       <label for="loginPassword">Senha</label>
-      <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+      <div class="pw-wrap">
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+        <button class="pw-eye" type="button" data-pw-toggle="loginPassword"
+          aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">👁️</button>
+      </div>
       <button class="btn wide" type="submit" id="btnLogin">Entrar</button>
     </form>
 
@@ -484,8 +495,12 @@
       <label for="signupEmail">E-mail</label>
       <input id="signupEmail" type="email" autocomplete="email" required placeholder="voce@email.com" />
       <label for="signupPassword">Senha (mínimo 6 caracteres)</label>
-      <input id="signupPassword" type="password" autocomplete="new-password" required minlength="6"
-             placeholder="Crie uma senha" />
+      <div class="pw-wrap">
+        <input id="signupPassword" type="password" autocomplete="new-password" required minlength="6"
+               placeholder="Crie uma senha" />
+        <button class="pw-eye" type="button" data-pw-toggle="signupPassword"
+          aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">👁️</button>
+      </div>
       <div class="checkrow">
         <input id="signupTerms" type="checkbox" required />
         <label for="signupTerms">Li e aceito os
@@ -3302,6 +3317,20 @@ async function handleSession(user) {
 /* ---------- Ligação dos formulários e botões ---------- */
 function wire() {
   // Entrar / criar conta
+  /* Olho da senha: mostra/oculta no login e no cadastro */
+  document.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = $(btn.getAttribute("data-pw-toggle"));
+      if (!input) return;
+      const mostrar = input.type === "password";
+      input.type = mostrar ? "text" : "password";
+      btn.textContent = mostrar ? "🙈" : "👁️";
+      btn.setAttribute("aria-pressed", String(mostrar));
+      btn.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+      btn.title = mostrar ? "Ocultar senha" : "Mostrar senha";
+      input.focus();
+    });
+  });
   $("tabLogin").addEventListener("click", () => {
     $("tabLogin").classList.add("on"); $("tabSignup").classList.remove("on");
     $("formLogin").classList.remove("hidden"); $("formSignup").classList.add("hidden");
