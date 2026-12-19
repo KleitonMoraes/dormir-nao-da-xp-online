@@ -852,6 +852,41 @@
       </section>
     </div>
 
+    <section class="panel" style="margin-top:18px" id="sessionPanel">
+      <h3 style="margin-top:0">🎙️ Gravar a sessão (podcast da mesa)</h3>
+      <p class="meta" style="margin:0">Para mesa presencial ou online: deixe o celular ou o computador no meio da mesa, aperte <b>Começar a gravar a sessão</b> e joguem. Grava pelo microfone do aparelho, sem limite de 5 minutos, com pausa. Ao parar, dá para ouvir, <b>baixar o arquivo</b>, <b>mandar no WhatsApp</b> e <b>salvar na sala</b> junto da crônica — é esse material que depois vira podcast, audiobook e livro. Avise a mesa antes de gravar.</p>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:9px">
+        <button class="btn" type="button" id="btnSessionRec">🔴 Começar a gravar a sessão</button>
+        <button class="btn ghost hidden" type="button" id="btnSessionPause">⏸️ Pausar</button>
+        <span class="rectime hidden" id="sessionTime">0:00:00</span>
+        <span class="meta" id="sessionHint">Teste rápido: grave 10 segundos, pare e ouça antes de começar a mesa.</span>
+      </div>
+      <div class="recpreview hidden" id="sessionPreview">
+        <p class="meta" style="margin:0 0 8px">🎧 Gravação da sessão pronta:</p>
+        <audio id="sessionAudio" controls style="width:100%"></audio>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:9px">
+          <button class="btn small" type="button" id="btnSessionDownload">⬇️ Baixar gravação</button>
+          <button class="btn whats small" type="button" id="btnSessionWhats">WhatsApp</button>
+          <button class="btn small" type="button" id="btnSessionSave">💾 Salvar na sala (crônica)</button>
+          <button class="btn danger small" type="button" id="btnSessionDiscard">Descartar</button>
+        </div>
+        <p class="meta" style="margin:8px 0 0">Sessão longa gera arquivo grande: baixar e mandar no WhatsApp funciona sempre; salvar na sala pode demorar ou falhar em conexão fraca — nesse caso baixe e guarde o arquivo.</p>
+      </div>
+      <details style="margin-top:14px">
+        <summary><b>✅ Checklist de teste de hoje (presencial + online)</b></summary>
+        <ul class="meta" style="line-height:1.7">
+          <li>Entrar com login e abrir/criar a sala; passar o código de convite.</li>
+          <li>Chat da mesa: mandar uma fala de cada aparelho.</li>
+          <li>Dados: rolar d20 e conferir se todos veem.</li>
+          <li>Áudio curto: gravar, ouvir, enviar para a sala e testar o botão WhatsApp.</li>
+          <li>Voz ao vivo: entrar na voz, falar e mutar/desmutar.</li>
+          <li>Gravar a sessão: teste de 10 segundos, pausar, retomar, parar, ouvir e baixar.</li>
+          <li>Histórico: baixar a crônica (.txt) e conferir se falas, dados e áudios entraram.</li>
+          <li>Personagem: criar/editar e conferir a ficha salva.</li>
+        </ul>
+      </details>
+    </section>
+
     <section class="panel" style="margin-top:18px">
       <h3 style="margin-top:0">📜 Histórico da sala (crônica)</h3>
       <p class="meta" style="margin:0">Tudo o que a mesa viveu fica guardado aqui: falas, rolagens,
@@ -3148,6 +3183,62 @@ async function shareVoiceToWhatsApp(voiceId, btn) {
   } finally { busy(btn, false); }
 }
 
+
+/* ---------- Gravação longa da sessão (podcast da mesa) ---------- */
+let sessRecorder=null, sessStream=null, sessChunks=[], sessBlob=null, sessMime="", sessStartedAt=0, sessPausedMs=0, sessPauseAt=0, sessTimer=null;
+function sessElapsed(){ return Math.floor(((sessPauseAt||Date.now())-sessStartedAt-sessPausedMs)/1000); }
+function fmtHMS(s){ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); }
+async function toggleSessionRec(){
+  if(sessRecorder && sessRecorder.state!=="inactive"){ sessRecorder.stop(); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ toast("Este navegador não grava áudio. Use Chrome ou Safari atualizado.",true); return; }
+  try{ sessStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(err){ toast(err&&err.name==="NotAllowedError"?"Microfone bloqueado. Libere nas permissões do navegador.":"Não consegui abrir o microfone.",true); return; }
+  sessMime=pickAudioMime(); sessChunks=[]; sessBlob=null; sessPausedMs=0; sessPauseAt=0;
+  try{ sessRecorder=sessMime?new MediaRecorder(sessStream,{mimeType:sessMime,audioBitsPerSecond:64000}):new MediaRecorder(sessStream); }
+  catch(e){ sessRecorder=new MediaRecorder(sessStream); }
+  sessMime=sessRecorder.mimeType||sessMime||"audio/webm";
+  sessRecorder.addEventListener("dataavailable",ev=>{ if(ev.data&&ev.data.size) sessChunks.push(ev.data); });
+  sessRecorder.addEventListener("stop",()=>{
+    if(sessTimer){clearInterval(sessTimer);sessTimer=null;}
+    if(sessStream){sessStream.getTracks().forEach(t=>t.stop());sessStream=null;}
+    sessBlob=new Blob(sessChunks,{type:sessMime});
+    $("btnSessionRec").textContent="🔴 Começar a gravar a sessão"; $("btnSessionRec").classList.remove("recording");
+    $("btnSessionPause").classList.add("hidden"); $("sessionTime").classList.add("hidden");
+    if(!sessBlob.size){ toast("A gravação ficou vazia. Fale perto do microfone e tente de novo.",true); sessBlob=null; return; }
+    $("sessionAudio").src=URL.createObjectURL(sessBlob);
+    $("sessionPreview").classList.remove("hidden");
+    $("sessionHint").textContent="Duração "+fmtHMS(sessElapsed())+" · "+(sessBlob.size/1048576).toFixed(1)+" MB. Baixe para guardar o podcast da sessão.";
+    toast("Sessão gravada! 🎙️ Baixe ou mande no WhatsApp.");
+  });
+  sessRecorder.start(1000); sessStartedAt=Date.now();
+  $("btnSessionRec").textContent="⏹️ Parar e finalizar a sessão"; $("btnSessionRec").classList.add("recording");
+  const pb=$("btnSessionPause"); pb.classList.remove("hidden"); pb.textContent="⏸️ Pausar";
+  $("sessionPreview").classList.add("hidden");
+  const t=$("sessionTime"); t.textContent="0:00:00"; t.classList.remove("hidden");
+  $("sessionHint").textContent="Gravando… deixe o aparelho no meio da mesa e não feche esta página.";
+  sessTimer=setInterval(()=>{ t.textContent=fmtHMS(sessElapsed()); },500);
+}
+function toggleSessionPause(){
+  if(!sessRecorder) return;
+  if(sessRecorder.state==="recording"){ sessRecorder.pause(); sessPauseAt=Date.now(); $("btnSessionPause").textContent="▶️ Retomar"; $("sessionHint").textContent="Pausado. Aperte Retomar para continuar a mesma gravação."; }
+  else if(sessRecorder.state==="paused"){ sessPausedMs+=Date.now()-sessPauseAt; sessPauseAt=0; sessRecorder.resume(); $("btnSessionPause").textContent="⏸️ Pausar"; $("sessionHint").textContent="Gravando…"; }
+}
+function sessFilename(){ const d=new Date(); return "dormir-nao-da-xp-sessao-"+d.toISOString().slice(0,10)+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"."+audioExt(sessMime); }
+function downloadSession(){ if(!sessBlob) return; const url=URL.createObjectURL(sessBlob); const a=document.createElement("a"); a.href=url; a.download=sessFilename(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
+async function saveSessionToRoom(){
+  if(!sessBlob||!currentRoom) return;
+  const ext=audioExt(sessMime); const path=currentRoom.id+"/"+currentProfile.id+"/sessao-"+Date.now()+"."+ext;
+  busy($("btnSessionSave"),true,"Salvando…");
+  try{
+    const up=await sb.storage.from("room-audios").upload(path,sessBlob,{contentType:sessMime||sessBlob.type,upsert:false});
+    if(up.error) throw up.error;
+    const {data,error}=await sb.from("voice_messages").insert({room_id:currentRoom.id,user_id:currentProfile.id,storage_path:path,duration_seconds:Math.max(1,sessElapsed())}).select().single();
+    if(error){ try{await sb.storage.from("room-audios").remove([path]);}catch(e){} throw error; }
+    addVoiceMessage(data); toast("Sessão salva na sala, junto da crônica! 📜");
+  }catch(err){ toast("Não consegui salvar na sala (arquivo grande ou conexão). Baixe a gravação para não perder.",true); }
+  finally{ busy($("btnSessionSave"),false); }
+}
+
 async function loadRolls() {
   const { data, error } = await sb.from("dice_rolls").select("*")
     .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(50);
@@ -3655,6 +3746,12 @@ function wire() {
     if (v) rollDice(v);
   });
   $("btnRecord").addEventListener("click", toggleRecording);
+  $("btnSessionRec").addEventListener("click", toggleSessionRec);
+  $("btnSessionPause").addEventListener("click", toggleSessionPause);
+  $("btnSessionDownload").addEventListener("click", downloadSession);
+  $("btnSessionWhats").addEventListener("click", () => { if (sessBlob) shareAudioToWhatsApp(sessBlob, sessFilename()); });
+  $("btnSessionSave").addEventListener("click", saveSessionToRoom);
+  $("btnSessionDiscard").addEventListener("click", () => { sessBlob=null; sessChunks=[]; $("sessionPreview").classList.add("hidden"); });
   $("btnSendVoice").addEventListener("click", sendVoiceMessage);
   $("btnDiscardVoice").addEventListener("click", () => {
     resetRecorder();
