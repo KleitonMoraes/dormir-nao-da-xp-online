@@ -486,6 +486,7 @@
           aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">👁️</button>
       </div>
       <button class="btn wide" type="submit" id="btnLogin">Entrar</button>
+      <p class="center" style="margin:10px 0 0"><button class="linklike" type="button" id="btnEsqueciSenha">Esqueci minha senha</button></p>
     </form>
 
     <form id="formSignup" class="hidden">
@@ -1069,6 +1070,7 @@
    ================================================================ */
 const SUPABASE_URL = "https://eakdmydsumapjwmxghxn.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVha2RteWRzdW1hcGp3bXhnaHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyOTgsImV4cCI6MjExMjkxNjI5OH0.hHWt8DA5n3HU2yf1aaZ-ie-J1jU9Wqp4q9rUhyT92_g";
+window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
 
 /* ================================================================
    Dormir Não Dá XP — Online
@@ -5109,6 +5111,81 @@ wireJerusaDraw();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
   setInterval(ligar,3000);
+})();
+</script>
+
+<script>
+/* Esqueci minha senha: envia e-mail de recuperação pelo Supabase */
+(function(){
+  function ligar(){
+    var btn=document.getElementById("btnEsqueciSenha");
+    if(!btn||btn.dataset.ligado)return; btn.dataset.ligado="1";
+    btn.addEventListener("click",async function(){
+      var email=(document.getElementById("loginEmail").value||"").trim();
+      if(!email){alert("Digita teu e-mail no campo E-mail e toca de novo em Esqueci minha senha.");document.getElementById("loginEmail").focus();return;}
+      btn.disabled=true; btn.textContent="Enviando...";
+      try{
+        var client=window.supabase.createClient("https://eakdmydsumapjwmxghxn.supabase.co", window.SUPABASE_ANON_KEY||"");
+        var r=await client.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});
+        if(r.error)throw r.error;
+        alert("Enviamos um e-mail para "+email+" com o link para criar uma nova senha. Confere a caixa de entrada e o spam.");
+      }catch(e){
+        alert("Não consegui enviar agora: "+(e.message||e)+". Confere o e-mail e tenta de novo.");
+      }finally{btn.disabled=false;btn.textContent="Esqueci minha senha";}
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
+  setInterval(ligar,3000);
+})();
+</script>
+
+<script>
+/* Ao voltar pelo link do e-mail, pede a nova senha */
+(function(){
+  function checar(){
+    if(location.hash.indexOf("type=recovery")>-1){
+      var nova=prompt("Cria tua nova senha (mínimo 6 caracteres):");
+      if(nova&&nova.length>=6&&window.supabase){
+        var client=window.supabase.createClient("https://eakdmydsumapjwmxghxn.supabase.co",window.SUPABASE_ANON_KEY||"");
+        client.auth.updateUser({password:nova}).then(function(r){
+          if(r.error)alert("Não consegui trocar: "+r.error.message);
+          else alert("Senha trocada! Agora entra com a nova senha.");
+        });
+      }
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",checar);else checar();
+})();
+</script>
+
+<script>
+/* Conectar/testar microfone: botão fixo que pede permissão e mostra nível */
+(function(){
+  var stream=null,ctx=null,raf=null;
+  function criar(){
+    if(document.getElementById("btnTestarMic"))return;
+    var wrap=document.createElement("div");
+    wrap.style.cssText="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,16,12,.92);color:#fff;border:1px solid #c9a227;border-radius:14px;padding:10px 12px;max-width:240px;font-family:system-ui";
+    wrap.innerHTML='<button id="btnTestarMic" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#c9a227;color:#1a1206;font-weight:700">🎙️ Conectar microfone</button><div id="micStatus" style="font-size:12px;margin-top:8px">Toque para liberar o microfone do aparelho.</div><div style="height:8px;background:#333;border-radius:99px;margin-top:6px;overflow:hidden"><div id="micNivel" style="height:100%;width:0%;background:#7ee787"></div></div>';
+    document.body.appendChild(wrap);
+    document.getElementById("btnTestarMic").addEventListener("click",async function(){
+      var st=document.getElementById("micStatus"),bar=document.getElementById("micNivel"),btn=this;
+      if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;cancelAnimationFrame(raf);bar.style.width="0%";btn.textContent="🎙️ Conectar microfone";st.textContent="Microfone desconectado do teste.";return;}
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent="Este navegador não acessa microfone. Abra pelo Chrome atualizado.";return;}
+      btn.disabled=true;st.textContent="Pedindo permissão... toque em Permitir.";
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+        btn.textContent="⏹️ Desconectar microfone";st.textContent="Microfone conectado! Fale e veja a barrinha mexer.";
+        ctx=new (window.AudioContext||window.webkitAudioContext)();
+        var src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=256;src.connect(an);
+        var data=new Uint8Array(an.frequencyBinCount);
+        (function loop(){an.getByteFrequencyData(data);var v=data.reduce(function(a,b){return a+b;},0)/data.length;bar.style.width=Math.min(100,v*1.6)+"%";raf=requestAnimationFrame(loop);})();
+      }catch(e){
+        st.textContent=(e&&e.name==="NotAllowedError")?"Microfone bloqueado. Toque no cadeado da barra de endereço, Permissões, Microfone, Permitir, e tente de novo.":"Não consegui abrir o microfone: "+(e.message||e);
+      }finally{btn.disabled=false;}
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",criar);else criar();
 })();
 </script>
 </body>
