@@ -5092,5 +5092,24 @@ wireJerusaDraw();
     .catch(() => showView("viewAuth"));
 })();
 </script>
+
+<script>
+/* Recuperação de texto: salva rascunhos automaticamente e restaura ao abrir */
+(function(){
+  function key(el){return "dndxp_rascunho_"+(el.id||el.name||el.placeholder||"campo");}
+  function salvar(el){try{localStorage.setItem(key(el),el.value);}catch(e){}}
+  function restaurar(el){try{var v=localStorage.getItem(key(el));if(v&&!el.value){el.value=v;}}catch(e){}}
+  function ligar(){
+    document.querySelectorAll("textarea,input[type=text],input:not([type])").forEach(function(el){
+      if(el.type==="password")return;
+      restaurar(el);
+      el.addEventListener("input",function(){salvar(el);});
+      el.addEventListener("change",function(){salvar(el);});
+    });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
+  setInterval(ligar,3000);
+})();
+</script>
 </body>
 </html>
