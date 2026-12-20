@@ -3878,8 +3878,11 @@ async function toggleSpectator() {
     if (entry) entry.room = data;
     renderSpectatorBox();
     toast(next
-      ? "🔴 Transmissão ligada! Copie o link e mande para a galera assistir."
+      ? "🔴 Transmissão ligada e gravação da sessão iniciada! Copie o link e mande para a galera assistir."
       : "Transmissão encerrada. A mesa voltou a ser só de quem joga.");
+    if (next && typeof toggleSessionRec === "function" && (!sessRecorder || sessRecorder.state === "inactive")) {
+      toggleSessionRec();
+    }
     jerusaEvent("bounce", next ? JERUSA_AO_VIVO : JERUSA_AO_VIVO_FIM, null, true);
   } catch (err) {
     toast(friendlyError(err, "Não consegui mudar a transmissão. Se o banco ainda não tiver a migração de transmissão, rode o arquivo migracao-transmissao.sql no Supabase."), true);
