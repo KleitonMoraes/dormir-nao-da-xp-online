@@ -735,6 +735,7 @@
       <h2 id="roomTitle">Sala</h2>
       <p class="meta" id="roomBadges" style="margin:0"></p>
       <p class="sub" id="roomSystemText" style="margin:10px 0 0"></p>
+      <div id="recapBox" class="card hidden" style="margin:14px 0 0"></div>
       <div id="roomRulesBox" class="card hidden" style="margin:14px 0 0">
         <h3>📜 Regras personalizadas da mesa</h3>
         <div class="prewrap" id="roomRulesContent"></div>
@@ -855,7 +856,7 @@
 
     <section class="panel" style="margin-top:18px" id="sessionPanel">
       <h3 style="margin-top:0">🎙️ Gravar a sessão (podcast da mesa)</h3>
-      <p class="meta" style="margin:0">Para mesa presencial ou online: deixe o celular ou o computador no meio da mesa, aperte <b>Começar a gravar a sessão</b> e joguem. Grava pelo microfone do aparelho, sem limite de 5 minutos, com pausa. Ao parar, dá para ouvir, <b>baixar o arquivo</b>, <b>mandar no WhatsApp</b> e <b>salvar na sala</b> junto da crônica — é esse material que depois vira podcast, audiobook e livro. Avise a mesa antes de gravar.</p>
+      <p class="meta" style="margin:0">Para mesa presencial ou online: deixe o celular ou o computador no meio da mesa, aperte <b>Começar a gravar a sessão</b> e joguem. Grava pelo microfone do aparelho, sem limite de 5 minutos, com pausa. Ao parar, ela <b>salva sozinha na sala</b> junto da crônica e fica guardada neste aparelho até confirmar o envio; também dá para ouvir, <b>baixar o arquivo</b> e <b>mandar no WhatsApp</b> — é esse material que depois vira podcast, audiobook e livro. Avise a mesa antes de gravar.</p>
       <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:9px">
         <button class="btn" type="button" id="btnSessionRec">🔴 Começar a gravar a sessão</button>
         <button class="btn ghost hidden" type="button" id="btnSessionPause">⏸️ Pausar</button>
@@ -871,7 +872,7 @@
           <button class="btn small" type="button" id="btnSessionSave">💾 Salvar na sala (crônica)</button>
           <button class="btn danger small" type="button" id="btnSessionDiscard">Descartar</button>
         </div>
-        <p class="meta" style="margin:8px 0 0">Sessão longa gera arquivo grande: baixar e mandar no WhatsApp funciona sempre; salvar na sala pode demorar ou falhar em conexão fraca — nesse caso baixe e guarde o arquivo.</p>
+        <p class="meta" style="margin:8px 0 0">A gravação fica guardada neste aparelho até o envio confirmar. Se a internet falhar, reabra esta sala e aperte <b>Salvar na sala</b> de novo — não precisa regravar.</p>
       </div>
       <details style="margin-top:14px">
         <summary><b>✅ Checklist de teste de hoje (presencial + online)</b></summary>
@@ -2393,6 +2394,7 @@ async function openRoom(room, role) {
   jerusaEvent("wiggle", JERUSA_BOAS_VINDAS, null, true);
   window.scrollTo({ top: 0 });
   await refreshRoom(true);
+  sessRestorePending();
   startRoomSync();
 }
 function closeRoom() {
@@ -2812,7 +2814,42 @@ function fileIcon(f) {
   if (/^audio\//.test(mime)) return "🎧";
   return "📄";
 }
+
+function renderRecap() {
+  const box = $("recapBox");
+  if (!box || !currentRoom) return;
+  const items = historyItems().filter((i) => !(i.kind === "msg" && String(i.data.body || "").indexOf(RULES_MARKER) === 0));
+  if (!items.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  // Última sessão = último bloco de atividade (pausa maior que 6h separa sessões)
+  let start = items.length - 1;
+  while (start > 0 && (new Date(items[start].at) - new Date(items[start - 1].at)) <= 6 * 3600 * 1000) start--;
+  const sess = items.slice(start);
+  const msgs = sess.filter((i) => i.kind === "msg");
+  const rollsS = sess.filter((i) => i.kind === "roll");
+  const voices = sess.filter((i) => i.kind === "voice");
+  const files = sess.filter((i) => i.kind === "file");
+  const people = [...new Set(sess.map((i) => usernameOf(i.user_id)))];
+  const crits = rollsS.filter((i) => /d20/i.test(i.data.notation || "") && Number(i.data.result) >= 20);
+  const fails = rollsS.filter((i) => /d20/i.test(i.data.notation || "") && Number(i.data.result) <= 1);
+  const audioSecs = voices.reduce((a, i) => a + (Number(i.data.duration_seconds) || 0), 0);
+  const lastMsgs = msgs.slice(-3).map((i) =>
+    "<li><b>" + esc(usernameOf(i.user_id)) + ":</b> " + esc(String(i.data.body || "").slice(0, 180)) + "</li>").join("");
+  box.innerHTML = "<h3 style=\"margin-top:0\">📜 Na última sessão…</h3>" +
+    "<p class=\"meta\" style=\"margin:0\">" + esc(fmtDateTime(sess[0].at)) + " · " +
+      esc(people.join(", ")) + "</p>" +
+    "<p style=\"margin:10px 0 0\">A mesa registrou <b>" + msgs.length + " falas</b>, <b>" +
+      rollsS.length + " rolagens</b>" +
+      (crits.length ? ", <b>" + crits.length + " crítico(s) 🎉</b>" : "") +
+      (fails.length ? ", <b>" + fails.length + " falha(s) crítica(s) 💀</b>" : "") +
+      ", <b>" + voices.length + " áudio(s)</b>" +
+      (audioSecs ? " (" + esc(fmtDuration(audioSecs)) + " gravados)" : "") +
+      (files.length ? " e <b>" + files.length + " arquivo(s)</b>" : "") + ".</p>" +
+    (lastMsgs ? "<p class=\"meta\" style=\"margin:10px 0 4px\">Como a história parou (últimas falas):</p><ul style=\"margin:0;padding-left:20px;line-height:1.6\">" + lastMsgs + "</ul>" : "") +
+    "<p class=\"meta\" style=\"margin:10px 0 0\">Detalhes completos no Histórico da sala, mais abaixo. Rola o dado e enche a caneca!</p>";
+  box.classList.remove("hidden");
+}
 function renderHistory() {
+  renderRecap();
   const box = $("historyList");
   if (!box || !currentRoom) return;
   const q = ($("historySearch").value || "").trim().toLowerCase();
@@ -3187,7 +3224,34 @@ async function shareVoiceToWhatsApp(voiceId, btn) {
 
 
 /* ---------- Gravação longa da sessão (podcast da mesa) ---------- */
-let sessRecorder=null, sessStream=null, sessChunks=[], sessBlob=null, sessMime="", sessStartedAt=0, sessPausedMs=0, sessPauseAt=0, sessTimer=null;
+let sessRecorder=null, sessStream=null, sessChunks=[], sessBlob=null, sessMime="", sessStartedAt=0, sessPausedMs=0, sessPauseAt=0, sessTimer=null, sessSaved=false, sessPersistTimer=null;
+function sessDb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("caneca-e-dado",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("gravacoes");
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function sessPersist(state){ try{ if(!currentRoom||!currentProfile) return;
+  const db=await sessDb(); const blob=sessBlob||(sessChunks.length?new Blob(sessChunks,{type:sessMime||"audio/webm"}):null);
+  if(!blob||!blob.size) return;
+  await new Promise((res,rej)=>{ const tx=db.transaction("gravacoes","readwrite");
+    tx.objectStore("gravacoes").put({blob:blob,mime:sessMime,roomId:currentRoom.id,userId:currentProfile.id,
+      duration:Math.max(1,sessElapsed()),state:state||"pronta",at:Date.now()},"pendente");
+    tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){} }
+async function sessClearPersist(){ try{ const db=await sessDb();
+  await new Promise((res)=>{ const tx=db.transaction("gravacoes","readwrite");
+    tx.objectStore("gravacoes").delete("pendente"); tx.oncomplete=res; tx.onerror=res; }); }catch(e){} }
+async function sessRestorePending(){ try{ if(!currentRoom||!currentProfile||sessBlob) return;
+  const db=await sessDb();
+  const rec=await new Promise((res)=>{ const rq=db.transaction("gravacoes").objectStore("gravacoes").get("pendente");
+    rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); });
+  if(!rec||!rec.blob||rec.roomId!==currentRoom.id||rec.userId!==currentProfile.id) return;
+  sessBlob=rec.blob; sessMime=rec.mime||rec.blob.type||"audio/webm"; sessSaved=false;
+  sessStartedAt=Date.now()-(Number(rec.duration)||1)*1000; sessPausedMs=0; sessPauseAt=Date.now();
+  $("sessionAudio").src=URL.createObjectURL(sessBlob);
+  $("sessionPreview").classList.remove("hidden");
+  $("sessionHint").textContent="⚠️ Gravação recuperada neste aparelho ("+(sessBlob.size/1048576).toFixed(1)+" MB) que ainda não entrou na sala. Aperte Salvar na sala para enviar — ou Baixar para guardar o arquivo.";
+  toast("Achei uma gravação guardada neste aparelho que não tinha sido salva. Ela está no painel Gravar a sessão.");
+ }catch(e){} }
+window.addEventListener("beforeunload",(e)=>{
+  if((sessRecorder&&sessRecorder.state!=="inactive")||(sessBlob&&!sessSaved)){ e.preventDefault(); e.returnValue=""; } });
 function sessElapsed(){ return Math.floor(((sessPauseAt||Date.now())-sessStartedAt-sessPausedMs)/1000); }
 function fmtHMS(s){ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); }
 async function toggleSessionRec(){
@@ -3195,13 +3259,13 @@ async function toggleSessionRec(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ toast("Este navegador não grava áudio. Use Chrome ou Safari atualizado.",true); return; }
   try{ sessStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(err){ toast(err&&err.name==="NotAllowedError"?"Microfone bloqueado. Libere nas permissões do navegador.":"Não consegui abrir o microfone.",true); return; }
-  sessMime=pickAudioMime(); sessChunks=[]; sessBlob=null; sessPausedMs=0; sessPauseAt=0;
-  try{ sessRecorder=sessMime?new MediaRecorder(sessStream,{mimeType:sessMime,audioBitsPerSecond:64000}):new MediaRecorder(sessStream); }
+  sessMime=pickAudioMime(); sessChunks=[]; sessBlob=null; sessSaved=false; sessPausedMs=0; sessPauseAt=0;
+  try{ sessRecorder=sessMime?new MediaRecorder(sessStream,{mimeType:sessMime,audioBitsPerSecond:32000}):new MediaRecorder(sessStream); }
   catch(e){ sessRecorder=new MediaRecorder(sessStream); }
   sessMime=sessRecorder.mimeType||sessMime||"audio/webm";
   sessRecorder.addEventListener("dataavailable",ev=>{ if(ev.data&&ev.data.size) sessChunks.push(ev.data); });
   sessRecorder.addEventListener("stop",()=>{
-    if(sessTimer){clearInterval(sessTimer);sessTimer=null;}
+    if(sessTimer){clearInterval(sessTimer);sessTimer=null;} if(sessPersistTimer){clearInterval(sessPersistTimer);sessPersistTimer=null;}
     if(sessStream){sessStream.getTracks().forEach(t=>t.stop());sessStream=null;}
     sessBlob=new Blob(sessChunks,{type:sessMime});
     $("btnSessionRec").textContent="🔴 Começar a gravar a sessão"; $("btnSessionRec").classList.remove("recording");
@@ -3209,8 +3273,9 @@ async function toggleSessionRec(){
     if(!sessBlob.size){ toast("A gravação ficou vazia. Fale perto do microfone e tente de novo.",true); sessBlob=null; return; }
     $("sessionAudio").src=URL.createObjectURL(sessBlob);
     $("sessionPreview").classList.remove("hidden");
-    $("sessionHint").textContent="Duração "+fmtHMS(sessElapsed())+" · "+(sessBlob.size/1048576).toFixed(1)+" MB. Baixe para guardar o podcast da sessão.";
-    toast("Sessão gravada! 🎙️ Baixe ou mande no WhatsApp.");
+    $("sessionHint").textContent="Duração "+fmtHMS(sessElapsed())+" · "+(sessBlob.size/1048576).toFixed(1)+" MB. Salvando na sala automaticamente…";
+    toast("Sessão gravada! 🎙️ Salvando na sala…");
+    sessPersist("pronta").then(()=>saveSessionToRoom(true));
   });
   sessRecorder.start(1000); sessStartedAt=Date.now();
   $("btnSessionRec").textContent="⏹️ Parar e finalizar a sessão"; $("btnSessionRec").classList.add("recording");
@@ -3219,6 +3284,7 @@ async function toggleSessionRec(){
   const t=$("sessionTime"); t.textContent="0:00:00"; t.classList.remove("hidden");
   $("sessionHint").textContent="Gravando… deixe o aparelho no meio da mesa e não feche esta página.";
   sessTimer=setInterval(()=>{ t.textContent=fmtHMS(sessElapsed()); },500);
+  sessPersistTimer=setInterval(()=>sessPersist("gravando"),15000);
 }
 function toggleSessionPause(){
   if(!sessRecorder) return;
@@ -3227,18 +3293,29 @@ function toggleSessionPause(){
 }
 function sessFilename(){ const d=new Date(); return "dormir-nao-da-xp-sessao-"+d.toISOString().slice(0,10)+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"."+audioExt(sessMime); }
 function downloadSession(){ if(!sessBlob) return; const url=URL.createObjectURL(sessBlob); const a=document.createElement("a"); a.href=url; a.download=sessFilename(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
-async function saveSessionToRoom(){
-  if(!sessBlob||!currentRoom) return;
+async function saveSessionToRoom(auto){
+  if(!sessBlob||!currentRoom||sessSaved) return;
   const ext=audioExt(sessMime); const path=currentRoom.id+"/"+currentProfile.id+"/sessao-"+Date.now()+"."+ext;
   busy($("btnSessionSave"),true,"Salvando…");
-  try{
-    const up=await sb.storage.from("room-audios").upload(path,sessBlob,{contentType:sessMime||sessBlob.type,upsert:false});
-    if(up.error) throw up.error;
-    const {data,error}=await sb.from("voice_messages").insert({room_id:currentRoom.id,user_id:currentProfile.id,storage_path:path,duration_seconds:Math.max(1,sessElapsed())}).select().single();
-    if(error){ try{await sb.storage.from("room-audios").remove([path]);}catch(e){} throw error; }
-    addVoiceMessage(data); toast("Sessão salva na sala, junto da crônica! 📜");
-  }catch(err){ toast("Não consegui salvar na sala (arquivo grande ou conexão). Baixe a gravação para não perder.",true); }
-  finally{ busy($("btnSessionSave"),false); }
+  let lastErr=null;
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      const up=await sb.storage.from("room-audios").upload(path,sessBlob,{contentType:sessMime||sessBlob.type,upsert:true});
+      if(up.error) throw up.error;
+      const {data,error}=await sb.from("voice_messages").insert({room_id:currentRoom.id,user_id:currentProfile.id,storage_path:path,duration_seconds:Math.max(1,sessElapsed())}).select().single();
+      if(error) throw error;
+      sessSaved=true; await sessClearPersist();
+      addVoiceMessage(data); renderHistory();
+      $("sessionHint").textContent="✅ Sessão salva na sala, junto da crônica. Pode fechar a página sem perder.";
+      toast("Sessão salva na sala, junto da crônica! 📜");
+      busy($("btnSessionSave"),false); return;
+    }catch(err){ lastErr=err; if(attempt<3) await new Promise(r=>setTimeout(r,attempt*2500)); }
+  }
+  await sessPersist("pronta");
+  const detalhe=(lastErr&&(lastErr.message||lastErr.error||""))||"";
+  $("sessionHint").textContent="⚠️ Ainda não entrou na sala, mas está guardada neste aparelho. Confira a internet e aperte Salvar na sala de novo, ou baixe o arquivo."+(detalhe?" ("+detalhe+")":"");
+  toast("Não consegui salvar na sala agora. A gravação ficou guardada neste aparelho — tente Salvar de novo ou baixe.",true);
+  busy($("btnSessionSave"),false);
 }
 
 async function loadRolls() {
@@ -3753,7 +3830,7 @@ function wire() {
   $("btnSessionDownload").addEventListener("click", downloadSession);
   $("btnSessionWhats").addEventListener("click", () => { if (sessBlob) shareAudioToWhatsApp(sessBlob, sessFilename()); });
   $("btnSessionSave").addEventListener("click", saveSessionToRoom);
-  $("btnSessionDiscard").addEventListener("click", () => { sessBlob=null; sessChunks=[]; $("sessionPreview").classList.add("hidden"); });
+  $("btnSessionDiscard").addEventListener("click", () => { sessBlob=null; sessChunks=[]; sessSaved=false; sessClearPersist(); $("sessionPreview").classList.add("hidden"); });
   $("btnSendVoice").addEventListener("click", sendVoiceMessage);
   $("btnDiscardVoice").addEventListener("click", () => {
     resetRecorder();
