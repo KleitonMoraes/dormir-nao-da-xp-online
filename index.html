@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Dormir Não Dá XP — Online</title>
+<title>Caneca & Dado — Online</title>
 <style>
   :root{
     --bg:#140d06; --bg2:#1d1207; --panel:#2a1a0c; --panel2:#35220f;
@@ -212,7 +212,7 @@
     font-size:clamp(13.5px,3.4vw,16px);text-shadow:0 1px 3px #000}
   .taverna-jerusa{position:absolute;right:12px;bottom:0;z-index:2;width:min(300px,44vw);
     background:none;border:none;padding:0;cursor:pointer;text-align:center}
-  .taverna-jerusa img{width:100%;height:min(360px,58vw);object-fit:cover;object-position:top center;
+  .taverna-jerusa img{width:100%;height:auto;max-height:min(460px,72vw);object-fit:contain;object-position:bottom center;
     border-radius:16px 16px 0 0;border:3px solid #b5d69a;border-bottom:none;display:block;
     box-shadow:0 10px 26px rgba(0,0,0,.65);
     animation:jerusa-breathe 3.8s ease-in-out infinite;transform-origin:50% 88%}
@@ -390,6 +390,19 @@
     justify-content:center;font-size:26px;font-weight:700;color:#ffeec4;
     background:radial-gradient(circle at 35% 30%,#8a5a17,#4a2f0c);border:2px solid var(--gold2)}
   .char-img-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  /* ---------- VIP / admin ---------- */
+  .vip-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#d9a441,#a8741f);
+    color:#241503;font-weight:800;font-size:12.5px;border-radius:999px;padding:3px 10px;letter-spacing:.4px;
+    box-shadow:0 2px 8px rgba(217,164,65,.45)}
+  .vip-badge.admin{background:linear-gradient(180deg,#e8c877,#c99a35)}
+  .vip-plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  @media(max-width:560px){.vip-plans{grid-template-columns:1fr}}
+  .vip-plan{border:1px solid var(--gold2);border-radius:14px;padding:16px;background:rgba(217,164,65,.07)}
+  .vip-plan .price{font-size:30px;font-weight:800;color:var(--gold);line-height:1.1}
+  .vip-plan .per{color:var(--muted);font-size:14px}
+  .vip-benefits{margin:10px 0 0;padding-left:20px;line-height:1.65;color:var(--ink)}
+  .vip-status{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:rgba(0,0,0,.28)}
+  .vip-status.on{border-color:var(--gold);background:rgba(217,164,65,.10)}
 </style>
 </head>
 <body>
@@ -397,8 +410,8 @@
 
   <header class="banner">
     <div class="crest" aria-hidden="true">⚔ 🍺 ⚔</div>
-    <h1>Dormir Não Dá XP</h1>
-    <p>A taverna online onde a mesa se reúne — quem dorme, perde a aventura.</p>
+    <h1>Caneca & Dado</h1>
+    <p>A taverna online onde a mesa se reúne — Rola o dado e enche a caneca!.</p>
     <div class="rule" aria-hidden="true"></div>
   </header>
 
@@ -431,7 +444,7 @@
   <section id="viewAuth" class="panel hidden">
     <div class="taverna-hero">
       <div class="taverna-hero-text">
-        <p class="eyebrow">🍺 Dormir Não Dá XP apresenta</p>
+        <p class="eyebrow">🍺 Caneca & Dado apresenta</p>
         <h2>Taverna do Porco Saltitante Leiteiro</h2>
         <p>Entra, aventureiro: a lareira está acesa, o leite está gelado e a Jerusa
           está de olho em quem chega. Clica nela e conversa por mensagem ou por áudio.</p>
@@ -506,7 +519,7 @@
         <input id="signupTerms" type="checkbox" required />
         <label for="signupTerms">Li e aceito os
           <button class="linklike" type="button" data-open-terms>Direitos de imagem e das histórias</button>:
-          autorizo o Dormir Não Dá XP a guardar, mostrar nas salas e usar o histórico de jogo,
+          autorizo o Caneca & Dado a guardar, mostrar nas salas e usar o histórico de jogo,
           as histórias, personagens, imagens e áudios que eu criar ou enviar, vinculados ao aplicativo.</label>
       </div>
       <button class="btn wide" type="submit" id="btnSignup">Criar conta e entrar</button>
@@ -535,7 +548,7 @@
   <!-- Área do jogador -->
   <main id="viewApp" class="hidden">
     <div class="userbar">
-      <span class="who">🍺 Boa noite, <b id="userGreeting">aventureiro</b></span>
+      <span class="who">🍺 Boa noite, <b id="userGreeting">aventureiro</b> <span id="vipBadge" class="vip-badge hidden">👑 VIP</span> <span id="adminBadge" class="vip-badge admin hidden">🛡️ Admin</span></span>
       <span class="spacer"></span>
       <button class="btn ghost small" type="button" id="btnLogout">Sair</button>
     </div>
@@ -544,6 +557,7 @@
       <button type="button" data-tab="personagens" class="on">🧙 Personagens</button>
       <button type="button" data-tab="salas">🏰 Salas</button>
       <button type="button" data-tab="regras">📜 Regras</button>
+      <button type="button" data-tab="vip">👑 VIP</button>
     </div>
 
     <!-- Personagens -->
@@ -719,6 +733,81 @@
           <button class="btn" type="submit" id="btnRuleSave">Salvar regras</button>
         </div>
       </form>
+    </section>
+
+    <!-- VIP / admin -->
+    <section id="tab-vip" class="panel tabpane hidden">
+      <h2>👑 Caneca &amp; Dado VIP — Lenda da Taverna</h2>
+      <p class="sub">O básico continua <b>grátis para sempre</b>: login, salas, chat, dados,
+        ficha, regras e gravação básica. O VIP é o extra para quem vive na taverna —
+        sem dado viciado e sem vantagem na rolagem. Rola o dado e enche a caneca!</p>
+
+      <div id="vipStatus" class="vip-status" aria-live="polite">
+        <span class="meta">Conferindo seu status VIP…</span>
+      </div>
+
+      <ul class="vip-benefits">
+        <li>🎲 Dados especiais, dado dourado da caneca e efeito de crítico/falha</li>
+        <li>👑 Selo VIP na mesa, nome dourado no chat e título “Lenda da Taverna”</li>
+        <li>🖼️ Molduras, fundos de personagem e taverna personalizada</li>
+        <li>🎙️ Gravação estendida e crônica bonita para compartilhar</li>
+        <li>🪓 Jerusa VIP: frases exclusivas e personagem com arte caprichada</li>
+        <li>🏰 Salas maiores, transmissão com a logo da mesa e aventura pronta todo mês</li>
+      </ul>
+
+      <div class="vip-plans">
+        <div class="vip-plan">
+          <h3>VIP mensal</h3>
+          <div class="price">R$ 9,90</div>
+          <p class="per">por mês, cancela quando quiser</p>
+          <button class="btn wide" type="button" disabled title="Assinatura ainda não liberada">Assinar — em breve na Play Store</button>
+        </div>
+        <div class="vip-plan">
+          <h3>VIP vitalício</h3>
+          <div class="price">R$ 29,90</div>
+          <p class="per">uma vez, libera para sempre na sua conta</p>
+          <button class="btn wide" type="button" disabled title="Compra ainda não liberada">Comprar — em breve na Play Store</button>
+        </div>
+      </div>
+      <p class="hint">A compra ainda não está liberada: ela entra junto com o app na Play Store.
+        Nada é cobrado por aqui agora.</p>
+
+      <form id="vipRedeemForm" class="card">
+        <h3>🍺 Tenho a senha da mesa</h3>
+        <p class="meta">O pessoal do canal que joga com o dono da taverna pode liberar o VIP
+          digitando a senha da mesa. Ela é conferida no servidor e nunca fica salva no aparelho.</p>
+        <label for="vipSenhaMesa">Senha da mesa</label>
+        <input id="vipSenhaMesa" type="password" autocomplete="off" maxlength="80"
+               placeholder="Digite a senha que a mesa te passou" />
+        <button class="btn wide" type="submit" id="btnVipRedeem">Liberar meu VIP</button>
+        <div class="formerr" id="vipRedeemError" role="alert"></div>
+      </form>
+
+      <div id="adminPanel" class="card hidden">
+        <h3>🛡️ Painel do administrador</h3>
+        <p class="meta" id="adminOverview">Carregando informações do VIP…</p>
+
+        <form id="adminCodeForm">
+          <label for="adminNovaSenha">Nova senha VIP da mesa</label>
+          <input id="adminNovaSenha" type="password" autocomplete="new-password" maxlength="80"
+                 placeholder="Crie uma senha só da mesa (mín. 6 caracteres)" />
+          <label for="adminLimiteUsos">Limite de pessoas que podem usar (0 = sem limite)</label>
+          <input id="adminLimiteUsos" type="number" min="0" max="100000" value="20" />
+          <button class="btn wide" type="submit" id="btnAdminCode">Trocar a senha da mesa</button>
+          <p class="hint">Ao trocar, a senha antiga para de funcionar na hora e a contagem de usos recomeça.</p>
+        </form>
+
+        <form id="adminGrantForm">
+          <label for="adminGrantEmail">Liberar VIP vitalício para um jogador (e-mail da conta dele)</label>
+          <input id="adminGrantEmail" type="email" autocomplete="off" placeholder="jogador@email.com" />
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" type="submit" id="btnAdminGrant">Liberar VIP</button>
+            <button class="btn danger small" type="button" id="btnAdminRevoke">Tirar VIP</button>
+          </div>
+        </form>
+        <div class="formerr" id="adminError" role="alert"></div>
+        <div id="adminGrantsList" class="meta" style="margin-top:12px"></div>
+      </div>
     </section>
   </main>
 
@@ -946,7 +1035,7 @@
   </main>
 
   <footer>
-    Dormir Não Dá XP — a aventura acontece para quem fica acordado.<br />
+    Caneca & Dado — a aventura acontece para quem fica acordado.<br />
     Feito para jogar com a galera, de qualquer celular ou computador.<br />
     <button class="linklike" type="button" data-open-terms>Direitos de imagem e das histórias</button><br />
     <span style="font-size:12px">Dungeons &amp; Dragons é marca da Wizards of the Coast; este é um aplicativo de fãs, sem afiliação oficial.</span>
@@ -1024,7 +1113,7 @@
 <div class="modalback hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
   <div class="modal">
     <h2 id="termsTitle">📜 Direitos de imagem e das histórias</h2>
-    <p>Ao criar conta e usar o <b>Dormir Não Dá XP</b>, você concorda com o seguinte:</p>
+    <p>Ao criar conta e usar o <b>Caneca & Dado</b>, você concorda com o seguinte:</p>
     <ul>
       <li>Você <b>autoriza o aplicativo</b> a armazenar, exibir dentro das salas e usar o
         <b>histórico de jogo</b> (mensagens, áudios e rolagens), as <b>histórias</b>, os
@@ -1040,12 +1129,12 @@
         e animação</b> das histórias da mesa, com crédito aos criadores.</li>
       <li>Os <b>direitos autorais do conteúdo original que você criou continuam sendo seus</b> —
         esta autorização não transfere a propriedade das suas criações para o aplicativo;
-        ela apenas permite o uso descrito acima, vinculado ao Dormir Não Dá XP.</li>
-      <li>O <b>nome, a marca e as artes oficiais</b> do Dormir Não Dá XP pertencem ao
+        ela apenas permite o uso descrito acima, vinculado ao Caneca & Dado.</li>
+      <li>O <b>nome, a marca e as artes oficiais</b> do Caneca & Dado pertencem ao
         aplicativo e ao seu criador, Kleiton, e não podem ser usados fora do jogo sem autorização.</li>
     </ul>
     <p>Em resumo: suas histórias continuam suas, e o jogo pode guardá-las, mostrá-las na mesa
-      e usá-las para divulgar e melhorar o Dormir Não Dá XP, com o seu crédito.</p>
+      e usá-las para divulgar e melhorar o Caneca & Dado, com o seu crédito.</p>
     <p class="meta">Dungeons &amp; Dragons é marca da Wizards of the Coast; este é um aplicativo
       de fãs, sem afiliação oficial. As listas de espécies, classes e subclasses trazem apenas
       os nomes das opções para o jogador escolher na ficha.</p>
@@ -1074,7 +1163,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 window.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
 
 /* ================================================================
-   Dormir Não Dá XP — Online
+   Caneca & Dado — Online
    App de página única ligado ao Supabase (Auth + Postgres + RLS).
    Tabelas: profiles, characters, rooms, room_members, messages,
    dice_rolls, rule_sets.
@@ -1136,6 +1225,7 @@ let jerusaLastText = "";       // texto pronto para enviar ao chat
 let spectatorCode = "";        // codigo ?assistir=... (modo espectador)
 let spectatorTimer = null;
 let spectatorSignature = "";
+let vipState = { is_admin: false, is_vip: false, source: null, expires_at: null, loaded: false };
 /* Voz ao vivo (WebRTC mesh) */
 let voiceActive = false;
 let voiceChannel = null;
@@ -1456,7 +1546,7 @@ function charDataFromForm() {
 function copyDrawingRequest(d) {
   const name = (d && d.name) || "meu personagem";
   const lines = [
-    "🎨 Jerusa, desenha meu personagem do Dormir Não Dá XP!",
+    "🎨 Jerusa, desenha meu personagem do Caneca & Dado!",
     "Nome: " + name,
     d && d.race ? "Raça/espécie: " + d.race : "",
     d && d.cls ? "Classe: " + d.cls + (d.sub ? " (" + d.sub + ")" : "") : "",
@@ -1867,7 +1957,7 @@ $("jerusaFloat").addEventListener("click", () => {
    Zoação de mesa de RPG; xingamento só censurado com símbolos, estilo
    desenho animado — nunca palavrão por extenso. {nome} é trocado na hora. */
 const JERUSA_FRASES = [
-  "Quem dorme não dá XP, magrelo. Fica de olho na mesa!",
+  "Rola o dado e enche a caneca, magrelo. Fica de olho na mesa!",
   "Já rolou os dados hoje ou tá só fazendo pose?",
   "Jerusa tá de olho. E Jerusa não pisca.",
   "Se o mestre sorrir, corre. Confia na Jerusa.",
@@ -1932,7 +2022,7 @@ const JERUSA_FALHA = [
   "UM?! P#$% do dado! Levanta, sacode a poeira e rola de novo, {nome}!",
   "C@r@mb@, {nome}... o dado te odeia hoje. Jerusa também tá quase.",
   "UM NATURAL. A mesa inteira viu. Eu vi. O goblin viu e riu.",
-  "P#rr@, {nome}! Nem dormindo eu rolo tão mal. E olha que dormir não dá XP.",
+  "P#rr@, {nome}! Nem dormindo eu rolo tão mal. E olha que eu rolo o dado e encho a caneca.",
   "Isso foi um ataque ou um pedido de desculpas pro monstro, {nome}?",
   "M@ldit@ dado traidor! Troca esse dado, {nome}, ele tá possuído.",
   "UM! Jerusa vai fingir que não viu. Mentira, viu e vai contar pra todo mundo.",
@@ -1977,7 +2067,7 @@ const JERUSA_CLIQUE = [
   "Não sou botão de taverna, mas pra ti eu abro exceção.",
   "Fala comigo, aventureiro. A mesa tá ouvindo e eu também.",
   "Cutucou, agora não foge: quer encontro, NPC ou conselho de orc?",
-  "Jerusa presente! Quem dorme perde, quem chama a Jerusa ganha.",
+  "Jerusa presente! Rola o dado e enche a caneca, quem chama a Jerusa ganha.",
   "Tá bom, tá bom, atenção total pra ti. Não acostuma.",
 ];
 const JERUSA_MENSAGEM = [
@@ -1993,12 +2083,12 @@ const JERUSA_MEMBRO = [
   "{nome} chegou! Mais um pra dividir o tesouro... e o perigo.",
   "Entra, {nome}, entra! A Jerusa já separou uma caneca pra ti.",
   "Reforço na mesa: {nome}! Agora o monstro que se preocupe.",
-  "{nome} na área! Quem dorme perde, quem chega joga.",
+  "{nome} na área! Rola o dado e enche a caneca!.",
   "Bem-vindo, {nome}. Regra um: não dorme. Regra dois: rola direito.",
 ];
 const JERUSA_BOAS_VINDAS = [
   "Bem-vindo à mesa, magrelo! Jerusa de olho em tudo — toca em mim se precisar.",
-  "Chegou! Senta, rola o dado e não dorme, que dormir não dá XP.",
+  "Chegou! Senta, rola o dado e Rola o dado e enche a caneca!.",
   "A taverna abriu pra ti, aventureiro. Jerusa já tá vigiando a mesa.",
   "Entrou na sala, entrou na história. Bora fazer ela valer a pena!",
   "Jerusa presente e de olho. Qualquer coisa, cutuca a orc aqui.",
@@ -2058,7 +2148,7 @@ const JERUSA_VIDEO = [
   "Ligou a câmera, virou estrela da mesa. Aproveita!",
 ];
 const JERUSA_OCIOSA = [
-  "Dormiram? Quem dorme não dá XP! Acorda, mesa!",
+  "Dormiram? Rola o dado e enche a caneca! Acorda, mesa!",
   "Silêncio demais... Jerusa tá quase cochilando e a culpa é de vocês.",
   "Alguém rola um dado aí ou a Jerusa rola a mesa inteira!",
   "A taverna tá quieta, o monstro tá entediado. Mexam-se!",
@@ -2099,6 +2189,7 @@ function jerusaFloatVisible() {
   return !!(jf && !jf.classList.contains("hidden"));
 }
 function jerusaSay(text, ms) {
+  text = String(text || "").split("{nome}").join((currentProfile && currentProfile.username) || "aventureiro");
   const bubble = $("jerusaBubble");
   if (!bubble || !jerusaFloatVisible()) return;
   bubble.textContent = text;
@@ -2157,17 +2248,16 @@ function jerusaReactRoll(r) {
     : (Array.isArray(r.detail) ? r.detail : null);
   const who = currentProfile && r.user_id === currentProfile.id
     ? "magrelo" : (usernameOf(r.user_id) || "aventureiro");
-  const single = count === 1 && dados && dados.length === 1 ? dados[0]
-    : (count === 1 && !dados ? Number(r.result) : null);
-  if (sides === 20 && dados && dados.indexOf(1) !== -1 && dados.indexOf(20) === -1) {
+  const natural = count === 1 && dados && dados.length === 1 ? dados[0] : null;
+  if (sides === 20 && natural === 1) {
     jerusaEvent("shake", JERUSA_FALHA, { nome: who }, true);
-  } else if (dados && dados.indexOf(sides) !== -1 && (sides === 20 || count === 1)) {
+  } else if (sides === 20 && natural === 20) {
     jerusaEvent("bounce", JERUSA_CRITICO, { nome: who }, true);
-  } else if (single !== null && single === sides) {
-    jerusaEvent("bounce", JERUSA_CRITICO, { nome: who }, true);
-  } else if (sides === 20 && single !== null && single >= 15 && single <= 19) {
+  } else if (natural !== null && natural === sides) {
     jerusaEvent("wiggle", JERUSA_ALTA, { nome: who }, false);
-  } else if (sides === 20 && single !== null && single >= 2 && single <= 5) {
+  } else if (sides === 20 && natural !== null && natural >= 15 && natural <= 19) {
+    jerusaEvent("wiggle", JERUSA_ALTA, { nome: who }, false);
+  } else if (sides === 20 && natural !== null && natural >= 2 && natural <= 5) {
     jerusaEvent("shake", JERUSA_BAIXA, { nome: who }, false);
   } else {
     jerusaLastEventAt = Date.now();
@@ -2224,7 +2314,7 @@ function jerusaFinish() {
     " " + cls.id.toLowerCase() + " que " + race.flavor + ". No caminho, " + cls.hook + ". " +
     "De estilo " + style.id.toLowerCase() + ", " + style.trait + ". " +
     "Agora vaga de taverna em taverna atrás de uma mesa, uma missão e uma boa história — " +
-    "porque dormir, todo mundo sabe, não dá XP.";
+    "porque o lema da casa é: rola o dado e enche a caneca!.";
   editingCharId = null;
   $("charFormTitle").textContent = "Novo personagem (montado pela Jerusa)";
   $("btnCharSave").textContent = "Salvar personagem";
@@ -2232,7 +2322,7 @@ function jerusaFinish() {
   fillCharForm({ name, race: race.id, class: cls.id, level: 1, attributes: attrs, story });
   $("jerusaText").textContent = "Pronto! " + name + ", " + race.id.toLowerCase() + " " +
     cls.id.toLowerCase() + " de respeito. Preenchi a ficha aqui embaixo — mexe no que quiser e salva. " +
-    "E vê se não dorme na primeira sessão, ouviu?";
+    "E rola o dado e enche a caneca, ouviu?";
   $("jerusaStep").textContent = "Herói montado ✔";
   $("jerusaOptions").innerHTML =
     '<button type="button" id="jerusaAgain"><b>Montar outro</b><span>Jerusa não se cansa</span></button>';
@@ -2285,6 +2375,12 @@ function renderRooms() {
     b.addEventListener("click", () => twoStep(b, "Sair mesmo?", () => leaveRoom(b.dataset.leaveRoom))));
 }
 async function leaveRoom(roomId) {
+  const entry = myRooms.find((r) => r.room.id === roomId);
+  if (entry && entry.room.owner_id === currentProfile.id) {
+    toast("Você é o dono/mestre desta sala: transfira o mestre para um jogador ou exclua a sala antes de sair, para a mesa não ficar órfã.", true);
+    openRoom(entry.room, entry.role);
+    return;
+  }
   try {
     const { error } = await sb.from("room_members").delete()
       .eq("room_id", roomId).eq("user_id", currentProfile.id);
@@ -2398,6 +2494,10 @@ async function openRoom(room, role) {
   startRoomSync();
 }
 function closeRoom() {
+  if (sessRecorder && sessRecorder.state !== "inactive") {
+    toast("Você saiu da sala gravando: parei a gravação e ela fica amarrada à sala de origem para salvar.", true);
+    try { sessRecorder.stop(); } catch (e) {}
+  }
   leaveVoice();
   stopRoomSync();
   jerusaInRoom = false; jerusaLastHelp = null; jerusaLastText = "";
@@ -2416,7 +2516,6 @@ function renderJerusaRoomButton() {
   const img = btn.querySelector("img");
   if (img && typeof JERUSA_AVATAR !== "undefined") img.src = JERUSA_AVATAR;
 }
-function jerusaPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function jerusaNum(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
 
 const JERUSA_ENCONTROS = [
@@ -2505,7 +2604,7 @@ function jerusaGenResumo() {
   const msgs = messages.filter((m) => !(m.body || "").startsWith(RULES_MARKER));
   const nomes = members.map((m) => usernameOf(m.user_id));
   if (!msgs.length && !rolls.length && !voiceMessages.length) {
-    return "Resumo da sessão: a mesa ainda está no aquecimento — nenhuma mensagem, rolagem ou áudio por aqui. Bora começar essa aventura, que dormir não dá XP!";
+    return "Resumo da sessão: a mesa ainda está no aquecimento — nenhuma mensagem, rolagem ou áudio por aqui. Bora começar essa aventura: rola o dado e enche a caneca!";
   }
   const ultimas = msgs.slice(-6).map((m) =>
     usernameOf(m.user_id) + ": \"" + String(m.body || "").slice(0, 90) + "\"");
@@ -2642,14 +2741,80 @@ async function loadMembers() {
       "</span>" +
       '<span class="spacer"></span>' +
       (m.role === "mestre" ? '<span class="badge red">Mestre</span>' : '<span class="badge green">Jogador</span>') +
+      (isRoomOwner() && !mine
+        ? ' <button class="btn ghost small" type="button" data-transfer-master="' + m.user_id + '">Tornar mestre</button>' +
+          ' <button class="btn danger small" type="button" data-kick-member="' + m.user_id + '">Expulsar</button>'
+        : "") +
       "</li>";
   }).join("") || '<li class="empty">Ninguém aqui ainda.</li>';
+  $("memberList").querySelectorAll("[data-kick-member]").forEach((b) =>
+    b.addEventListener("click", () => twoStep(b, "Expulsar mesmo?", () => kickMember(b.dataset.kickMember))));
+  $("memberList").querySelectorAll("[data-transfer-master]").forEach((b) =>
+    b.addEventListener("click", () => twoStep(b, "Transferir mestre?", () => transferMaster(b.dataset.transferMaster))));
+  renderRoomAdmin();
 }
+function renderRoomAdmin() {
+  let box = $("roomAdminBox");
+  if (!box) {
+    box = document.createElement("div"); box.id = "roomAdminBox"; box.className = "row";
+    box.style.marginTop = "12px";
+    const list = $("memberList"); if (list && list.parentNode) list.parentNode.appendChild(box);
+  }
+  if (!currentRoom || !isRoomOwner()) { box.innerHTML = ""; return; }
+  box.innerHTML = '<button class="btn danger small" type="button" id="btnDeleteRoom">🗑️ Excluir esta sala</button>' +
+    '<span class="meta">Excluir apaga a sala para todos. Para passar a mesa adiante, use "Tornar mestre" num jogador.</span>';
+  const btn = $("btnDeleteRoom");
+  if (btn) btn.addEventListener("click", () => twoStep(btn, "Excluir sala mesmo?", deleteCurrentRoom));
+}
+async function kickMember(userId) {
+  if (!currentRoom || !isRoomOwner()) return;
+  try {
+    const { error } = await sb.from("room_members").delete()
+      .eq("room_id", currentRoom.id).eq("user_id", userId);
+    if (error) throw error;
+    toast("Jogador expulso da sala.");
+    await loadMembers();
+  } catch (err) { toast(friendlyError(err, "Não consegui expulsar. O banco pode exigir a migração de segurança (policies do mestre)."), true); }
+}
+async function transferMaster(userId) {
+  if (!currentRoom || !isRoomOwner()) return;
+  try {
+    const up = await sb.from("rooms").update({ owner_id: userId }).eq("id", currentRoom.id).select().single();
+    if (up.error) throw up.error;
+    await sb.from("room_members").update({ role: "mestre" }).eq("room_id", currentRoom.id).eq("user_id", userId);
+    await sb.from("room_members").update({ role: "jogador" }).eq("room_id", currentRoom.id).eq("user_id", currentProfile.id);
+    currentRoom = up.data; currentRole = "jogador";
+    toast("Mestre transferido! Agora você é jogador nesta mesa.");
+    await loadMembers(); renderSpectatorBox();
+  } catch (err) { toast(friendlyError(err, "Não consegui transferir o mestre. O banco pode exigir a migração de segurança."), true); }
+}
+async function deleteCurrentRoom() {
+  if (!currentRoom || !isRoomOwner()) return;
+  try {
+    const { error } = await sb.from("rooms").delete().eq("id", currentRoom.id);
+    if (error) throw error;
+    toast("Sala excluída.");
+    closeRoom();
+  } catch (err) { toast(friendlyError(err, "Não consegui excluir a sala. O banco pode exigir a migração de segurança."), true); }
+}
+async function fetchAllRows(table) {
+  const page = 500; let from = 0; const all = [];
+  for (;;) {
+    const { data, error } = await sb.from(table).select("*")
+      .eq("room_id", currentRoom.id).order("created_at", { ascending: true })
+      .range(from, from + page - 1);
+    if (error) throw error;
+    all.push(...(data || []));
+    if (!data || data.length < page) break;
+    from += page;
+    if (from > 20000) break; // trava de segurança; exportação avisa se parcial
+  }
+  return all;
+}
+let historyTruncated = false;
 async function loadMessages(scroll) {
-  const { data, error } = await sb.from("messages").select("*")
-    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(100);
-  if (error) throw error;
-  const fresh = (data || []).slice().reverse();
+  const fresh = await fetchAllRows("messages");
+  historyTruncated = fresh.length > 20000;
   const changed = fresh.length !== messages.length ||
     (fresh.length && messages.length && fresh[fresh.length - 1].id !== messages[messages.length - 1].id);
   messages = fresh;
@@ -2668,10 +2833,7 @@ function addMessage(m) {
   renderMessages(true);
 }
 async function loadVoiceMessages() {
-  const { data, error } = await sb.from("voice_messages").select("*")
-    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(100);
-  if (error) throw error;
-  voiceMessages = (data || []).slice().reverse();
+  voiceMessages = await fetchAllRows("voice_messages");
   await cacheProfileNames(voiceMessages.map((v) => v.user_id));
   renderMessages(false);
 }
@@ -2765,7 +2927,7 @@ function renderMessages(scrollBottom) {
         "</div></div>";
     }
     const m = item.data;
-    const isRules = m.body.indexOf(RULES_MARKER) === 0;
+    const isRules = m.body.indexOf(RULES_MARKER) === 0 && currentRoom && m.user_id === currentRoom.owner_id;
     return '<div class="msg' + (isRules ? " rules" : "") + '">' +
       '<div class="head"><b>' + esc(usernameOf(m.user_id)) + "</b> · " + esc(fmtTime(m.created_at)) + "</div>" +
       '<div class="body">' + esc(m.body) + "</div></div>";
@@ -2829,8 +2991,10 @@ function renderRecap() {
   const voices = sess.filter((i) => i.kind === "voice");
   const files = sess.filter((i) => i.kind === "file");
   const people = [...new Set(sess.map((i) => usernameOf(i.user_id)))];
-  const crits = rollsS.filter((i) => /d20/i.test(i.data.notation || "") && Number(i.data.result) >= 20);
-  const fails = rollsS.filter((i) => /d20/i.test(i.data.notation || "") && Number(i.data.result) <= 1);
+  const natural20 = (r) => { const d = r.detail && Array.isArray(r.detail.dados) ? r.detail.dados : null;
+    return /^1d20([+-]\d+)?$/i.test(String(r.notation || "").trim()) && d && d.length === 1 ? d[0] : null; };
+  const crits = rollsS.filter((i) => natural20(i.data) === 20);
+  const fails = rollsS.filter((i) => natural20(i.data) === 1);
   const audioSecs = voices.reduce((a, i) => a + (Number(i.data.duration_seconds) || 0), 0);
   const lastMsgs = msgs.slice(-3).map((i) =>
     "<li><b>" + esc(usernameOf(i.user_id)) + ":</b> " + esc(String(i.data.body || "").slice(0, 180)) + "</li>").join("");
@@ -2927,8 +3091,7 @@ function renderHistory() {
 async function loadRoomFiles() {
   if (!currentRoom) return;
   try {
-    const { data, error } = await sb.from("room_files").select("*")
-      .eq("room_id", currentRoom.id).order("created_at", { ascending: true }).limit(200);
+    const data = await fetchAllRows("room_files"); const error = null;
     if (error) throw error;
     const prevFileIds = new Set(roomFiles.map((f) => f.id));
     const filesSeeded = jerusaFilesRoomId === currentRoom.id;
@@ -2990,9 +3153,10 @@ function chronicleSlug() {
 function exportHistoryTxt() {
   if (!currentRoom) return;
   const lines = [];
-  lines.push("DORMIR NÃO DÁ XP — CRÔNICA DA SESSÃO");
+  lines.push("CANECA & DADO — CRÔNICA DA SESSÃO");
   lines.push("Sala: " + currentRoom.name);
   lines.push("Exportado em: " + fmtDateTime(new Date().toISOString()));
+  if (historyTruncated) lines.push("ATENÇÃO: exportação parcial (sala com mais de 20 mil registros).");
   lines.push("Participantes: " + (members.length
     ? members.map((m) => usernameOf(m.user_id) + (m.role === "mestre" ? " (mestre)" : "")).join(", ")
     : "—"));
@@ -3013,7 +3177,7 @@ function exportHistoryTxt() {
       fmtBytes(item.data.size_bytes) + ") — guardado no histórico da sala.");
   });
   lines.push("");
-  lines.push("— Fim do capítulo (por enquanto). Quem dorme, perde a aventura. —");
+  lines.push("— Fim do capítulo (por enquanto). Rola o dado e enche a caneca! —");
   downloadBlob(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
     "cronica-" + chronicleSlug() + ".txt");
   toast("Crônica baixada! Guarde bem esse capítulo. 📜");
@@ -3021,7 +3185,8 @@ function exportHistoryTxt() {
 function exportHistoryJson() {
   if (!currentRoom) return;
   const data = {
-    jogo: "Dormir Não Dá XP",
+    jogo: "Caneca & Dado",
+    historico_parcial: historyTruncated,
     sala: { nome: currentRoom.name, modo: currentRoom.mode, sistema: currentRoom.rule_system },
     exportado_em: new Date().toISOString(),
     participantes: members.map((m) => ({ nome: usernameOf(m.user_id), papel: m.role })),
@@ -3039,7 +3204,7 @@ function exportHistoryJson() {
   };
   downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }),
     "historico-" + chronicleSlug() + ".json");
-  toast("Histórico completo baixado em JSON! 📜");
+  toast(historyTruncated ? "Histórico parcial baixado (sala muito grande). 📜" : "Histórico completo baixado em JSON! 📜");
 }
 
 /* ---------- Áudio: gravar, enviar e compartilhar ---------- */
@@ -3179,18 +3344,15 @@ async function sendVoiceMessage() {
   } finally { busy($("btnSendVoice"), false); }
 }
 function inviteText() {
-  const code = currentRoom ? currentRoom.invite_code : "";
   const roomName = currentRoom ? currentRoom.name : "minha sala";
-  return "🎲 Áudio da mesa “" + roomName + "” no Dormir Não Dá XP! " +
-    "Vem jogar com a gente: " + location.href.split("#")[0] +
-    (code ? " — código da sala: " + code : "");
+  return "🎲 Áudio da mesa “" + roomName + "” no Caneca & Dado! Rola o dado e enche a caneca!";
 }
 async function shareAudioToWhatsApp(blob, filename) {
   const text = inviteText();
   try {
     const file = new File([blob], filename, { type: blob.type || "audio/webm" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      await navigator.share({ files: [file], title: "Dormir Não Dá XP", text });
+      await navigator.share({ files: [file], title: "Caneca & Dado", text });
       return;
     }
   } catch (err) {
@@ -3216,7 +3378,7 @@ async function shareVoiceToWhatsApp(voiceId, btn) {
     if (!resp.ok) throw new Error("download falhou");
     const blob = await resp.blob();
     const ext = (v.storage_path.split(".").pop() || "webm").toLowerCase();
-    await shareAudioToWhatsApp(blob, "dormir-nao-da-xp-audio." + ext);
+    await shareAudioToWhatsApp(blob, "caneca-e-dado-audio." + ext);
   } catch (err) {
     toast("Não consegui preparar esse áudio para o WhatsApp agora. Tente de novo.", true);
   } finally { busy(btn, false); }
@@ -3225,16 +3387,20 @@ async function shareVoiceToWhatsApp(voiceId, btn) {
 
 /* ---------- Gravação longa da sessão (podcast da mesa) ---------- */
 let sessRecorder=null, sessStream=null, sessChunks=[], sessBlob=null, sessMime="", sessStartedAt=0, sessPausedMs=0, sessPauseAt=0, sessTimer=null, sessSaved=false, sessPersistTimer=null;
+let sessRoomId=null, sessUserId=null, sessWarnedSize=false;
+const SESS_MAX_BYTES = 45 * 1024 * 1024; // abaixo do limite típico do bucket; avisa e para antes de estourar
+function sessBytes(){ return sessChunks.reduce((a,c)=>a+(c.size||0),0); }
 function sessDb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("caneca-e-dado",1);
   r.onupgradeneeded=()=>r.result.createObjectStore("gravacoes");
   r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
-async function sessPersist(state){ try{ if(!currentRoom||!currentProfile) return;
+async function sessPersist(state){ try{ if(!sessRoomId||!sessUserId) return;
   const db=await sessDb(); const blob=sessBlob||(sessChunks.length?new Blob(sessChunks,{type:sessMime||"audio/webm"}):null);
   if(!blob||!blob.size) return;
   await new Promise((res,rej)=>{ const tx=db.transaction("gravacoes","readwrite");
-    tx.objectStore("gravacoes").put({blob:blob,mime:sessMime,roomId:currentRoom.id,userId:currentProfile.id,
+    tx.objectStore("gravacoes").put({blob:blob,mime:sessMime,roomId:sessRoomId,userId:sessUserId,
       duration:Math.max(1,sessElapsed()),state:state||"pronta",at:Date.now()},"pendente");
-    tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){} }
+    tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+  }catch(e){ const h=$("sessionHint"); if(h) h.textContent="⚠️ Não consegui guardar a gravação neste aparelho (espaço/permissão). Baixe o arquivo ao parar para não perder."; } }
 async function sessClearPersist(){ try{ const db=await sessDb();
   await new Promise((res)=>{ const tx=db.transaction("gravacoes","readwrite");
     tx.objectStore("gravacoes").delete("pendente"); tx.oncomplete=res; tx.onerror=res; }); }catch(e){} }
@@ -3244,6 +3410,7 @@ async function sessRestorePending(){ try{ if(!currentRoom||!currentProfile||sess
     rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); });
   if(!rec||!rec.blob||rec.roomId!==currentRoom.id||rec.userId!==currentProfile.id) return;
   sessBlob=rec.blob; sessMime=rec.mime||rec.blob.type||"audio/webm"; sessSaved=false;
+  sessRoomId=rec.roomId; sessUserId=rec.userId;
   sessStartedAt=Date.now()-(Number(rec.duration)||1)*1000; sessPausedMs=0; sessPauseAt=Date.now();
   $("sessionAudio").src=URL.createObjectURL(sessBlob);
   $("sessionPreview").classList.remove("hidden");
@@ -3256,6 +3423,9 @@ function sessElapsed(){ return Math.floor(((sessPauseAt||Date.now())-sessStarted
 function fmtHMS(s){ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); }
 async function toggleSessionRec(){
   if(sessRecorder && sessRecorder.state!=="inactive"){ sessRecorder.stop(); return; }
+  if(sessBlob && !sessSaved){ toast("Há uma gravação pendente não salva. Salve na sala, baixe ou descarte antes de gravar outra — ela não será sobrescrita.", true); return; }
+  if(!currentRoom || !currentProfile) return;
+  sessRoomId=currentRoom.id; sessUserId=currentProfile.id; sessWarnedSize=false;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ toast("Este navegador não grava áudio. Use Chrome ou Safari atualizado.",true); return; }
   try{ sessStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(err){ toast(err&&err.name==="NotAllowedError"?"Microfone bloqueado. Libere nas permissões do navegador.":"Não consegui abrir o microfone.",true); return; }
@@ -3263,7 +3433,11 @@ async function toggleSessionRec(){
   try{ sessRecorder=sessMime?new MediaRecorder(sessStream,{mimeType:sessMime,audioBitsPerSecond:32000}):new MediaRecorder(sessStream); }
   catch(e){ sessRecorder=new MediaRecorder(sessStream); }
   sessMime=sessRecorder.mimeType||sessMime||"audio/webm";
-  sessRecorder.addEventListener("dataavailable",ev=>{ if(ev.data&&ev.data.size) sessChunks.push(ev.data); });
+  sessRecorder.addEventListener("dataavailable",ev=>{ if(ev.data&&ev.data.size){ sessChunks.push(ev.data);
+    const b=sessBytes();
+    if(b > SESS_MAX_BYTES && sessRecorder.state!=="inactive"){ toast("Gravação chegou no tamanho máximo seguro ("+Math.round(b/1048576)+" MB). Parei para salvar sem estourar o limite.", true); sessRecorder.stop(); }
+    else if(b > SESS_MAX_BYTES*0.8 && !sessWarnedSize){ sessWarnedSize=true; toast("Gravação grande ("+Math.round(b/1048576)+" MB). Perto do limite — considere parar e começar outra parte."); }
+  } });
   sessRecorder.addEventListener("stop",()=>{
     if(sessTimer){clearInterval(sessTimer);sessTimer=null;} if(sessPersistTimer){clearInterval(sessPersistTimer);sessPersistTimer=null;}
     if(sessStream){sessStream.getTracks().forEach(t=>t.stop());sessStream=null;}
@@ -3291,25 +3465,28 @@ function toggleSessionPause(){
   if(sessRecorder.state==="recording"){ sessRecorder.pause(); sessPauseAt=Date.now(); $("btnSessionPause").textContent="▶️ Retomar"; $("sessionHint").textContent="Pausado. Aperte Retomar para continuar a mesma gravação."; }
   else if(sessRecorder.state==="paused"){ sessPausedMs+=Date.now()-sessPauseAt; sessPauseAt=0; sessRecorder.resume(); $("btnSessionPause").textContent="⏸️ Pausar"; $("sessionHint").textContent="Gravando…"; }
 }
-function sessFilename(){ const d=new Date(); return "dormir-nao-da-xp-sessao-"+d.toISOString().slice(0,10)+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"."+audioExt(sessMime); }
+function sessFilename(){ const d=new Date(); return "caneca-e-dado-sessao-"+d.toISOString().slice(0,10)+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"."+audioExt(sessMime); }
 function downloadSession(){ if(!sessBlob) return; const url=URL.createObjectURL(sessBlob); const a=document.createElement("a"); a.href=url; a.download=sessFilename(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }
 async function saveSessionToRoom(auto){
-  if(!sessBlob||!currentRoom||sessSaved) return;
-  const ext=audioExt(sessMime); const path=currentRoom.id+"/"+currentProfile.id+"/sessao-"+Date.now()+"."+ext;
+  if(!sessBlob||sessSaved) return;
+  const roomId=sessRoomId||(currentRoom&&currentRoom.id), userId=sessUserId||(currentProfile&&currentProfile.id);
+  if(!roomId||!userId) return;
+  if(sessBlob.size > SESS_MAX_BYTES){ toast("Gravação maior que o limite seguro ("+Math.round(sessBlob.size/1048576)+" MB). Baixe o arquivo; para a sala, grave em partes menores.", true); return; }
+  const ext=audioExt(sessMime); let path=roomId+"/"+userId+"/sessao-"+Date.now()+"."+ext;
   busy($("btnSessionSave"),true,"Salvando…");
   let lastErr=null;
   for(let attempt=1;attempt<=3;attempt++){
     try{
-      const up=await sb.storage.from("room-audios").upload(path,sessBlob,{contentType:sessMime||sessBlob.type,upsert:true});
+      const up=await sb.storage.from("room-audios").upload(path,sessBlob,{contentType:sessMime||sessBlob.type,upsert:false});
       if(up.error) throw up.error;
-      const {data,error}=await sb.from("voice_messages").insert({room_id:currentRoom.id,user_id:currentProfile.id,storage_path:path,duration_seconds:Math.max(1,sessElapsed())}).select().single();
+      const {data,error}=await sb.from("voice_messages").insert({room_id:roomId,user_id:userId,storage_path:path,duration_seconds:Math.max(1,sessElapsed())}).select().single();
       if(error) throw error;
       sessSaved=true; await sessClearPersist();
       addVoiceMessage(data); renderHistory();
       $("sessionHint").textContent="✅ Sessão salva na sala, junto da crônica. Pode fechar a página sem perder.";
       toast("Sessão salva na sala, junto da crônica! 📜");
       busy($("btnSessionSave"),false); return;
-    }catch(err){ lastErr=err; if(attempt<3) await new Promise(r=>setTimeout(r,attempt*2500)); }
+    }catch(err){ lastErr=err; path=roomId+"/"+userId+"/sessao-"+Date.now()+"-t"+attempt+"."+ext; if(attempt<3) await new Promise(r=>setTimeout(r,attempt*2500)); }
   }
   await sessPersist("pronta");
   const detalhe=(lastErr&&(lastErr.message||lastErr.error||""))||"";
@@ -3319,10 +3496,7 @@ async function saveSessionToRoom(auto){
 }
 
 async function loadRolls() {
-  const { data, error } = await sb.from("dice_rolls").select("*")
-    .eq("room_id", currentRoom.id).order("created_at", { ascending: false }).limit(50);
-  if (error) throw error;
-  rolls = data || [];
+  rolls = (await fetchAllRows("dice_rolls")).slice().reverse();
   await cacheProfileNames(rolls.map((r) => r.user_id));
   renderRolls();
 }
@@ -3362,12 +3536,15 @@ function renderRolls() {
 async function loadRoomRules() {
   if (!currentRoom || currentRoom.rule_system !== "personalizado") return;
   // O texto fixado na sala (mensagem do mestre) é visível para todos.
-  const { data } = await sb.from("messages").select("body,created_at")
+  const { data } = await sb.from("messages").select("body,created_at,user_id")
     .eq("room_id", currentRoom.id).ilike("body", RULES_MARKER + "%")
-    .order("created_at", { ascending: false }).limit(1);
+    .order("created_at", { ascending: false }).limit(20);
   let text = "";
-  if (data && data.length) {
-    text = data[0].body.slice(RULES_MARKER.length).replace(/^\s+/, "");
+  // Só vale como regra a mensagem do dono/mestre da sala; marcador
+  // enviado por jogador é chat comum e é ignorado aqui.
+  const rulesMsg = (data || []).find((m) => m.user_id === currentRoom.owner_id);
+  if (rulesMsg) {
+    text = rulesMsg.body.slice(RULES_MARKER.length).replace(/^\s+/, "");
   } else if (currentRoom.owner_id === currentProfile.id) {
     // Sou o mestre: mostro meu conjunto mais recente como referência.
     const { data: sets } = await sb.from("rule_sets").select("*")
@@ -3426,11 +3603,198 @@ async function rollDice(notationRaw) {
   }
 }
 
+
+/* ---------- VIP / admin / senha da mesa ----------
+   A senha da mesa nunca fica no cliente: o app só manda o que a pessoa
+   digitou para a RPC redeem_vip_code, que confere o hash no servidor. */
+function vipMigrationMissing(err) {
+  const msg = ((err && (err.message || err.details || err.hint)) || "") + " " + ((err && err.code) || "");
+  return /PGRST202|function .* does not exist|schema cache|my_vip_status|redeem_vip_code|admin_/i.test(msg);
+}
+function vipErrorText(err, fallback) {
+  if (vipMigrationMissing(err))
+    return "O VIP ainda não foi ligado no servidor. Avise o dono da taverna para rodar a atualização do banco.";
+  const msg = (err && err.message) || "";
+  if (/senha.*(incorreta|invalida|inválida)|codigo.*(incorreto|invalido|inválido)/i.test(msg))
+    return "Senha da mesa incorreta. Confira com o pessoal do canal e tente de novo.";
+  if (/limite de usos/i.test(msg))
+    return "Essa senha já atingiu o limite de pessoas. Peça uma nova ao dono da taverna.";
+  if (/muitas tentativas/i.test(msg))
+    return "Muitas tentativas seguidas. Respire, tome um gole e tente em alguns minutos.";
+  if (/sem permissao|sem permissão|apenas.*admin/i.test(msg))
+    return "Só o administrador da taverna pode fazer isso.";
+  if (/nao encontrado|não encontrado|sem conta/i.test(msg))
+    return "Não achei conta com esse e-mail. A pessoa precisa criar a conta no app primeiro.";
+  return friendlyError(err, fallback);
+}
+function renderVip() {
+  const badge = $("vipBadge"), abadge = $("adminBadge"), box = $("vipStatus");
+  if (badge) badge.classList.toggle("hidden", !vipState.is_vip);
+  if (abadge) abadge.classList.toggle("hidden", !vipState.is_admin);
+  const panel = $("adminPanel");
+  if (panel) panel.classList.toggle("hidden", !vipState.is_admin);
+  if (!box) return;
+  box.classList.toggle("on", !!vipState.is_vip);
+  if (!vipState.loaded) {
+    box.innerHTML = '<span class="meta">Status VIP ainda não conferido. ' +
+      'Se você acabou de entrar, aguarde um instante ou abra esta aba de novo.</span>';
+    return;
+  }
+  if (vipState.is_vip) {
+    const origem = { admin: "liberado pelo administrador", codigo: "senha da mesa",
+      compra: "compra", vitalicio: "vitalício" }[vipState.source] || vipState.source || "";
+    const validade = vipState.expires_at
+      ? " Vale até " + new Date(vipState.expires_at).toLocaleDateString("pt-BR") + "."
+      : " Vitalício, sem mensalidade para você.";
+    box.innerHTML = '<b>👑 Você é VIP — Lenda da Taverna!</b><br><span class="meta">' +
+      esc(origem ? "Origem: " + origem + "." : "") + esc(validade) + "</span>";
+  } else {
+    box.innerHTML = '<span class="meta">Você ainda não é VIP. Assine quando a Play Store liberar ' +
+      'ou, se joga com a mesa do canal, digite a senha da mesa aqui embaixo.</span>';
+  }
+}
+async function loadVipStatus() {
+  if (!sb || !currentUser) return;
+  try {
+    const { data, error } = await sb.rpc("my_vip_status");
+    if (error) throw error;
+    const st = Array.isArray(data) ? data[0] : data;
+    vipState = {
+      is_admin: !!(st && st.is_admin),
+      is_vip: !!(st && st.is_vip),
+      source: (st && st.source) || null,
+      expires_at: (st && st.expires_at) || null,
+      loaded: true,
+    };
+  } catch (err) {
+    vipState = { is_admin: false, is_vip: false, source: null, expires_at: null, loaded: false };
+    const box = $("vipStatus");
+    if (box) box.innerHTML = '<span class="meta">' + esc(vipErrorText(err,
+      "Não consegui conferir seu VIP agora. O jogo continua normal.")) + "</span>";
+    const badge = $("vipBadge"); if (badge) badge.classList.add("hidden");
+    const abadge = $("adminBadge"); if (abadge) abadge.classList.add("hidden");
+    const panel = $("adminPanel"); if (panel) panel.classList.add("hidden");
+    return;
+  }
+  renderVip();
+  if (vipState.is_admin) loadAdminOverview();
+}
+async function loadAdminOverview() {
+  const box = $("adminOverview"), list = $("adminGrantsList");
+  if (!box) return;
+  try {
+    const { data, error } = await sb.rpc("admin_vip_overview");
+    if (error) throw error;
+    const ov = Array.isArray(data) ? data[0] : data;
+    if (!ov || !ov.code_active) {
+      box.textContent = "Nenhuma senha da mesa ativa ainda. Crie uma aqui embaixo e passe só para o pessoal do canal.";
+    } else {
+      const limite = ov.code_max_uses > 0 ? String(ov.code_max_uses) : "sem limite";
+      box.textContent = "Senha da mesa ativa: " + (ov.code_uses || 0) + " de " + limite +
+        " usos. Total de VIPs ativos: " + (ov.vip_total || 0) + ".";
+      const lim = $("adminLimiteUsos");
+      if (lim && ov.code_max_uses != null) lim.value = ov.code_max_uses;
+    }
+    if (list) {
+      const grants = (ov && ov.grants) || [];
+      list.innerHTML = grants.length
+        ? "<b>VIPs ativos:</b><br>" + grants.map((g) =>
+            "👑 " + esc(g.email || g.username || "jogador") + " — " + esc(g.source || "") +
+            (g.expires_at ? " até " + new Date(g.expires_at).toLocaleDateString("pt-BR") : " (vitalício)")).join("<br>")
+        : "Nenhum VIP ativo além do administrador.";
+    }
+  } catch (err) {
+    box.textContent = vipErrorText(err, "Não consegui carregar o painel agora.");
+  }
+}
+function wireVip() {
+  const redeem = $("vipRedeemForm");
+  if (redeem && !redeem.dataset.ligado) {
+    redeem.dataset.ligado = "1";
+    redeem.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      formError("vipRedeemError", "");
+      const senha = $("vipSenhaMesa").value;
+      if (!senha || senha.length < 4) {
+        formError("vipRedeemError", "Digite a senha da mesa que o pessoal do canal te passou.");
+        return;
+      }
+      busy($("btnVipRedeem"), true, "Conferindo…");
+      try {
+        const { error } = await sb.rpc("redeem_vip_code", { p_code: senha });
+        if (error) throw error;
+        $("vipSenhaMesa").value = "";
+        await loadVipStatus();
+        toast("👑 VIP liberado! Bem-vindo às Lendas da Taverna.");
+      } catch (err) {
+        formError("vipRedeemError", vipErrorText(err, "Não consegui liberar o VIP agora."));
+      } finally { busy($("btnVipRedeem"), false); }
+    });
+  }
+  const codeForm = $("adminCodeForm");
+  if (codeForm && !codeForm.dataset.ligado) {
+    codeForm.dataset.ligado = "1";
+    codeForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      formError("adminError", "");
+      const nova = $("adminNovaSenha").value;
+      const limite = Math.max(0, parseInt($("adminLimiteUsos").value, 10) || 0);
+      if (!nova || nova.length < 6) {
+        formError("adminError", "A senha da mesa precisa de pelo menos 6 caracteres.");
+        return;
+      }
+      busy($("btnAdminCode"), true, "Trocando…");
+      try {
+        const { error } = await sb.rpc("admin_set_vip_code",
+          { p_code: nova, p_max_uses: limite });
+        if (error) throw error;
+        $("adminNovaSenha").value = "";
+        await loadAdminOverview();
+        toast("Senha da mesa trocada. A antiga não funciona mais — passe a nova só para o canal.");
+      } catch (err) {
+        formError("adminError", vipErrorText(err, "Não consegui trocar a senha da mesa."));
+      } finally { busy($("btnAdminCode"), false); }
+    });
+  }
+  const grantForm = $("adminGrantForm");
+  if (grantForm && !grantForm.dataset.ligado) {
+    grantForm.dataset.ligado = "1";
+    grantForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      formError("adminError", "");
+      const email = $("adminGrantEmail").value.trim();
+      if (!email) { formError("adminError", "Digite o e-mail da conta do jogador."); return; }
+      busy($("btnAdminGrant"), true, "Liberando…");
+      try {
+        const { error } = await sb.rpc("admin_grant_vip", { p_email: email });
+        if (error) throw error;
+        await loadAdminOverview();
+        toast("VIP vitalício liberado para " + email + ".");
+      } catch (err) {
+        formError("adminError", vipErrorText(err, "Não consegui liberar esse VIP."));
+      } finally { busy($("btnAdminGrant"), false); }
+    });
+    $("btnAdminRevoke").addEventListener("click", async () => {
+      formError("adminError", "");
+      const email = $("adminGrantEmail").value.trim();
+      if (!email) { formError("adminError", "Digite o e-mail da conta do jogador."); return; }
+      try {
+        const { error } = await sb.rpc("admin_revoke_vip", { p_email: email });
+        if (error) throw error;
+        await loadAdminOverview();
+        toast("VIP retirado de " + email + ".");
+      } catch (err) {
+        formError("adminError", vipErrorText(err, "Não consegui tirar esse VIP."));
+      }
+    });
+  }
+}
+
 /* ---------- Abas ---------- */
 function switchTab(name) {
   document.querySelectorAll("[data-tab]").forEach((b) =>
     b.classList.toggle("on", b.dataset.tab === name));
-  ["personagens", "salas", "regras"].forEach((t) =>
+  ["personagens", "salas", "regras", "vip"].forEach((t) =>
     $("tab-" + t).classList.toggle("hidden", t !== name));
 }
 
@@ -3475,6 +3839,7 @@ async function handleSession(user) {
     $("userGreeting").textContent = profile.username;
     showView("viewApp");
     switchTab("personagens");
+    loadVipStatus();
     await loadAll();
     checkJerusaDraft();
   } catch (err) {
@@ -3486,6 +3851,7 @@ async function handleSession(user) {
 
 /* ---------- Ligação dos formulários e botões ---------- */
 function wire() {
+  wireVip();
   // Entrar / criar conta
   /* Olho da senha: mostra/oculta no login e no cadastro */
   document.querySelectorAll("[data-pw-toggle]").forEach((btn) => {
@@ -3582,6 +3948,7 @@ function wire() {
       profileNames[data.id] = data.username;
       $("userGreeting").textContent = data.username;
       showView("viewApp");
+      loadVipStatus();
       await loadAll();
       checkJerusaDraft();
       toast("Pronto, " + username + "! A mesa já sabe seu nome.");
@@ -3589,13 +3956,41 @@ function wire() {
       formError("profileError", friendlyError(err, "Não consegui salvar o nome de usuário."));
     } finally { busy($("btnProfile"), false); }
   });
+  // Denúncia/moderação e exclusão de conta ficam no rodapé do app.
+  (function(){
+    var foot=document.createElement("div"); foot.className="row"; foot.style.marginTop="14px";
+    foot.innerHTML='<button class="btn ghost small" type="button" id="btnReport">🚨 Denunciar conteúdo/usuário</button>'+
+      '<button class="btn danger small" type="button" id="btnDeleteAccount">Excluir minha conta</button>'+
+      '<span class="meta">Denúncias e exclusão são registradas para o dono do app revisar.</span>';
+    var app=$("viewApp"); if(app) app.appendChild(foot);
+    var rb=foot.querySelector("#btnReport"), db=foot.querySelector("#btnDeleteAccount");
+    if(rb) rb.addEventListener("click", async function(){
+      var motivo=prompt("Descreva a denúncia (quem, onde, o que aconteceu):");
+      if(!motivo) return;
+      try{ var r=await sb.from("reports").insert({reporter_id:currentProfile.id, room_id:currentRoom?currentRoom.id:null, reason:motivo.slice(0,1000)});
+        if(r.error) throw r.error; toast("Denúncia registrada. O dono do app vai revisar.");
+      }catch(e){ toast("Não consegui registrar agora. Guarde prints e avise o dono do app.", true); }
+    });
+    if(db) db.addEventListener("click", function(){
+      twoStep(db,"Excluir conta mesmo?", async function(){
+        try{ var r=await sb.rpc("delete_my_account"); if(r.error) throw r.error;
+          if(window.__limparRascunhos) window.__limparRascunhos();
+          try{ await sb.auth.signOut(); }catch(e){}
+          showView("viewAuth"); toast("Conta excluída.");
+        }catch(e){ toast("Exclusão automática ainda não liberada no servidor. Peça ao dono do app para excluir sua conta e dados.", true); }
+      });
+    });
+  })();
   $("btnLogout").addEventListener("click", async () => {
+    if (window.__limparRascunhos) window.__limparRascunhos();
     leaveVoice();
     stopRoomSync(); currentRoom = null;
     handlingUserId = null; currentProfile = null; currentUser = null;
+    vipState = { is_admin: false, is_vip: false, source: null, expires_at: null, loaded: false };
+    renderVip();
     try { await sb.auth.signOut(); } catch (e) {}
     showView("viewAuth");
-    toast("Você saiu da taverna. Volte logo — dormir não dá XP.");
+    toast("Você saiu da taverna. Volte logo — rola o dado e enche a caneca!");
   });
 
   // Abas principais
@@ -3802,9 +4197,11 @@ function wire() {
   $("btnJerusaSend").addEventListener("click", jerusaRoomSendToChat);
   $("chatForm").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const body = $("chatInput").value.trim();
+    let body = $("chatInput").value.trim();
     if (!body || !currentRoom) return;
+    if (body.indexOf(RULES_MARKER) === 0 && !isRoomOwner()) body = "💬 " + body;
     $("chatInput").value = "";
+    try { localStorage.removeItem("dndxp_rascunho_chatInput"); } catch (e) {}
     try {
       const { data, error } = await sb.from("messages").insert({
         room_id: currentRoom.id, user_id: currentProfile.id, body,
@@ -3830,7 +4227,7 @@ function wire() {
   $("btnSessionDownload").addEventListener("click", downloadSession);
   $("btnSessionWhats").addEventListener("click", () => { if (sessBlob) shareAudioToWhatsApp(sessBlob, sessFilename()); });
   $("btnSessionSave").addEventListener("click", saveSessionToRoom);
-  $("btnSessionDiscard").addEventListener("click", () => { sessBlob=null; sessChunks=[]; sessSaved=false; sessClearPersist(); $("sessionPreview").classList.add("hidden"); });
+  $("btnSessionDiscard").addEventListener("click", (ev) => twoStep(ev.currentTarget, "Descartar mesmo?", () => { sessBlob=null; sessChunks=[]; sessSaved=false; sessClearPersist(); $("sessionPreview").classList.add("hidden"); }));
   $("btnSendVoice").addEventListener("click", sendVoiceMessage);
   $("btnDiscardVoice").addEventListener("click", () => {
     resetRecorder();
@@ -3838,7 +4235,7 @@ function wire() {
   });
   $("btnWhatsPreview").addEventListener("click", async () => {
     if (!recBlob) return;
-    await shareAudioToWhatsApp(recBlob, "dormir-nao-da-xp-audio." + audioExt(recMime));
+    await shareAudioToWhatsApp(recBlob, "caneca-e-dado-audio." + audioExt(recMime));
   });
   $("historySearch").addEventListener("input", () => renderHistory());
   $("btnExportTxt").addEventListener("click", exportHistoryTxt);
@@ -3870,7 +4267,7 @@ function wire() {
   });
   $("btnWhatsSpectator").addEventListener("click", () => {
     if (!currentRoom) return;
-    const text = "🔴 AO VIVO no Dormir Não Dá XP! Vem assistir à mesa “" +
+    const text = "🔴 AO VIVO no Caneca & Dado! Vem assistir à mesa “" +
       currentRoom.name + "”: " + spectatorLink();
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   });
@@ -3916,9 +4313,15 @@ function wire() {
 
 /* ---------- Transmissão: modo espectador ---------- */
 function spectatorLink() {
-  if (!currentRoom) return "";
+  if (!currentRoom || !currentRoom.spectator_token) return "";
   return location.origin + location.pathname + "?assistir=" +
-    encodeURIComponent(currentRoom.invite_code);
+    encodeURIComponent(currentRoom.spectator_token);
+}
+function newSpectatorToken() {
+  const buf = new Uint8Array(18);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf)
+    : buf.forEach((_, i) => { buf[i] = Math.floor(Math.random() * 256); });
+  return "esp_" + Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 function isRoomOwner() {
   return !!(currentRoom && currentProfile && currentRoom.owner_id === currentProfile.id);
@@ -3937,8 +4340,8 @@ function renderSpectatorBox() {
   row.classList.toggle("hidden", !(on && isRoomOwner()));
   if (on) $("spectatorLink").value = spectatorLink();
   $("spectatorHint").textContent = isRoomOwner()
-    ? "Quem abrir o link assiste ao chat, aos dados e aos áudios da mesa, sem precisar de conta e sem poder falar na sala. Só você, dono da sala, liga e desliga a transmissão."
-    : "Quem abrir o link de transmissão assiste ao chat, aos dados e aos áudios da mesa, sem poder falar na sala. Só o dono da sala liga e desliga a transmissão.";
+    ? "Quem abrir o link assiste ao chat, aos dados e aos áudios gravados (sem voz/vídeo ao vivo), sem conta e sem poder falar nem entrar como jogador — o link de espectador é separado do código de convite e muda a cada transmissão. Só você, dono da sala, liga e desliga."
+    : "Quem abrir o link de transmissão assiste ao chat, aos dados e aos áudios gravados, sem poder falar nem entrar como jogador. Só o dono da sala liga e desliga a transmissão.";
 }
 async function toggleSpectator() {
   if (!currentRoom || !isRoomOwner()) return;
@@ -3946,8 +4349,10 @@ async function toggleSpectator() {
   const next = !currentRoom.spectator_enabled;
   busy(btn, true, next ? "Ligando…" : "Encerrando…");
   try {
+    const patch = { spectator_enabled: next };
+    if (next) patch.spectator_token = newSpectatorToken(); // token novo a cada transmissão; link antigo morre
     const { data, error } = await sb.from("rooms")
-      .update({ spectator_enabled: next }).eq("id", currentRoom.id)
+      .update(patch).eq("id", currentRoom.id)
       .select().single();
     if (error) throw error;
     currentRoom = data;
@@ -3962,7 +4367,7 @@ async function toggleSpectator() {
     }
     jerusaEvent("bounce", next ? JERUSA_AO_VIVO : JERUSA_AO_VIVO_FIM, null, true);
   } catch (err) {
-    toast(friendlyError(err, "Não consegui mudar a transmissão. Se o banco ainda não tiver a migração de transmissão, rode o arquivo migracao-transmissao.sql no Supabase."), true);
+    toast(friendlyError(err, "Não consegui mudar a transmissão. Se o banco ainda não tiver a migração de transmissão, rode o arquivo migracao-seguranca-caneca.sql no Supabase (token de espectador)."), true);
   } finally { busy(btn, false); renderSpectatorBox(); }
 }
 
@@ -3980,7 +4385,7 @@ async function refreshSpectator() {
   if (!spectatorCode) return;
   let data = null;
   try {
-    const res = await sb.rpc("spectator_feed", { p_invite_code: spectatorCode });
+    const res = await sb.rpc("spectator_feed_token", { p_token: spectatorCode });
     if (!res.error) data = res.data;
   } catch (e) { data = null; }
   if (!data || !data.room) {
@@ -4125,6 +4530,7 @@ function voiceSend(event, payload) {
   if (!voiceChannel) return;
   payload = payload || {};
   payload.from = voicePeerId;
+  payload.userId = currentProfile ? currentProfile.id : "";
   payload.userId = currentProfile ? currentProfile.id : "";
   payload.username = currentProfile ? currentProfile.username : "aventureiro";
   try { voiceChannel.send({ type: "broadcast", event, payload }); } catch (e) {}
@@ -4292,10 +4698,13 @@ async function joinVoice(withVideo) {
   voiceStream._analyser = voiceAnalyser(voiceStream);
   voiceActive = true;
   const roomId = currentRoom.id;
-  voiceChannel = sb.channel("voice-" + roomId, { config: { broadcast: { self: false } } });
+  voiceChannel = sb.channel("voice-" + roomId, { config: { private: true, broadcast: { self: false } } });
   voiceChannel
     .on("broadcast", { event: "join" }, ({ payload }) => {
       if (!voiceActive || !payload || payload.from === voicePeerId) return;
+      // Só aceita quem é membro conhecido da sala (trava do cliente;
+      // a trava definitiva é o canal privado + RLS no servidor).
+      if (!payload.userId || !members.some((mm) => mm.user_id === payload.userId)) return;
       // Quem já estava chama o recém-chegado (ele só responde).
       // Entradas simultâneas: desempate determinístico pelo peer_id.
       const joinedPeer = createVoicePeer(payload.from, payload.username, payload.userId);
@@ -4321,6 +4730,7 @@ async function joinVoice(withVideo) {
     })
     .on("broadcast", { event: "offer" }, async ({ payload }) => {
       if (!voiceActive || !payload || payload.to !== voicePeerId) return;
+      if (!payload.userId || !members.some((mm) => mm.user_id === payload.userId)) return;
       const peer = createVoicePeer(payload.from, payload.username, payload.userId);
       try {
         await peer.pc.setRemoteDescription(payload.sdp);
@@ -4493,7 +4903,7 @@ const JERUSA_CHAT = [
   ]},
   { tema: "transmissao", re: /(transmiss|espectador|ao vivo|live|video|camera|assistir)/, frases: [
     "Dá pra transmitir a sala: o mestre liga a transmissão e manda o link; quem abre assiste chat, dados e áudios sem entrar na mesa. E dentro da sala tem voz e imagem ao vivo pra quem tá jogando.",
-    "Transmissão é pra plateia babar de vontade de jogar. Liga na sala, copia o link e joga no grupo. Quem dorme perde a live e o XP.",
+    "Transmissão é pra plateia babar de vontade de jogar. Liga na sala, copia o link e joga no grupo. Rola o dado e enche a caneca!",
     "Com câmera ligada, a mesa se vê igual presencial. Só não esquece de pentear o cabelo, magrelo. Ou não, orc não julga. Julga sim.",
   ]},
   { tema: "audio", re: /(audio|microfone|gravar|voz|falar|ouvir|whatsapp)/, frases: [
@@ -4514,10 +4924,10 @@ const JERUSA_CHAT = [
   { tema: "taverna", re: /(taverna|porco|saltitante|leiteiro|leite|cerveja|comida|fome|sede)/, frases: [
     "Taverna do Porco Saltitante Leiteiro: o porco pula, o leite é gelado e ninguém dorme aqui dentro. Quem dorme, perde a aventura e paga a rodada.",
     "O nome? Um porco que saltava de alegria toda vez que via um balde de leite. Virou lenda, virou placa, virou nossa casa.",
-    "Tem leite, tem lareira, tem mesa cheia de aventureiro. Só não tem cama: dormir não dá XP, já diz o nome do jogo.",
+    "Tem leite, tem lareira, tem mesa cheia de aventureiro. Só não tem cama: rola o dado e enche a caneca, já diz o nome do jogo.",
   ]},
   { tema: "sono-xp", re: /(dormir|sono|cansado|xp|experiencia|nivel|subir de nivel)/, frases: [
-    "Dormir não dá XP, magrelo. XP vem de jogar, rolar, gravar, contar história. Cama é pra depois da aventura.",
+    "Rola o dado e enche a caneca, magrelo. XP vem de jogar, rolar, gravar, contar história. Cama é pra depois da aventura.",
     "Cansado? Toma um leite gelado, estica as costas e rola um dado. Pronto, acordou.",
     "Subir de nível é consequência. Primeiro vive a história, depois a ficha comemora.",
   ]},
@@ -4552,7 +4962,7 @@ const JERUSA_CHAT_GENERICAS = [
 const JERUSA_CHAT_BOASVINDAS = [
   "Entra, magrelo! Eu sou a Jerusa, a Orc da Taverna do Porco Saltitante Leiteiro. Pergunta o que quiser ou só entra e joga.",
   "Opa! Chegou gente nova na taverna. Fala comigo por mensagem ou áudio, ou cria tua conta aqui embaixo e bora pra mesa.",
-  "Bem-vindo à minha taverna! Quem dorme não dá XP, então fica acordado e conversa com a Jerusa.",
+  "Bem-vindo à minha taverna! Rola o dado e enche a caneca, então fica acordado e conversa com a Jerusa.",
 ];
 let jerusaChatVoiceOn = false;
 let jerusaChatLastReply = "";
@@ -4882,7 +5292,7 @@ function jerusaBuildCharacter(nameInput, storyRaw) {
     "Conta-se na Taverna do Porco Saltitante Leiteiro a história de " + name + ", " +
       race.toLowerCase() + " " + cls.toLowerCase() + ".",
     name + " chegou à taverna numa noite sem sono, e a Jerusa ouviu a história inteira:",
-    "Era uma vez " + name + " — e quem dorme não dá XP, então presta atenção:",
+    "Era uma vez " + name + " — e rola o dado e enche a caneca, então presta atenção:",
   ]);
   return {
     name, race, class: cls, level: 1, attributes,
@@ -5163,7 +5573,7 @@ wireJerusaDraw();
   wire();
   const assistir = new URLSearchParams(location.search).get("assistir");
   if (assistir) {
-    startSpectator(assistir.trim().toUpperCase());
+    startSpectator(assistir.trim());
     return;
   }
   sb.auth.onAuthStateChange((_event, session) => {
@@ -5176,17 +5586,41 @@ wireJerusaDraw();
 </script>
 
 <script>
-/* Recuperação de texto: salva rascunhos automaticamente e restaura ao abrir */
+/* Recuperação de texto: rascunhos NUNCA incluem senha/campo sensível */
 (function(){
+  function sensivel(el){
+    var id=(el.id||"")+" "+(el.name||"")+" "+(el.getAttribute("autocomplete")||"");
+    return el.type==="password" || /password|senha|current-password|new-password/i.test(id);
+  }
   function key(el){return "dndxp_rascunho_"+(el.id||el.name||el.placeholder||"campo");}
-  function salvar(el){try{localStorage.setItem(key(el),el.value);}catch(e){}}
-  function restaurar(el){try{var v=localStorage.getItem(key(el));if(v&&!el.value){el.value=v;}}catch(e){}}
+  function limparChavesSensiveis(){
+    try{ Object.keys(localStorage).forEach(function(k){
+      if(k.indexOf("dndxp_rascunho_")===0 && /password|senha/i.test(k)) localStorage.removeItem(k);
+    }); }catch(e){}
+  }
+  window.__limparRascunhos=function(){
+    try{ Object.keys(localStorage).forEach(function(k){
+      if(k.indexOf("dndxp_rascunho_")===0) localStorage.removeItem(k);
+    }); }catch(e){}
+  };
+  function salvar(el){ if(sensivel(el)) return; try{localStorage.setItem(key(el),el.value);}catch(e){} }
+  function restaurar(el){ if(sensivel(el)) return; try{var v=localStorage.getItem(key(el));if(v&&!el.value){el.value=v;}}catch(e){} }
   function ligar(){
+    limparChavesSensiveis();
     document.querySelectorAll("textarea,input[type=text],input:not([type])").forEach(function(el){
-      if(el.type==="password")return;
+      if(sensivel(el)||el.dataset.rascunhoLigado)return;
+      el.dataset.rascunhoLigado="1";
       restaurar(el);
       el.addEventListener("input",function(){salvar(el);});
       el.addEventListener("change",function(){salvar(el);});
+    });
+    document.querySelectorAll("form").forEach(function(f){
+      if(f.dataset.rascunhoLigado)return; f.dataset.rascunhoLigado="1";
+      f.addEventListener("submit",function(){
+        f.querySelectorAll("textarea,input").forEach(function(el){
+          try{localStorage.removeItem(key(el));}catch(e){}
+        });
+      });
     });
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
